@@ -1,10 +1,57 @@
 # Halaman itch.io NYXERON
 
-Halaman game sudah ada sejak Tugas 03: **https://yeheskieltame.itch.io/nyxeron**. Jangan buat project baru. Semua update dilakukan lewat **Edit game** di halaman itu (atau dari https://itch.io/dashboard, pilih NYXERON).
+Halaman game sudah ada sejak Tugas 03: **https://yeheskieltame.itch.io/nyxeron**. Jangan buat project baru. Semua update dilakukan lewat **Edit game** di halaman itu.
 
 ---
 
-## Tugas 06 (Devlog 04, Publishing Strategy Canvas, build v0.5)
+## UAS (build v1.0, final)
+
+### 1. Build
+Build diunggah dengan butler ke channel `html5` (`butler push game/dist yeheskieltame/nyxeron:html5 --userversion 1.0.0`). Sekali saja di **Edit game > Uploads**:
+1. Pada upload `html5`, centang **"This file will be played in the browser"**.
+2. Hapus upload zip v0.5 yang lama (supaya hanya ada satu build yang dimainkan).
+3. **Embed options**: 1280 x 820, aktifkan **Fullscreen button**, **Mobile friendly** (Landscape), **Click to play**.
+4. **Save**.
+
+### 2. Metadata
+- **Title:** NYXERON: Nightlife Empire
+- **Short description:** Run a 3D nightclub for one week. Plan by day, work the floor by night.
+- **Classification:** Games. **Kind of project:** HTML. **Genre:** Simulation. **Tags:** management, 3d, tycoon, rhythm, nightclub, singleplayer, browser
+- **Release status:** Released. **Content:** 18+ notice ada di deskripsi.
+- **AI disclosure:** Game ini tidak memakai art, model, atau musik buatan AI. AI (Claude) dipakai sebagai asisten kode dan teks serta untuk playtest agen AI.
+- **Screenshots:** isi dari `game/shots/v10/` (night iso, character creator, club upgrades, Night Report, week result). Cover 630 x 500 dari screenshot malam.
+
+### 3. Description (ganti seluruh teks lama)
+
+> **NYXERON: Nightlife Empire** v1.0 (Desain Game IT9063, UKDW, Kelompok Empuy)
+>
+> Take over a nightclub in Veltra City and win the week. Plan by day, run the party by night, walk your CEO to wherever the club needs you, and grow a bare room into a VIP venue in seven nights. A real-time 3D club: the crowd dances to real club tracks, security patrols and answers fights, and every drink you sell ends up on the night's receipt.
+>
+> **How to play**
+> - **Day:** 5 CEO Energy for stock, a DJ, promos, permits and club upgrades. Book a DJ whose genre matches your crowd. The Recommended order fills the bar from tonight's forecast. Day 1 has a short tutorial.
+> - **Night:** tap drink bubbles to serve, walk your CEO to the Door, Bar, Dance floor, Lounge or VIP (each zone gives a bonus), hit DROP on the beat, send security to fights.
+> - **Grow:** build the Lounge, Light Rig and VIP Room from your profit.
+> - **Goal:** finish Sunday with 65+ reputation and zero strikes. Pick Relaxed for a gentler week or Standard for the full challenge.
+>
+> **Controls:** mouse or touch. Wheel or pinch to zoom, drag to pan. F drop, Z X C V B walk to Door, Bar, Floor, Lounge, VIP, S send security, Space pause, 1 2 3 speed, Q happy hour, I AI view, M music, Esc help. Progress saves every morning.
+>
+> **Content notice (18+):** the game is about running a nightclub and includes selling alcoholic drinks, drunk guests and fights (shown as icons, no graphic violence). Play money only.
+>
+> **Privacy:** no account, no analytics, no ads. Your save and an anonymous playtest log stay in your own browser.
+>
+> **Credits:** game code, UI and the 3D club by Kelompok Empuy: Yeheskiel Yunus Tame, Gabriel Sachio Atmadjaja, Benedictus Karol Wojtyfa Putra Santoso. Human bodies and some clothes from MPFB / MakeHuman (CC0). Music from OpenGameArt.org: Starting Over, Flying Temple and Ascend by Tricks & Traps (CC0), Coffee House Bump by OatCog (CC0), Gang$tazz by Alexandr Zhelanov (CC BY 4.0). Fonts: Inter, Instrument Serif, Big Shoulders Display, IBM Plex Mono (SIL OFL 1.1). Made with three.js, TypeScript and Vite. Source: https://github.com/yeheskieltame/nyxeron-nightlife-empire
+
+### 4. Devlog terbaru
+Tab **Devlog > Create devlog post**, judul `Devlog Update 05 | Final Release v1.0`, isi dari `docs/devlog/Devlog_05_itch_post.html` (dibuat setelah uji ulang v1.0).
+
+### 5. Cek sebelum Eclass
+- [ ] Buka halaman di jendela incognito: tombol Run game muncul, game v1.0 bisa dimainkan sampai Night Report
+- [ ] Versi di layar judul (v1.0) sama dengan versi di Submission Hub
+- [ ] Devlog 05 terlihat di bagian Development log
+
+---
+
+## Arsip: Tugas 06 (Devlog 04, build v0.5)
 
 ### 1. Ganti build
 1. Buka https://yeheskieltame.itch.io/nyxeron, lalu klik **Edit game**.
