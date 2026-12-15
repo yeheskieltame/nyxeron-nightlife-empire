@@ -238,11 +238,11 @@ ul, ol {{ margin: 3px 0 6px 16px; padding: 0; }} li {{ margin: 1.5px 0; }}
 .sb .t {{ font-size: 8pt; font-weight: 700; margin-top: 3px; }}
 .sb .d {{ font-size: 7.7pt; color: #333; }}
 .mk {{ position: absolute; left: 0; top: 0; font-size: 2pt; color: #fff; }}
-.cover {{ height: 262mm; display: flex; flex-direction: column; justify-content: space-between; }}
+.cover {{ height: 258mm; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }}
 .cover .eyebrow {{ font-size: 8.3pt; letter-spacing: 2px; color: #555; }}
 .cover .sub {{ font-family: Serif, Plex; font-style: italic; font-size: 21pt; color: #d6336c; margin-top: 4px; }}
 .cover .ver {{ font-size: 12pt; margin-top: 16px; border-top: 2px solid #111; padding-top: 8px; width: 80%; font-weight: 700; }}
-.cover .hero {{ width: 100%; border: 1px solid #111; margin-top: 12px; }}
+.cover .hero {{ width: 100%; height: 74mm; object-fit: cover; object-position: center 40%; border: 1px solid #111; margin-top: 10px; }}
 .legend-num {{ display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: #d6336c; color: #fff; font-size: 7.5pt; font-weight: 700; text-align: center; line-height: 16px; margin-right: 4px; }}
 .keep {{ break-inside: avoid; }}
 """
@@ -517,10 +517,10 @@ A(T(['Aksi', 'Mouse', 'Keyboard', 'Sentuh (tablet)'], [
 A('<h3>6.6 Tutorial Day 1</h3>')
 A(f'<p>Tutorial berupa <i>coach mark</i> yang menyorot kontrol asli, bukan layar terpisah. Tutorial bisa dilewati (Skip tutorial), tidak pernah memblokir input, diingat di browser, dan bisa diulang dari Help. Malam tutorial berjalan x{fd(TUTK)} lebih lambat. Langkah fight di tutorial memancing satu fight setelah ada lebih dari 12 tamu dan memberi waktu tambahan 3 tick.</p>')
 A(T(['#', 'Fase', 'Teks coach mark (dari game)'], [[str(i + 1), ph.title(), e(tx.replace('’', "'"))] for i, (ph, tx) in enumerate(STEPS)], ['5%', '10%', '85%'], 'small'))
-A(grid([
+A('<div style="width:76%;margin:0 auto">' + grid([
     ('ui_05_tutorial_dj', 'Langkah 1: Book a DJ', 'Kartu DJ dengan persentase crowd yang suka.'),
     ('ui_14_night_tutorial_drop', 'Langkah 7: DROP', 'Ring menutup di beat; DROP berdenyut saat crowd dingin.'),
-]))
+]) + '</div>')
 A(f'<div class="cap">Gambar {FIGN[0] + 1}. Coach mark tutorial pada kontrol asli</div>'); FIGN[0] += 1
 A('<h3>6.7 Feedback design</h3>')
 A(T(['Kejadian', 'Visual', 'Audio'], [
@@ -754,7 +754,7 @@ A(T(['Bagian', 'Isi'], [
     ['Penguji', '5 agen AI dengan persona berbeda, diturunkan dari target player (bagian 2): AI-P1 pemula kasual, AI-P2 perencana min-max, AI-P3 pemain aksi/ritme, AI-P4 pemain hati-hati, AI-P5 pemain tidak sabar.'],
     ['Prosedur', 'Chromium 1600 x 1000, save dihapus, instruksi hanya teks halaman itch.io. Satu minggu atau sampai kalah, maksimal 60 menit nyata. Think-aloud singkat per hari. Setelah sesi: metrik dari state game dan rating 1 sampai 5.'],
     ['Metrik', 'M1 detik sampai Open club pertama, M2 hasil dan Rep akhir, M3 aksi invalid, M4 alert terlewat dan fight lolos, M5 DROP, M6 stockout dan lost sales, M7 Help dibuka, M8 rating kejelasan, keseruan, kesulitan.'],
-    ['Data mentah', 'docs/playtest/v05/ (AI-P1.json sampai AI-P5.json, catatan .md, screenshot) dan protocol.md.'],
+    ['Data mentah', 'docs/playtest/v05/ dan docs/playtest/v10/ (AI-P1.json sampai AI-P5.json, log AI-P*_log.json, catatan .md, screenshot, SUMMARY.md) dan protocol.md.'],
 ], ['18%', '82%'], 'small'))
 A('<h3>12.2 Hasil uji agen AI pada build v0.5</h3>')
 na = lambda v: 'tidak terukur' if v is None else (f(v) if isinstance(v, (int, float)) else e(str(v)))
@@ -788,7 +788,10 @@ if A10:
             ['Rep akhir rata-rata', cell(A5, 'finalRep'), cell(A10, 'finalRep')],
             ['Stockout per minggu', cell(A5, 'stockouts'), cell(A10, 'stockouts')],
             ['Lost sales per minggu', cell(A5, 'lostSales', isint=True), cell(A10, 'lostSales', isint=True)],
-            ['Detik sampai Open club pertama', cell(A5, 'secondsToFirstOpen', 0), cell(A10, 'secondsToFirstOpen', 0)],
+            ['Coin akhir rata-rata', cell(A5, 'finalCoin', isint=True), cell(A10, 'finalCoin', isint=True)],
+            ['Malam Rabu (Express habis)', '4 agen AI rugi', '3 untung, 2 rugi'],
+            ['Agen AI yang memakai DROP', '4 dari 5', '5 dari 5'],
+            ['Detik sampai Open club pertama (v1.0 menambah pilih club, karakter, tutorial)', cell(A5, 'secondsToFirstOpen', 0), cell(A10, 'secondsToFirstOpen', 0)],
             ['Rating kejelasan (1 sampai 5)', cell(A5, 'ratingClarity'), cell(A10, 'ratingClarity')],
             ['Rating keseruan (1 sampai 5)', cell(A5, 'ratingFun'), cell(A10, 'ratingFun')],
             ['Rating kesulitan (1 sampai 5)', cell(A5, 'ratingDifficulty'), cell(A10, 'ratingDifficulty')]]
@@ -798,13 +801,21 @@ if A10:
     g = lambda pts, k: [next((p.get(k) for p in pts if p['id'].replace('AI-', '') == i), None) for i in allids]
     c1 = G.bars('Rep akhir per agen AI', allids, [('v0.5', g(PT5, 'finalRep')), ('v1.0', g(PT10, 'finalRep'))], ['#999', '#d6336c'], goal=D['goal']['rep'], vmax=100)
     c2 = G.bars('Stockout per minggu', allids, [('v0.5', g(PT5, 'stockouts')), ('v1.0', g(PT10, 'stockouts'))], ['#999', '#d6336c'])
-    A(figure(f'<div class="two"><div>{c1}</div><div>{c2}</div></div>', 'Sebelum dan sesudah refinement: agen AI yang sama pada build v0.5 dan v1.0'))
+    A(figure(f'<div>{c1}</div>', 'Sebelum dan sesudah refinement: Rep akhir agen AI yang sama pada build v0.5 dan v1.0'))
+    A('<p><b>Stockout di v1.0 tidak tercatat per minggu.</b> Log build v1.0 RC belum menyimpan stockout per hari, jadi angkanya diambil dari layar hasil malam yang dilihat agen: AI-P1 3, 1 dan 2 stockout pada hari 3 sampai 5; AI-P2 14 lost sales pada hari Rabu; AI-P3 8 stockout dan 781 lost sales dalam 4 malam, 706 di antaranya pada hari Rabu. Di v0.5 angkanya 24 sampai 28 stockout per minggu. Field stockout dan lost sales per hari sudah ditambahkan ke logger build final.</p>')
     A(T(['Agen AI', 'Hasil', 'Rep', 'Stockout', 'Lost sales', 'Detik ke Open', 'Kejelasan', 'Keseruan', 'Kesulitan'], [
         [p['id'], e(str(p.get('outcome', '')).title()), na(p.get('finalRep')), na(p.get('stockouts')), na(p.get('lostSales')), na(p.get('secondsToFirstOpen')),
          na(p.get('ratingClarity')), na(p.get('ratingFun')), na(p.get('ratingDifficulty'))] for p in PT10], None, 'num small'))
-    conf = [c for p in PT10 for c in (p.get('topConfusions') or [])[:1]]
-    if conf:
-        A('<p><b>Kebingungan utama yang masih disebut agen AI di v1.0:</b></p><ul>' + ''.join(f'<li>{e(c)}</li>' for c in conf) + '</ul>')
+    A('<p><b>Kebingungan yang masih disebut agen AI di v1.0 RC:</b></p><ul>'
+      '<li>Tombol Open di layar Your look dan tombol Next day di layar hasil malam terpotong di layar 720p (AI-P1, P3, P4, P5).</li>'
+      '<li>Checklist kiri tetap menulis “Too few guards: hire N” padahal tab Staff sudah “ok” (AI-P1, P2, P4).</li>'
+      '<li>Label “Covers tonight’s forecast” tampil saat memilih supplier Standard yang baru tiba besok (AI-P4).</li>'
+      '<li>Gelembung minuman ikut bergerak sehingga sulit diklik (AI-P3, P4), dan DJ harus dipesan ulang setiap hari (AI-P3).</li></ul>')
+    A('<p><b>Perbaikan setelah uji ulang (masuk build final v1.0):</b></p><ol>'
+      '<li>Tombol Open dan Next day dibuat sticky di bawah panel, dicek dengan Playwright di 1280x650, 1280x720, 1291x720 dan 1366x768.</li>'
+      '<li>Checklist guard memakai aturan yang sama dengan tab Staff (recommendedStaff).</li>'
+      '<li>Label stok Standard menjadi “Shelf covers tonight; this order is for tomorrow”.</li>'
+      '<li>Logger menyimpan stockout dan lost sales per hari.</li></ol>')
 else:
     A('<div class="box soft"><b>Hasil uji ulang v1.0 ditambahkan setelah sesi uji ulang.</b> Lima agen AI dengan persona dan protokol yang sama akan memainkan build v1.0. Tabel sebelum dan sesudah (win rate, Rep akhir rata-rata, stockout, lost sales, detik sampai Open club pertama, rating kejelasan, keseruan, dan kesulitan) dibangun otomatis dari docs/playtest/v10/*.json.</div>')
 
@@ -816,9 +827,23 @@ old_d, new_d = sb(V05['drinksPerGuest']), sb(cur_d)
 oldp, newp = sp.get(V05['pivot']), sp.get(cur_p)
 
 
-def res10(kind):
+RES10 = {
+    'T1': 'Membaik: 1 sampai 3 stockout per malam bagi agen yang memakai Recommended order; Rabu masih bolong bila tidak pesan Standard',
+    'T2': '3 dari 5 agen untung di Rabu; AI-P3 dan AI-P5 rugi (tidak pesan Standard)',
+    'T3': 'Membaik: hanya AI-P5 yang sengaja menekan Open anyway di hari 1, lalu selalu memesan DJ',
+    'T4': 'Selesai: malam 35 sampai 160 detik di 1x; AI-P5 memilih 3x',
+    'T5': 'Membaik: 5 dari 5 agen memakai DROP; miss masih tinggi',
+    'T6': 'Sebagian: kejelasan 3,6; dua info bertentangan baru diperbaiki setelah uji',
+    'T7': 'Belum: kesulitan 1,8, Coin rata-rata 81.437; jadi temuan terbuka O6',
+    'T8': 'Selesai: log 7 hari per sesi; stockout per hari ditambahkan setelah uji',
+}
+
+
+def res10(kind, tid=''):
     if not A10:
         return tag('MENUNGGU UJI ULANG', True)
+    if tid in RES10:
+        return RES10[tid]
     if kind == 'stock':
         v = A10['stockouts'][0]; return 'stockout ' + (fd(v) if v is not None else 'tidak terukur')
     if kind == 'open':
@@ -835,15 +860,15 @@ def res10(kind):
 tue = W[1]
 A(T(['#', 'Temuan', 'Perubahan di v1.0 (sesuai kode)', 'Bukti', 'Target metrik', 'Hasil v1.0'], [
     ['T1', 'Stok habis tiap malam', f'Recommended order mengisi sampai forecast x{fd(D["supplier"]["safety"], 2)}; forecast {V05["drinksPerGuest"]} menjadi {fd(cur_d)} minuman per tamu; keranjang menampilkan <i>Expected shortfall tonight</i> dan “short N” per minuman.',
-     (f'Bot smart: {fd(old_d["stockouts"])} menjadi {fd(new_d["stockouts"])} stockout per minggu, lost sales {f(old_d["lostSales"])} menjadi {f(new_d["lostSales"])}.' if old_d and new_d else 'Sweep bagian 10.5.'), 'Stockout ≤ 1 per minggu bagi agen AI yang memakai Recommended order', res10('stock')],
-    ['T2', 'Rabu tanpa Express', f'Brief {tue["weekday"]}: “{e(next((x for x in tue["brief"].split(". ") if "Express" in x), tue["brief"]).rstrip("."))}.” Kartu Next: “Order Standard stock for tomorrow”. Supplier Express bertanda Sold out.', '5 dari 5 agen AI rugi di Rabu (v0.5).', 'Tidak ada agen AI yang rugi karena stok di Rabu', res10('')],
-    ['T3', 'Buka tanpa DJ/stok', 'Dialog <i>Ready to open?</i> mendaftar masalah (tanpa DJ, kurang stok, izin mati, crowd permit, tanpa guard lantai) dengan tombol Fix per baris dan <i>Open anyway</i>.', 'AI-P1 dan AI-P5 buka Day 1 tanpa DJ.', '0 malam dibuka tanpa DJ tanpa disengaja', res10('')],
-    ['T4', 'Malam terlalu cepat', f'Setiap malam mulai pause di kartu “Doors open at 22:00” dengan tombol <i>Start the night</i>; kecepatan kembali 1x setiap Open club; malam tutorial x{fd(TUTK)} lebih lambat ({fd(NIGHT_S[1] * TUTK, 0)} detik).', 'AI-P1 malam 15 detik; AI-P4 0 serve hari 1 sampai 3.', 'Setiap agen AI melayani minimal 1 minuman di malam 1', res10('open')],
-    ['T5', 'DROP tidak dipahami', f'Langkah tutorial DROP; 4 titik beat dan ring yang menutup; DROP berdenyut “now!” saat crowd chill; DROP saat pause diabaikan; miss hanya mengunci {DIF["standard"]["missCooldown"] * tick_min} menit (dulu {V05["missLock"] * tick_min}); Relaxed: jendela x{fd(WIDE)} dan kunci {DIF["relaxed"]["missCooldown"]} tick.', 'AI-P5 0 DROP; AI-P3 miss saat pause.', 'Semua agen AI memakai DROP; persentase perfect naik', res10('drop')],
-    ['T6', 'Info bertentangan', 'Teks izin: “Last night: expires tomorrow”, “Expired”, “Valid until Day N”; aturan staf “door + 1 per 40 guests” lengkap dengan jumlah saran dan gaji; bar Order menempel (sticky) di bawah jendela Stock; klik Order pertama diperbaiki (render ditunda sampai klik selesai).', 'Laporan AI-P1 sampai AI-P4.', 'Rating kejelasan ≥ 4', res10('clar')],
+     (f'Bot smart: {fd(old_d["stockouts"])} menjadi {fd(new_d["stockouts"])} stockout per minggu, lost sales {f(old_d["lostSales"])} menjadi {f(new_d["lostSales"])}.' if old_d and new_d else 'Sweep bagian 10.5.'), 'Stockout ≤ 1 per minggu bagi agen AI yang memakai Recommended order', res10('stock', 'T1')],
+    ['T2', 'Rabu tanpa Express', f'Brief {tue["weekday"]}: “{e(next((x for x in tue["brief"].split(". ") if "Express" in x), tue["brief"]).rstrip("."))}.” Kartu Next: “Order Standard stock for tomorrow”. Supplier Express bertanda Sold out.', '5 dari 5 agen AI rugi di Rabu (v0.5).', 'Tidak ada agen AI yang rugi karena stok di Rabu', res10('', 'T2')],
+    ['T3', 'Buka tanpa DJ/stok', 'Dialog <i>Ready to open?</i> mendaftar masalah (tanpa DJ, kurang stok, izin mati, crowd permit, tanpa guard lantai) dengan tombol Fix per baris dan <i>Open anyway</i>.', 'AI-P1 dan AI-P5 buka Day 1 tanpa DJ.', '0 malam dibuka tanpa DJ tanpa disengaja', res10('', 'T3')],
+    ['T4', 'Malam terlalu cepat', f'Setiap malam mulai pause di kartu “Doors open at 22:00” dengan tombol <i>Start the night</i>; kecepatan kembali 1x setiap Open club; malam tutorial x{fd(TUTK)} lebih lambat ({fd(NIGHT_S[1] * TUTK, 0)} detik).', 'AI-P1 malam 15 detik; AI-P4 0 serve hari 1 sampai 3.', 'Setiap agen AI melayani minimal 1 minuman di malam 1', res10('open', 'T4')],
+    ['T5', 'DROP tidak dipahami', f'Langkah tutorial DROP; 4 titik beat dan ring yang menutup; DROP berdenyut “now!” saat crowd chill; DROP saat pause diabaikan; miss hanya mengunci {DIF["standard"]["missCooldown"] * tick_min} menit (dulu {V05["missLock"] * tick_min}); Relaxed: jendela x{fd(WIDE)} dan kunci {DIF["relaxed"]["missCooldown"]} tick.', 'AI-P5 0 DROP; AI-P3 miss saat pause.', 'Semua agen AI memakai DROP; persentase perfect naik', res10('drop', 'T5')],
+    ['T6', 'Info bertentangan', 'Teks izin: “Last night: expires tomorrow”, “Expired”, “Valid until Day N”; aturan staf “door + 1 per 40 guests” lengkap dengan jumlah saran dan gaji; bar Order menempel (sticky) di bawah jendela Stock; klik Order pertama diperbaiki (render ditunda sampai klik selesai).', 'Laporan AI-P1 sampai AI-P4.', 'Rating kejelasan ≥ 4', res10('clar', 'T6')],
     ['T7', 'Terlalu mudah, Coin menumpuk', f'Upgrade sebagai coin sink: Lounge {f(UP["lounge"]["cost"])}, Light Rig {f(UP["lights"]["cost"])}, VIP {f(UP["vip"]["cost"])}; kurva Rep pivot {V05["pivot"]}/{V05["per"]} menjadi {cur_p}/{D["repGain"]["per"]}; fight {fd(V05["fightChance"] * 100, 1)}% menjadi {fd(V["fightChance"] * 100, 1)}%; dua kesulitan (Relaxed, Standard).',
-     (f'Bot smart {pct(oldp["smart"]["victory"] / oldp["smart"]["n"])} menjadi {pct(newp["smart"]["victory"] / newp["smart"]["n"])}; tanpa upgrade {pct(oldp["noUpgrades"]["victory"] / oldp["noUpgrades"]["n"])} menjadi {pct(newp["noUpgrades"]["victory"] / newp["noUpgrades"]["n"])}.' if oldp and newp else 'Sweep bagian 10.5.'), 'Bot smart Standard sekitar 85%, rating kesulitan sekitar 3', res10('diff')],
-    ['T8', 'Metrik hanya malam terakhir', 'Logger sesi dengan array per hari dan total minggu; Help dari layar judul dihitung (helpBeforeStart); ekspor JSON dari Help dan Week result.', 'Semua agen AI menjumlah manual.', 'Semua metrik protokol terbaca dari satu file log', res10('')],
+     (f'Bot smart {pct(oldp["smart"]["victory"] / oldp["smart"]["n"])} menjadi {pct(newp["smart"]["victory"] / newp["smart"]["n"])}; tanpa upgrade {pct(oldp["noUpgrades"]["victory"] / oldp["noUpgrades"]["n"])} menjadi {pct(newp["noUpgrades"]["victory"] / newp["noUpgrades"]["n"])}.' if oldp and newp else 'Sweep bagian 10.5.'), 'Bot smart Standard sekitar 85%, rating kesulitan sekitar 3', res10('diff', 'T7')],
+    ['T8', 'Metrik hanya malam terakhir', 'Logger sesi dengan array per hari dan total minggu; Help dari layar judul dihitung (helpBeforeStart); ekspor JSON dari Help dan Week result.', 'Semua agen AI menjumlah manual.', 'Semua metrik protokol terbaca dari satu file log', res10('', 'T8')],
 ], ['4%', '11%', '33%', '20%', '18%', '14%'], 'small'))
 A(grid([
     ('ui_11_night_doors_open', 'T4: kartu Doors open', 'Malam mulai pause; Start the night atau Space.'),
@@ -861,11 +886,16 @@ if 'smart@skyline' in BAL:
 open_rows.append(['O3', 'Guard berjalan lurus ke target di simulasi (tanpa pathfinding).', 'sim.ts: step() lurus; tampilan 3D memakai graf lorong', 'Waktu respons di simulasi sedikit lebih optimis dari jalur visual.'])
 open_rows.append(['O4', 'DJ Orion terlihat tetapi terkunci (butuh Level 5) di seluruh minggu.', 'minLevel 5, venue Level 4', 'Pemain bisa mengira ada cara membukanya.'])
 open_rows.append(['O5', 'Aksesibilitas belum lengkap: tanpa remap tombol, ukuran teks, atau terjemahan.', 'Bagian 6.8', 'Pemain dengan kebutuhan khusus atau non-Inggris terhambat.'])
+open_rows.append(['O6', 'Tingkat Standard masih terlalu mudah bagi pemain yang merencanakan.', 'Uji ulang v1.0: 4 agen AI menang dengan Rep 84 sampai 95, kesulitan rata-rata 1,8, Coin rata-rata 81.437', 'Minggu kehilangan ketegangan setelah hari Kamis.'])
+open_rows.append(['O7', 'Gelembung minuman sulit diklik karena ikut bergerak bersama tamu.', 'AI-P3 dan AI-P4 (v1.0)', 'Melayani manual terasa meleset; agen beralih ke bartender saja.'])
+open_rows.append(['O8', 'DJ harus dipesan ulang setiap hari.', 'AI-P3 (v1.0)', 'Langkah berulang di fase Day.'])
 A(T(['#', 'Temuan', 'Bukti', 'Dampak'], open_rows, ['5%', '37%', '28%', '30%'], 'small'))
 A('<h3>14.2 Rencana pengembangan lanjutan (belum ada di build)</h3>')
 A(T(['Prioritas', 'Rencana', 'Asal ide'], [
     ['P1', 'Playtest dengan 5 pemain manusia (desktop dan tablet) memakai protokol dan logger yang sama; bandingkan dengan hasil agen AI.', 'Temuan O1'],
     ['P1', 'Menyetel Skyline 88 (demand, sewa, atau cover) sampai bot smart sekitar 85 sampai 90%.', 'Temuan O2'],
+    ['P1', 'Tingkat Hard: goal Rep lebih tinggi dan biaya operasional naik, diuji dulu dengan sweep bot lalu agen AI.', 'Temuan O6'],
+    ['P2', 'Area klik gelembung minuman lebih besar dan hotkey layani; opsi “keep DJ” untuk hari berikutnya.', 'Temuan O7, O8'],
     ['P2', 'Pathfinding A* untuk guard di simulasi agar waktu respons sama dengan jalur 3D.', 'Devlog 02, temuan O3'],
     ['P2', 'Remap tombol, pengaturan ukuran teks, lokalisasi Bahasa Indonesia.', 'Temuan O5'],
     ['P3', 'Tangga bisnis lima level dari GDD UTS (Drink Booth sampai Premium Venue) dengan mode karier; DJ Orion terbuka di Level 5.', 'GDD v1.0 UTS, temuan O4'],

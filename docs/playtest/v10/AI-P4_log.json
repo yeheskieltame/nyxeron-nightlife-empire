@@ -1,0 +1,395 @@
+{
+  "about": "NYXERON anonymous playtest log. Recorded and stored only in this browser; nothing is sent anywhere.",
+  "sessions": [
+    {
+      "id": "4s181sft",
+      "version": "v1.0",
+      "started": "2026-12-15T06:08:34.970Z",
+      "seed": 38720590,
+      "difficulty": "standard",
+      "club": "basement",
+      "tutorial": "done",
+      "days": [
+        {
+          "day": 1,
+          "weekday": "Monday",
+          "decisions": {
+            "stockUnits": 80,
+            "dj": "kalu",
+            "promos": [
+              "posters"
+            ],
+            "security": 3,
+            "bartenders": 3,
+            "upgrades": [],
+            "permitsCoin": 0
+          },
+          "after": {
+            "coin": 40294,
+            "rep": 48,
+            "hype": 37
+          },
+          "profit": 5004,
+          "guests": 88,
+          "avgSat": 96,
+          "alertsMissed": 0,
+          "fightsUnresolved": 0,
+          "drops": {
+            "perfect": 0,
+            "good": 3,
+            "miss": 3
+          },
+          "ceoZoneSec": {
+            "door": 1.4,
+            "bar": 51.4,
+            "dance": 7.1,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 5.4
+          },
+          "ceoZoneTicks": {
+            "door": 1,
+            "bar": 60,
+            "dance": 6,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 5
+          },
+          "daySec": 332.1,
+          "nightSec": 120,
+          "helpOpens": 0,
+          "invalidActions": 1
+        },
+        {
+          "day": 2,
+          "weekday": "Tuesday",
+          "decisions": {
+            "stockUnits": 1330,
+            "dj": "kalu",
+            "promos": [
+              "posters"
+            ],
+            "security": 4,
+            "bartenders": 3,
+            "upgrades": [
+              "lounge"
+            ],
+            "permitsCoin": 0
+          },
+          "after": {
+            "coin": 24010,
+            "rep": 51,
+            "hype": 39
+          },
+          "profit": 4734,
+          "guests": 104,
+          "avgSat": 96,
+          "alertsMissed": 1,
+          "fightsUnresolved": 1,
+          "drops": {
+            "perfect": 1,
+            "good": 0,
+            "miss": 1
+          },
+          "ceoZoneSec": {
+            "door": 0.9,
+            "bar": 29.8,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 0.4
+          },
+          "ceoZoneTicks": {
+            "door": 1,
+            "bar": 70,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 1
+          },
+          "daySec": 82.7,
+          "nightSec": 51.8,
+          "helpOpens": 0,
+          "invalidActions": 0
+        },
+        {
+          "day": 3,
+          "weekday": "Wednesday",
+          "decisions": {
+            "stockUnits": 650,
+            "dj": "kalu",
+            "promos": [
+              "posters"
+            ],
+            "security": 4,
+            "bartenders": 4,
+            "upgrades": [],
+            "permitsCoin": 0
+          },
+          "after": {
+            "coin": 40067,
+            "rep": 59,
+            "hype": 41
+          },
+          "profit": 13623,
+          "guests": 136,
+          "avgSat": 97,
+          "alertsMissed": 0,
+          "fightsUnresolved": 0,
+          "drops": {
+            "perfect": 2,
+            "good": 4,
+            "miss": 10
+          },
+          "ceoZoneSec": {
+            "door": 0.9,
+            "bar": 30.2,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 0.9
+          },
+          "ceoZoneTicks": {
+            "door": 1,
+            "bar": 70,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 1
+          },
+          "daySec": 50.6,
+          "nightSec": 42.8,
+          "helpOpens": 0,
+          "invalidActions": 0
+        },
+        {
+          "day": 4,
+          "weekday": "Thursday",
+          "decisions": {
+            "stockUnits": 190,
+            "dj": "kalu",
+            "promos": [
+              "posters"
+            ],
+            "security": 4,
+            "bartenders": 4,
+            "upgrades": [
+              "lights"
+            ],
+            "permitsCoin": 5000
+          },
+          "after": {
+            "coin": 46675,
+            "rep": 62,
+            "hype": 47
+          },
+          "profit": 12655,
+          "guests": 136,
+          "avgSat": 96,
+          "alertsMissed": 1,
+          "fightsUnresolved": 1,
+          "drops": {
+            "perfect": 5,
+            "good": 6,
+            "miss": 3
+          },
+          "ceoZoneSec": {
+            "door": 11.1,
+            "bar": 21.3,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 1.3
+          },
+          "ceoZoneTicks": {
+            "door": 25,
+            "bar": 45,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 2
+          },
+          "daySec": 167.1,
+          "nightSec": 41.2,
+          "helpOpens": 0,
+          "invalidActions": 0
+        },
+        {
+          "day": 5,
+          "weekday": "Friday",
+          "decisions": {
+            "stockUnits": 1250,
+            "dj": "kalu",
+            "promos": [
+              "posters"
+            ],
+            "security": 5,
+            "bartenders": 5,
+            "upgrades": [],
+            "permitsCoin": 4000
+          },
+          "after": {
+            "coin": 56199,
+            "rep": 70,
+            "hype": 53
+          },
+          "profit": 14825,
+          "guests": 184,
+          "avgSat": 97,
+          "alertsMissed": 0,
+          "fightsUnresolved": 0,
+          "drops": {
+            "perfect": 7,
+            "good": 4,
+            "miss": 6
+          },
+          "ceoZoneSec": {
+            "door": 0.9,
+            "bar": 30.2,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 0.9
+          },
+          "ceoZoneTicks": {
+            "door": 1,
+            "bar": 70,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 1
+          },
+          "daySec": 94,
+          "nightSec": 37.5,
+          "helpOpens": 0,
+          "invalidActions": 0
+        },
+        {
+          "day": 6,
+          "weekday": "Saturday",
+          "decisions": {
+            "stockUnits": 1070,
+            "dj": "kalu",
+            "promos": [
+              "posters"
+            ],
+            "security": 5,
+            "bartenders": 5,
+            "upgrades": [],
+            "permitsCoin": 0
+          },
+          "after": {
+            "coin": 73442,
+            "rep": 78,
+            "hype": 44
+          },
+          "profit": 16095,
+          "guests": 183,
+          "avgSat": 95,
+          "alertsMissed": 0,
+          "fightsUnresolved": 0,
+          "drops": {
+            "perfect": 3,
+            "good": 3,
+            "miss": 8
+          },
+          "ceoZoneSec": {
+            "door": 0.9,
+            "bar": 29.8,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 0.9
+          },
+          "ceoZoneTicks": {
+            "door": 1,
+            "bar": 70,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 1
+          },
+          "daySec": 38.7,
+          "nightSec": 34.4,
+          "helpOpens": 0,
+          "invalidActions": 0
+        },
+        {
+          "day": 7,
+          "weekday": "Sunday",
+          "decisions": {
+            "stockUnits": 1580,
+            "dj": "kalu",
+            "promos": [
+              "posters"
+            ],
+            "security": 5,
+            "bartenders": 5,
+            "upgrades": [],
+            "permitsCoin": 0
+          },
+          "after": {
+            "coin": 95722,
+            "rep": 86,
+            "hype": 50
+          },
+          "profit": 23289,
+          "guests": 244,
+          "avgSat": 97,
+          "alertsMissed": 0,
+          "fightsUnresolved": 0,
+          "drops": {
+            "perfect": 6,
+            "good": 0,
+            "miss": 10
+          },
+          "ceoZoneSec": {
+            "door": 14,
+            "bar": 17,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 1.3
+          },
+          "ceoZoneTicks": {
+            "door": 31,
+            "bar": 39,
+            "dance": 0,
+            "lounge": 0,
+            "vip": 0,
+            "walk": 2
+          },
+          "daySec": 67.9,
+          "nightSec": 55.3,
+          "helpOpens": 0,
+          "invalidActions": 0
+        }
+      ],
+      "totals": {
+        "profit": 90225,
+        "guests": 1075,
+        "alertsMissed": 2,
+        "fightsUnresolved": 2,
+        "stockUnits": 6150,
+        "dropsPerfect": 24,
+        "dropsGood": 20,
+        "dropsMiss": 41,
+        "daySec": 833.1,
+        "nightSec": 383,
+        "helpOpens": 0,
+        "invalidActions": 1,
+        "upgrades": 2,
+        "zoneSec_door": 30.1,
+        "zoneSec_bar": 209.7,
+        "zoneSec_dance": 7.1,
+        "zoneSec_lounge": 0,
+        "zoneSec_vip": 0,
+        "zoneSec_walk": 11.1,
+        "avgSat": 96
+      },
+      "outcome": "victory",
+      "dayReached": 7,
+      "helpBeforeStart": 1
+    }
+  ]
+}

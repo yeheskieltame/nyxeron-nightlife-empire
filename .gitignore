@@ -11,3 +11,11 @@ game/node_modules/
 /Tugas_*.pdf
 docs/briefs/
 *.blend1
+
+# video capture working files
+tools/video/frames/
+tools/video/caps/
+tools/video/qa/
+tools/video/*.mp4
+tools/video/*.webm
+dist/*.mp4

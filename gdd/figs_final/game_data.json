@@ -1,0 +1,1223 @@
+{
+ "generated": "2026-12-15T06:16:26.681Z",
+ "seconds": 714.433,
+ "weeks": 200,
+ "sweepWeeks": 100,
+ "seed0": 1000,
+ "DATA": {
+  "drinks": {
+   "beer": {
+    "name": "Beer",
+    "cost": 12,
+    "price": 50,
+    "drunk": 9
+   },
+   "vodka": {
+    "name": "Vodka Mix",
+    "cost": 18,
+    "price": 80,
+    "drunk": 15
+   },
+   "whisky": {
+    "name": "Whisky",
+    "cost": 28,
+    "price": 110,
+    "drunk": 14
+   },
+   "cocktail": {
+    "name": "Cocktail",
+    "cost": 18,
+    "price": 85,
+    "drunk": 13
+   },
+   "soft": {
+    "name": "Soft Drink",
+    "cost": 5,
+    "price": 25,
+    "drunk": 0
+   }
+  },
+  "segments": {
+   "locals": {
+    "name": "Locals",
+    "genre": "Hip-hop",
+    "pref": {
+     "beer": 0.45,
+     "soft": 0.25,
+     "vodka": 0.15,
+     "cocktail": 0.15,
+     "whisky": 0
+    }
+   },
+   "genz": {
+    "name": "Gen-Z",
+    "genre": "EDM",
+    "pref": {
+     "beer": 0.3,
+     "vodka": 0.35,
+     "cocktail": 0.2,
+     "soft": 0.15,
+     "whisky": 0
+    }
+   },
+   "urban": {
+    "name": "Urban 25+",
+    "genre": "House",
+    "pref": {
+     "cocktail": 0.35,
+     "whisky": 0.25,
+     "beer": 0.25,
+     "vodka": 0.1,
+     "soft": 0.05
+    }
+   },
+   "community": {
+    "name": "Community",
+    "genre": "Techno",
+    "pref": {
+     "beer": 0.5,
+     "vodka": 0.2,
+     "soft": 0.2,
+     "cocktail": 0.1,
+     "whisky": 0
+    }
+   },
+   "premium": {
+    "name": "Premium",
+    "genre": "House",
+    "pref": {
+     "whisky": 0.45,
+     "cocktail": 0.35,
+     "vodka": 0.1,
+     "beer": 0.1,
+     "soft": 0
+    }
+   }
+  },
+  "channels": {
+   "instagram": {
+    "name": "Lumo",
+    "cost": 1500,
+    "hype": 10,
+    "seg": "urban",
+    "weight": 30
+   },
+   "tiktok": {
+    "name": "Reelr",
+    "cost": 2000,
+    "hype": 14,
+    "seg": "genz",
+    "weight": 35
+   },
+   "x": {
+    "name": "Buzzline",
+    "cost": 800,
+    "hype": 6,
+    "seg": "community",
+    "weight": 20
+   },
+   "posters": {
+    "name": "Posters",
+    "cost": 500,
+    "hype": 4,
+    "seg": "locals",
+    "weight": 15
+   },
+   "influencer": {
+    "name": "Influencer",
+    "cost": 5000,
+    "hype": 25,
+    "seg": "premium",
+    "weight": 30
+   }
+  },
+  "talent": {
+   "kalu": {
+    "name": "DJ Kalu",
+    "genre": "Hip-hop",
+    "fee": 4000,
+    "fan": 55,
+    "minLevel": 3
+   },
+   "mira": {
+    "name": "DJ Mira",
+    "genre": "House",
+    "fee": 5000,
+    "fan": 60,
+    "minLevel": 4
+   },
+   "rhea": {
+    "name": "DJ Rhea",
+    "genre": "EDM",
+    "fee": 6000,
+    "fan": 70,
+    "minLevel": 4
+   },
+   "orion": {
+    "name": "DJ Orion",
+    "genre": "Techno",
+    "fee": 9000,
+    "fan": 92,
+    "minLevel": 5
+   }
+  },
+  "permits": {
+   "business": {
+    "name": "Business License",
+    "cost": 3000
+   },
+   "liquorOnPremise": {
+    "name": "Liquor License (On-Premise)",
+    "cost": 5000
+   },
+   "crowd": {
+    "name": "Crowd Permit (150+ guests)",
+    "cost": 4000
+   }
+  },
+  "venue": {
+   "name": "The Basement",
+   "level": 4,
+   "capacity": 190,
+   "baseDemand": 150,
+   "cover": 75,
+   "permitDays": 30,
+   "rent": 2500,
+   "securityWage": 400,
+   "bartenderWage": 300,
+   "barPerBartender": 8,
+   "taxRate": 0.4,
+   "ticks": 72,
+   "tickMinutes": 5,
+   "startHour": 22,
+   "maxSecurity": 8,
+   "maxBartenders": 6,
+   "crowdPermitThreshold": 150,
+   "fine": 5000,
+   "liquorFine": 15000,
+   "inspectionBase": 0.15,
+   "inspectionExpired": 0.45,
+   "barPatience": 3,
+   "ceoServesPerTick": 3,
+   "ceoTip": 1.15,
+   "drinksPerGuest": 5.5,
+   "fightChance": 0.01,
+   "fightTimer": 4
+  },
+  "ai": {
+   "guardSpeed": 2.6,
+   "detectRadius": 3.2,
+   "rowdyDrunk": 65,
+   "fightDrunk": 80,
+   "calmDrunk": 30,
+   "reach": 0.7
+  },
+  "pulse": {
+   "follow": 0.15,
+   "base": 25,
+   "match": 45,
+   "noDj": 15,
+   "chill": 40,
+   "hot": 76,
+   "cooldown": 4,
+   "fanSat": 1,
+   "offSat": -0.5,
+   "noDjSat": -0.8,
+   "perfect": 16,
+   "good": 9,
+   "miss": -6,
+   "hotFights": 2.5,
+   "grooveSat": 0.25,
+   "chillSat": -0.4,
+   "hotSat": -0.2
+  },
+  "supplier": {
+   "safety": 1.15,
+   "expressMult": 1.4,
+   "emergencyMult": 2,
+   "emergencyQty": 40,
+   "emergencyDelay": 2
+  },
+  "energyPerDay": 5,
+  "start": {
+   "coin": 30000,
+   "rep": 40,
+   "hype": 25,
+   "safety": 80
+  },
+  "goal": {
+   "rep": 65,
+   "violations": 0
+  },
+  "repGain": {
+   "pivot": 62,
+   "per": 4,
+   "max": 8
+  },
+  "ceo": {
+   "speed": 5,
+   "start": "door",
+   "barAuto": 4,
+   "doorAdmit": 6,
+   "doorPatience": 3,
+   "danceDecay": 0.5,
+   "danceDrop": 1.5,
+   "danceSat": 0.6,
+   "loungeSat": 2.5,
+   "loungeSpend": 1.3,
+   "vipSat": 2.5,
+   "vipBottle": 2.5
+  },
+  "door": {
+   "rushQueue": 15,
+   "rushCatch": 0.75
+  },
+  "upgrades": {
+   "lounge": {
+    "name": "Lounge",
+    "cost": 12000,
+    "best": 3,
+    "capacity": 30,
+    "sat": 2,
+    "blurb": "Sofas and low tables along the wall."
+   },
+   "lights": {
+    "name": "Light Rig",
+    "cost": 9000,
+    "best": 4,
+    "pulse": 5,
+    "drop": 1.25,
+    "hype": 4,
+    "blurb": "Moving heads and lasers over the floor."
+   },
+   "vip": {
+    "name": "VIP Room",
+    "cost": 15000,
+    "best": 5,
+    "weight": 15,
+    "bottleChance": 0.004,
+    "bottlePrice": 450,
+    "bottleCost": 110,
+    "blurb": "Roped booth with bottle service."
+   }
+  },
+  "difficulty": {
+   "relaxed": {
+    "name": "Relaxed",
+    "coin": 40000,
+    "fightMult": 0.6,
+    "fightTimerAdd": 2,
+    "inspectWarn": 6,
+    "announce": true,
+    "missCooldown": 1,
+    "wideBeat": true,
+    "blurb": "More coin, slower fights, inspectors announced in the morning."
+   },
+   "standard": {
+    "name": "Standard",
+    "coin": 30000,
+    "fightMult": 1,
+    "fightTimerAdd": 0,
+    "inspectWarn": 3,
+    "announce": false,
+    "missCooldown": 2,
+    "wideBeat": false,
+    "blurb": "The intended challenge. Surprise inspections."
+   }
+  }
+ },
+ "WEEK": [
+  {
+   "weekday": "Monday",
+   "bonus": 0.85,
+   "stage": "Introduce",
+   "title": "Opening Night",
+   "brief": "Book your first DJ and match the crowd. No inspectors tonight.",
+   "noInspection": true
+  },
+  {
+   "weekday": "Tuesday",
+   "bonus": 0.9,
+   "stage": "Introduce",
+   "title": "Rowdy Tuesday",
+   "brief": "A fight WILL break out: keep guards on the floor. Express is sold out Wednesday, so order Standard today. Club tab: build the Lounge for +30 guests.",
+   "forceFight": true
+  },
+  {
+   "weekday": "Wednesday",
+   "bonus": 1.15,
+   "stage": "Practice",
+   "title": "Midweek Rush",
+   "brief": "+15% guests and Express is sold out. A Lounge adds 30 spots for the rush.",
+   "noExpress": true
+  },
+  {
+   "weekday": "Thursday",
+   "bonus": 1,
+   "stage": "Practice",
+   "title": "Paperwork Day",
+   "brief": "Tonight is the liquor license\u2019s last valid night. Renew it today or tomorrow before doors open."
+  },
+  {
+   "weekday": "Friday",
+   "bonus": 1.3,
+   "stage": "Escalate",
+   "title": "Friday Heat",
+   "brief": "+30% guests and inspectors are likely. Check the liquor license before you open."
+  },
+  {
+   "weekday": "Saturday",
+   "bonus": 1.3,
+   "stage": "Escalate",
+   "title": "Rival Move",
+   "brief": "Rival club Obsidian ran a huge promo (Hype \u221215). A Light Rig or VIP Room wins the crowd back.",
+   "rivalHype": 15
+  },
+  {
+   "weekday": "Sunday",
+   "bonus": 1.6,
+   "stage": "Climax",
+   "title": "Finale: Closing Party",
+   "brief": "180+ guests: a crowd permit is required. Finish with Rep 65+ and zero strikes.",
+   "extraInspection": 0.3
+  }
+ ],
+ "CLUBS": {
+  "basement": {
+   "name": "The Basement",
+   "area": "Old Town",
+   "blurb": "Brick cellar under a noodle shop. Cheap rent, loyal locals who love hip-hop.",
+   "capacity": 190,
+   "baseDemand": 150,
+   "cover": 75,
+   "rent": 2500,
+   "local": "locals",
+   "neon": "#ff4fb4",
+   "sign": "neon"
+  },
+  "pier": {
+   "name": "Neon Pier",
+   "area": "Harbor District",
+   "blurb": "Old warehouse on the water. Big room, Gen-Z walk-ins who want EDM.",
+   "capacity": 230,
+   "baseDemand": 165,
+   "cover": 70,
+   "rent": 3400,
+   "local": "genz",
+   "neon": "#35e0ff",
+   "sign": "wave"
+  },
+  "skyline": {
+   "name": "Skyline 88",
+   "area": "CBD Rooftop",
+   "blurb": "Rooftop lounge on floor 88. Small, pricey, Urban 25+ who want house.",
+   "capacity": 160,
+   "baseDemand": 135,
+   "cover": 110,
+   "rent": 4000,
+   "local": "urban",
+   "neon": "#ffc94a",
+   "sign": "marquee"
+  }
+ },
+ "ZONES": {
+  "door": {
+   "name": "Door",
+   "key": "Z",
+   "x": 9.1,
+   "y": 12.9
+  },
+  "bar": {
+   "name": "Bar",
+   "key": "X",
+   "x": 2,
+   "y": 10.5
+  },
+  "dance": {
+   "name": "Dance floor",
+   "key": "C",
+   "x": 9,
+   "y": 6
+  },
+  "lounge": {
+   "name": "Lounge",
+   "key": "V",
+   "x": 15.9,
+   "y": 6,
+   "needs": "lounge"
+  },
+  "vip": {
+   "name": "VIP",
+   "key": "B",
+   "x": 15.9,
+   "y": 11.2,
+   "needs": "vip"
+  }
+ },
+ "PATROL": [
+  [
+   4.6,
+   3.2
+  ],
+  [
+   9,
+   2.9
+  ],
+  [
+   13.4,
+   3.2
+  ],
+  [
+   13.8,
+   6
+  ],
+  [
+   13.4,
+   9.2
+  ],
+  [
+   9,
+   9.8
+  ],
+  [
+   4.6,
+   9.2
+  ],
+  [
+   4.3,
+   6
+  ]
+ ],
+ "BPM": {
+  "Hip-hop": 90,
+  "House": 124,
+  "EDM": 128,
+  "Techno": 130
+ },
+ "UPGRADE_IDS": [
+  "lounge",
+  "lights",
+  "vip"
+ ],
+ "zoneFx": {
+  "door": "+6 entry per 5 min, every ID checked",
+  "bar": "You pour 4 drinks per 5 min (+tip)",
+  "dance": "Pulse holds, DROP \u00d71.5",
+  "lounge": "Seated guests happier, order +30%",
+  "vip": "Premium guests happier, bottles \u00d72.5"
+ },
+ "travel": {
+  "door": {
+   "door": 0,
+   "bar": 1,
+   "dance": 1,
+   "lounge": 2,
+   "vip": 1
+  },
+  "bar": {
+   "door": 1,
+   "bar": 0,
+   "dance": 2,
+   "lounge": 3,
+   "vip": 3
+  },
+  "dance": {
+   "door": 1,
+   "bar": 2,
+   "dance": 0,
+   "lounge": 1,
+   "vip": 2
+  },
+  "lounge": {
+   "door": 2,
+   "bar": 3,
+   "dance": 1,
+   "lounge": 0,
+   "vip": 1
+  },
+  "vip": {
+   "door": 1,
+   "bar": 3,
+   "dance": 2,
+   "lounge": 1,
+   "vip": 0
+  }
+ },
+ "day1": {
+  "basement": {
+   "expected": 78,
+   "target": 85,
+   "staff": {
+    "security": 3,
+    "bartenders": 2
+   },
+   "forecast": {
+    "beer": 193,
+    "vodka": 64,
+    "whisky": 0,
+    "cocktail": 64,
+    "soft": 107
+   },
+   "recommended": {
+    "beer": 10,
+    "vodka": 0,
+    "whisky": 0,
+    "cocktail": 0,
+    "soft": 40
+   }
+  },
+  "pier": {
+   "expected": 86,
+   "target": 85,
+   "staff": {
+    "security": 3,
+    "bartenders": 2
+   },
+   "forecast": {
+    "beer": 142,
+    "vodka": 166,
+    "whisky": 0,
+    "cocktail": 95,
+    "soft": 71
+   },
+   "recommended": {
+    "beer": 0,
+    "vodka": 100,
+    "whisky": 0,
+    "cocktail": 20,
+    "soft": 0
+   }
+  },
+  "skyline": {
+   "expected": 70,
+   "target": 85,
+   "staff": {
+    "security": 3,
+    "bartenders": 2
+   },
+   "forecast": {
+    "beer": 96,
+    "vodka": 39,
+    "whisky": 96,
+    "cocktail": 135,
+    "soft": 19
+   },
+   "recommended": {
+    "beer": 0,
+    "vodka": 0,
+    "whisky": 70,
+    "cocktail": 70,
+    "soft": 0
+   }
+  }
+ },
+ "balance": {
+  "smart": {
+   "victory": 175,
+   "survived": 25,
+   "defeat": 0,
+   "rep": 68.51499999999997,
+   "profitNight": 19347.350000000013,
+   "stockouts": 0,
+   "lostSales": 0,
+   "fights": 14.444999999999999,
+   "unresolved": 0.42000000000000026,
+   "groove": 96.25142857142848,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 3.63,
+   "violations": 0,
+   "bottles": 18.419999999999998,
+   "n": 200
+  },
+  "noUpgrades": {
+   "victory": 51,
+   "survived": 149,
+   "defeat": 0,
+   "rep": 63.675000000000004,
+   "profitNight": 17214.600000000002,
+   "stockouts": 0,
+   "lostSales": 0,
+   "fights": 15.830000000000004,
+   "unresolved": 0.030000000000000002,
+   "groove": 96.53999999999994,
+   "upgrades": 0,
+   "upgDay": 0,
+   "violations": 0,
+   "bottles": 0,
+   "n": 200
+  },
+  "noZones": {
+   "victory": 157,
+   "survived": 43,
+   "defeat": 0,
+   "rep": 67.01500000000006,
+   "profitNight": 18651.306428571435,
+   "stockouts": 0,
+   "lostSales": 0,
+   "fights": 12.854999999999993,
+   "unresolved": 0.3250000000000002,
+   "groove": 96.06142857142851,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 3.64,
+   "violations": 0,
+   "bottles": 13.105,
+   "n": 200
+  },
+  "barOnly": {
+   "victory": 147,
+   "survived": 53,
+   "defeat": 0,
+   "rep": 67.09999999999998,
+   "profitNight": 19037.174285714278,
+   "stockouts": 0,
+   "lostSales": 0,
+   "fights": 15.280000000000006,
+   "unresolved": 0.41500000000000026,
+   "groove": 96.18999999999993,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 3.64,
+   "violations": 0.075,
+   "bottles": 12.995000000000008,
+   "n": 200
+  },
+  "mismatch": {
+   "victory": 5,
+   "survived": 195,
+   "defeat": 0,
+   "rep": 58.44,
+   "profitNight": 19747.595000000016,
+   "stockouts": 0.04,
+   "lostSales": 0.51,
+   "fights": 14.550000000000011,
+   "unresolved": 0.38500000000000023,
+   "groove": 96.27999999999996,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 3.84,
+   "violations": 0,
+   "bottles": 14.96500000000001,
+   "n": 200
+  },
+  "spamDrop": {
+   "victory": 113,
+   "survived": 87,
+   "defeat": 0,
+   "rep": 64.20000000000002,
+   "profitNight": 20040.838571428565,
+   "stockouts": 0.01,
+   "lostSales": 0.07,
+   "fights": 35.855000000000004,
+   "unresolved": 0.9400000000000006,
+   "groove": 43.186428571428564,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 3.435,
+   "violations": 0,
+   "bottles": 18.415,
+   "n": 200
+  },
+  "noDrop": {
+   "victory": 163,
+   "survived": 37,
+   "defeat": 0,
+   "rep": 66.98000000000006,
+   "profitNight": 18877.195714285714,
+   "stockouts": 0,
+   "lostSales": 0,
+   "fights": 13.495,
+   "unresolved": 0.3250000000000002,
+   "groove": 90.94857142857137,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 3.71,
+   "violations": 0,
+   "bottles": 17.780000000000022,
+   "n": 200
+  },
+  "idle": {
+   "victory": 0,
+   "survived": 19,
+   "defeat": 181,
+   "rep": 0.20500000000000002,
+   "profitNight": -3638.378571428572,
+   "stockouts": 18.765,
+   "lostSales": 608.7800000000001,
+   "fights": 1.0100000000000005,
+   "unresolved": 0.5900000000000004,
+   "groove": 0,
+   "upgrades": 0,
+   "upgDay": 0,
+   "violations": 1.9099999999999986,
+   "bottles": 0,
+   "n": 200
+  },
+  "idle@relaxed": {
+   "victory": 0,
+   "survived": 30,
+   "defeat": 170,
+   "rep": 0.3000000000000001,
+   "profitNight": -3905.8946428571435,
+   "stockouts": 19.300000000000004,
+   "lostSales": 631.4899999999993,
+   "fights": 1.0000000000000007,
+   "unresolved": 0.29000000000000015,
+   "groove": 0,
+   "upgrades": 0,
+   "upgDay": 0,
+   "violations": 2.064999999999996,
+   "bottles": 0,
+   "n": 200
+  },
+  "smart@relaxed": {
+   "victory": 200,
+   "survived": 0,
+   "defeat": 0,
+   "rep": 73.35499999999993,
+   "profitNight": 20872.097142857143,
+   "stockouts": 0.049999999999999996,
+   "lostSales": 0.2950000000000001,
+   "fights": 10.145000000000001,
+   "unresolved": 0.01,
+   "groove": 95.9214285714284,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 1,
+   "violations": 0,
+   "bottles": 20.805000000000007,
+   "n": 200
+  },
+  "smart@pier": {
+   "victory": 157,
+   "survived": 43,
+   "defeat": 0,
+   "rep": 67.14499999999998,
+   "profitNight": 22387.247142857133,
+   "stockouts": 0.08500000000000002,
+   "lostSales": 3.85,
+   "fights": 20.040000000000006,
+   "unresolved": 0.5500000000000004,
+   "groove": 96.34785714285702,
+   "upgrades": 2.9950000000000028,
+   "upgDay": 3.38,
+   "violations": 0,
+   "bottles": 20.369999999999997,
+   "n": 200
+  },
+  "smart@skyline": {
+   "victory": 199,
+   "survived": 1,
+   "defeat": 0,
+   "rep": 83.93000000000006,
+   "profitNight": 24527.06857142857,
+   "stockouts": 0.015,
+   "lostSales": 0.09500000000000001,
+   "fights": 48.67500000000002,
+   "unresolved": 1.289999999999998,
+   "groove": 50.30214285714281,
+   "upgrades": 3.0000000000000027,
+   "upgDay": 3.22,
+   "violations": 0,
+   "bottles": 17.750000000000007,
+   "n": 200
+  }
+ },
+ "sweeps": [
+  {
+   "label": "repGain.pivot",
+   "value": 52,
+   "current": false,
+   "rows": {
+    "smart": {
+     "victory": 100,
+     "survived": 0,
+     "defeat": 0,
+     "rep": 85.16000000000001,
+     "profitNight": 20426.342857142863,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 15.460000000000006,
+     "unresolved": 0.4600000000000002,
+     "groove": 96.30857142857141,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.71,
+     "violations": 0,
+     "bottles": 17.959999999999997,
+     "n": 100
+    },
+    "smart@relaxed": {
+     "victory": 100,
+     "survived": 0,
+     "defeat": 0,
+     "rep": 89.86999999999999,
+     "profitNight": 22119.58571428572,
+     "stockouts": 0.05,
+     "lostSales": 0.29000000000000004,
+     "fights": 10.7,
+     "unresolved": 0.03,
+     "groove": 95.93,
+     "upgrades": 2.999999999999995,
+     "upgDay": 1,
+     "violations": 0,
+     "bottles": 19.98,
+     "n": 100
+    },
+    "noUpgrades": {
+     "victory": 100,
+     "survived": 0,
+     "defeat": 0,
+     "rep": 78.58000000000004,
+     "profitNight": 18342.531428571423,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 17.02,
+     "unresolved": 0.09,
+     "groove": 96.63571428571423,
+     "upgrades": 0,
+     "upgDay": 0,
+     "violations": 0,
+     "bottles": 0,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "repGain.pivot",
+   "value": 62,
+   "current": true,
+   "rows": {
+    "smart": {
+     "victory": 85,
+     "survived": 15,
+     "defeat": 0,
+     "rep": 68.09,
+     "profitNight": 19306.63142857143,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 14.499999999999996,
+     "unresolved": 0.4900000000000002,
+     "groove": 96.19571428571422,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.61,
+     "violations": 0,
+     "bottles": 18.06000000000001,
+     "n": 100
+    },
+    "smart@relaxed": {
+     "victory": 100,
+     "survived": 0,
+     "defeat": 0,
+     "rep": 73.35999999999994,
+     "profitNight": 20935.031428571427,
+     "stockouts": 0.05,
+     "lostSales": 0.33000000000000007,
+     "fights": 10.220000000000002,
+     "unresolved": 0.01,
+     "groove": 95.89714285714278,
+     "upgrades": 2.999999999999995,
+     "upgDay": 1,
+     "violations": 0,
+     "bottles": 20.720000000000002,
+     "n": 100
+    },
+    "noUpgrades": {
+     "victory": 25,
+     "survived": 75,
+     "defeat": 0,
+     "rep": 63.70000000000002,
+     "profitNight": 17206.96285714286,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 15.730000000000011,
+     "unresolved": 0.02,
+     "groove": 96.5028571428571,
+     "upgrades": 0,
+     "upgDay": 0,
+     "violations": 0,
+     "bottles": 0,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "venue.drinksPerGuest",
+   "value": 4,
+   "current": false,
+   "rows": {
+    "smart": {
+     "victory": 95,
+     "survived": 5,
+     "defeat": 0,
+     "rep": 70.56,
+     "profitNight": 17970.907142857133,
+     "stockouts": 4.679999999999999,
+     "lostSales": 95.51,
+     "fights": 14.530000000000006,
+     "unresolved": 0.4000000000000002,
+     "groove": 95.99714285714286,
+     "upgrades": 2.999999999999995,
+     "upgDay": 1,
+     "violations": 0,
+     "bottles": 18.770000000000007,
+     "n": 100
+    },
+    "noZones": {
+     "victory": 86,
+     "survived": 14,
+     "defeat": 0,
+     "rep": 67.96000000000002,
+     "profitNight": 17328.78428571429,
+     "stockouts": 3.9499999999999975,
+     "lostSales": 77.44000000000001,
+     "fights": 12.700000000000003,
+     "unresolved": 0.3900000000000001,
+     "groove": 95.92285714285708,
+     "upgrades": 2.999999999999995,
+     "upgDay": 1,
+     "violations": 0,
+     "bottles": 14.749999999999998,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "venue.drinksPerGuest",
+   "value": 5.5,
+   "current": true,
+   "rows": {
+    "smart": {
+     "victory": 85,
+     "survived": 15,
+     "defeat": 0,
+     "rep": 68.09,
+     "profitNight": 19306.63142857143,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 14.499999999999996,
+     "unresolved": 0.4900000000000002,
+     "groove": 96.19571428571422,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.61,
+     "violations": 0,
+     "bottles": 18.06000000000001,
+     "n": 100
+    },
+    "noZones": {
+     "victory": 77,
+     "survived": 23,
+     "defeat": 0,
+     "rep": 66.87000000000003,
+     "profitNight": 18606.311428571433,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 12.78,
+     "unresolved": 0.3100000000000001,
+     "groove": 96.08428571428568,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.69,
+     "violations": 0,
+     "bottles": 13.180000000000003,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "venue.fightChance",
+   "value": 0.008,
+   "current": false,
+   "rows": {
+    "smart": {
+     "victory": 88,
+     "survived": 12,
+     "defeat": 0,
+     "rep": 68.39999999999999,
+     "profitNight": 19317.52999999999,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 12.45,
+     "unresolved": 0.4200000000000002,
+     "groove": 96.18285714285709,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.6,
+     "violations": 0,
+     "bottles": 17.790000000000003,
+     "n": 100
+    },
+    "smart@relaxed": {
+     "victory": 100,
+     "survived": 0,
+     "defeat": 0,
+     "rep": 73.29999999999994,
+     "profitNight": 20961.342857142856,
+     "stockouts": 0.07,
+     "lostSales": 0.5800000000000001,
+     "fights": 8.88,
+     "unresolved": 0.01,
+     "groove": 95.96857142857138,
+     "upgrades": 2.999999999999995,
+     "upgDay": 1,
+     "violations": 0,
+     "bottles": 21.38000000000001,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "venue.fightChance",
+   "value": 0.01,
+   "current": true,
+   "rows": {
+    "smart": {
+     "victory": 85,
+     "survived": 15,
+     "defeat": 0,
+     "rep": 68.09,
+     "profitNight": 19306.63142857143,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 14.499999999999996,
+     "unresolved": 0.4900000000000002,
+     "groove": 96.19571428571422,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.61,
+     "violations": 0,
+     "bottles": 18.06000000000001,
+     "n": 100
+    },
+    "smart@relaxed": {
+     "victory": 100,
+     "survived": 0,
+     "defeat": 0,
+     "rep": 73.35999999999994,
+     "profitNight": 20935.031428571427,
+     "stockouts": 0.05,
+     "lostSales": 0.33000000000000007,
+     "fights": 10.220000000000002,
+     "unresolved": 0.01,
+     "groove": 95.89714285714278,
+     "upgrades": 2.999999999999995,
+     "upgDay": 1,
+     "violations": 0,
+     "bottles": 20.720000000000002,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "ceo.barAuto",
+   "value": 0,
+   "current": false,
+   "rows": {
+    "smart": {
+     "victory": 88,
+     "survived": 12,
+     "defeat": 0,
+     "rep": 68.12999999999998,
+     "profitNight": 19045.897142857146,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 13.760000000000002,
+     "unresolved": 0.40000000000000024,
+     "groove": 96.20142857142852,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.61,
+     "violations": 0,
+     "bottles": 18.61000000000001,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "ceo.barAuto",
+   "value": 4,
+   "current": true,
+   "rows": {
+    "smart": {
+     "victory": 85,
+     "survived": 15,
+     "defeat": 0,
+     "rep": 68.09,
+     "profitNight": 19306.63142857143,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 14.499999999999996,
+     "unresolved": 0.4900000000000002,
+     "groove": 96.19571428571422,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.61,
+     "violations": 0,
+     "bottles": 18.06000000000001,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "ai.guardSpeed",
+   "value": 2,
+   "current": false,
+   "rows": {
+    "smart": {
+     "victory": 68,
+     "survived": 32,
+     "defeat": 0,
+     "rep": 65.09,
+     "profitNight": 19187.039999999997,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 15.960000000000004,
+     "unresolved": 1.0900000000000007,
+     "groove": 95.9871428571428,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.63,
+     "violations": 0,
+     "bottles": 17.860000000000003,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "ai.guardSpeed",
+   "value": 2.6,
+   "current": true,
+   "rows": {
+    "smart": {
+     "victory": 85,
+     "survived": 15,
+     "defeat": 0,
+     "rep": 68.09,
+     "profitNight": 19306.63142857143,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 14.499999999999996,
+     "unresolved": 0.4900000000000002,
+     "groove": 96.19571428571422,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.61,
+     "violations": 0,
+     "bottles": 18.06000000000001,
+     "n": 100
+    }
+   }
+  },
+  {
+   "label": "ai.guardSpeed",
+   "value": 3.5,
+   "current": false,
+   "rows": {
+    "smart": {
+     "victory": 99,
+     "survived": 1,
+     "defeat": 0,
+     "rep": 70.24000000000002,
+     "profitNight": 19420.559999999994,
+     "stockouts": 0,
+     "lostSales": 0,
+     "fights": 14.460000000000003,
+     "unresolved": 0.08,
+     "groove": 96.14714285714284,
+     "upgrades": 2.999999999999995,
+     "upgDay": 3.59,
+     "violations": 0,
+     "bottles": 18.530000000000015,
+     "n": 100
+    }
+   }
+  }
+ ],
+ "key": "3039fe3f3ddb"
+}

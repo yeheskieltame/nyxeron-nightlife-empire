@@ -1,0 +1,210 @@
+<h1 id="devlog-update-05--final-release-v10">Devlog Update 05 | Final
+Release v1.0</h1>
+<p>NYXERON: Nightlife Empire, build v1.0 (HTML5, 3D), Kelompok Empuy</p>
+<p>Ini build final NYXERON untuk UAS Desain Game. Sejak v0.5 kami
+mengganti hampir seluruh tampilan 3D, menambah tiga mekanik baru,
+memakai lagu sungguhan untuk DJ, lalu menguji ulang game dengan protokol
+playtest yang sama seperti sebelumnya. Devlog ini merangkum apa yang
+berubah, kenapa berubah, dan apa yang terjadi setelah perubahan itu
+diuji.</p>
+<p><strong>Gambar 1.</strong> Malam ke-6 di v1.0. Semua upgrade club
+sudah terbangun dan CEO sedang membantu di bar.</p>
+<h2 id="1-yang-baru-di-v10">1. Yang baru di v1.0</h2>
+<p><strong>Club 3D baru.</strong> Venue sekarang satu model 3D utuh
+berukuran 22 x 41 meter, dibangun dengan script Blender buatan tim,
+lengkap dengan dance floor LED, bar, lounge, ruang VIP, dan panggung DJ.
+Pencahayaannya sudah di-bake ke model supaya tetap ringan di
+browser.</p>
+<p><strong>Tamu yang terlihat seperti orang.</strong> Tamu dan staf
+memakai tubuh MPFB / MakeHuman (CC0) dengan 26 potong pakaian, dan punya
+animasi idle, dua gaya dansa, jalan, bartending, dan sorak. Pada laptop
+biasa game tetap berjalan sekitar 60 fps dengan batas 40 tamu
+beranimasi.</p>
+<p><strong>Kamu sebagai CEO di lantai club.</strong> Pemain sekarang
+punya avatar sendiri yang bisa diatur di layar Your look. Saat malam,
+CEO bisa dipindah ke lima zona: Door, Bar, Dance Floor, Lounge, dan VIP.
+Setiap zona memberi efek berbeda. Di pintu antrean bergerak lebih cepat,
+di bar CEO ikut menuang minuman, dan di dance floor Crowd Pulse turun
+lebih lambat dan DROP lebih kuat.</p>
+<p><strong>Upgrade club.</strong> Coin yang menumpuk sekarang punya
+tujuan. Lounge (12.000) menambah kapasitas 30 tamu, Light Rig (9.000)
+memperkuat DROP, dan VIP Room (15.000) membuka penjualan botol 450 per
+botol. Setiap upgrade memakai 1 energi CEO.</p>
+<p><strong>Dua tingkat kesulitan dan tutorial.</strong> Relaxed memberi
+coin awal lebih besar, perkelahian lebih jarang, inspeksi yang
+diumumkan, dan jendela beat yang lebih lebar. Standard adalah pengalaman
+normal. Hari pertama dipandu tutorial 8 langkah, dan sebelum membuka
+club muncul cek Ready to open yang menyebut apa saja yang belum
+siap.</p>
+<p><strong>Lagu DJ sungguhan.</strong> Musik sintetis kami ganti dengan
+lima lagu legal dari OpenGameArt.org, satu untuk setiap genre DJ.
+Ketukan DROP sekarang mengikuti waktu lagu yang sedang diputar, jadi
+"tepat di beat" benar-benar terdengar.</p>
+<p><strong>Gambar 2.</strong> Layar Your look, tempat pemain mengatur
+avatar CEO.</p>
+<p><strong>Gambar 3.</strong> Tab Club dengan tiga upgrade.</p>
+<h2 id="2-dari-temuan-v05-ke-perubahan-v10">2. Dari temuan v0.5 ke
+perubahan v1.0</h2>
+<p>Pada v0.5 kami menjalankan playtest dengan lima agen AI. Setiap agen
+punya persona berbeda: pemula kasual, perencana min-max, pemain aksi,
+pemain hati-hati, dan pemain tidak sabar. Kami menyebut mereka agen AI
+karena memang bukan pemain manusia. Dari playtest itu kami mencatat
+delapan temuan (T1 sampai T8), dan setiap perubahan besar di v1.0
+berasal dari salah satunya.</p>
+<table>
+<thead>
+<tr>
+<th>Temuan v0.5</th>
+<th>Perubahan di v1.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1 Stok habis setiap malam (24 sampai 28 stockout per minggu)</td>
+<td>Recommended order mengisi sampai forecast x1,15, dan forecast naik
+dari 4 menjadi 5,5 minuman per tamu</td>
+</tr>
+<tr>
+<td>T2 Rabu selalu rugi karena supplier Express habis</td>
+<td>Brief hari Selasa memperingatkan, kartu Next menyarankan pesan
+Standard hari itu</td>
+</tr>
+<tr>
+<td>T3 Club bisa dibuka tanpa DJ</td>
+<td>Cek Ready to open dengan tombol Fix untuk setiap masalah</td>
+</tr>
+<tr>
+<td>T4 Malam terlalu cepat untuk dibaca</td>
+<td>Setiap malam mulai dalam keadaan pause, dan kecepatan kembali ke
+1x</td>
+</tr>
+<tr>
+<td>T5 DROP tidak dipahami</td>
+<td>Langkah tutorial DROP, empat titik beat, dan DROP saat pause tidak
+dinilai</td>
+</tr>
+<tr>
+<td>T6 Info bertentangan</td>
+<td>Teks izin dan aturan staf ditulis ulang</td>
+</tr>
+<tr>
+<td>T7 Coin menumpuk tanpa tujuan</td>
+<td>Upgrade club sebagai tempat membelanjakan coin, kurva reputasi lebih
+ketat</td>
+</tr>
+<tr>
+<td>T8 Metrik hanya malam terakhir</td>
+<td>Logger sesi menyimpan tujuh hari</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-hasil-uji-ulang">3. Hasil uji ulang</h2>
+<p>Lima agen AI dengan persona dan protokol yang sama memainkan v1.0
+pada tingkat Standard, masing-masing satu minggu penuh.</p>
+<table>
+<thead>
+<tr>
+<th>Metrik</th>
+<th>v0.5</th>
+<th>v1.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Menang</td>
+<td>4 dari 5</td>
+<td>4 dari 5</td>
+</tr>
+<tr>
+<td>Reputation akhir rata-rata</td>
+<td>68,4</td>
+<td>85,2</td>
+</tr>
+<tr>
+<td>Malam Rabu</td>
+<td>4 agen rugi</td>
+<td>3 untung, 2 rugi</td>
+</tr>
+<tr>
+<td>Agen yang memakai DROP</td>
+<td>4 dari 5</td>
+<td>5 dari 5</td>
+</tr>
+<tr>
+<td>Rating kejelasan (1 sampai 5)</td>
+<td>3,2</td>
+<td>3,6</td>
+</tr>
+<tr>
+<td>Rating keseruan (1 sampai 5)</td>
+<td>3,2</td>
+<td>3,4</td>
+</tr>
+<tr>
+<td>Rating kesulitan (1 sampai 5)</td>
+<td>2,4</td>
+<td>1,8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gambar 4.</strong> Reputation akhir setiap agen AI di v0.5
+dan v1.0.</p>
+<p>Stok yang habis sudah jauh berkurang. Agen yang memakai Recommended
+order hanya kehabisan 1 sampai 3 kali per malam, sedangkan di v0.5 bisa
+24 sampai 28 kali per minggu. Rabu masih menjadi jebakan bagi pemain
+yang melewatkan peringatan hari Selasa. Dua agen yang rugi di hari itu
+sama-sama tidak memesan stok Standard.</p>
+<p>Uji ulang juga memunculkan masalah baru, dan semuanya sudah kami
+perbaiki di build final:</p>
+<ul>
+<li>Tombol Open di layar Your look dan tombol Next day di layar hasil
+malam terpotong pada layar 720p. Keduanya sekarang menempel di bawah
+panel sehingga selalu terlihat.</li>
+<li>Daftar cek di kiri bilang "Too few guards" padahal tab Staff sudah
+bilang cukup. Keduanya sekarang memakai aturan yang sama.</li>
+<li>Label stok untuk supplier Standard terbaca seolah pesanan tiba malam
+itu. Sekarang tertulis "Shelf covers tonight; this order is for
+tomorrow".</li>
+<li>Log playtest sekarang mencatat stockout dan lost sales setiap
+hari.</li>
+</ul>
+<h2 id="4-yang-belum-selesai">4. Yang belum selesai</h2>
+<p>Kami mencatat temuan yang belum kami selesaikan supaya jelas apa yang
+dikerjakan berikutnya:</p>
+<ul>
+<li><strong>Standard masih terlalu mudah</strong> bagi pemain yang
+merencanakan. Empat agen menutup minggu dengan Reputation 84 sampai 95.
+Rencana kami adalah menambah tingkat Hard yang diuji dulu dengan
+bot.</li>
+<li><strong>Gelembung minuman sulit diklik</strong> karena ikut bergerak
+bersama tamu.</li>
+<li><strong>DJ harus dipesan ulang setiap hari.</strong></li>
+<li><strong>Belum ada pemain manusia.</strong> Semua playtest sejauh ini
+dijalankan agen AI. Langkah berikutnya adalah playtest dengan lima
+pemain manusia memakai protokol dan logger yang sama.</li>
+</ul>
+<h2 id="5-aset-dan-lisensi">5. Aset dan lisensi</h2>
+<p>Kode game, model club 3D, pakaian buatan tim, animasi, ikon, dan efek
+suara adalah buatan tim. Tubuh karakter dan sebagian pakaian berasal
+dari MPFB / MakeHuman (CC0). Musik berasal dari OpenGameArt.org:</p>
+<ul>
+<li>Starting Over, Flying Temple, dan Ascend oleh Tricks &amp; Traps
+(CC0)</li>
+<li>Coffee House Bump oleh OatCog (CC0)</li>
+<li>"Gang$tazz" oleh Alexandr Zhelanov, <a
+href="https://opengameart.org/content/gangtazz">https://opengameart.org/content/gangtazz</a>,
+dilisensikan CC BY 4.0</li>
+</ul>
+<p>Daftar lengkapnya ada di layar Credits di dalam game dan di file
+ATTRIBUTION.md di repository. Kota Veltra City, semua club, DJ, dan
+saluran promo adalah fiktif. Semua uang di game adalah uang
+permainan.</p>
+<h2 id="6-main-dan-baca-lebih-lanjut">6. Main dan baca lebih lanjut</h2>
+<ul>
+<li>Game: <a
+href="https://yeheskieltame.itch.io/nyxeron">https://yeheskieltame.itch.io/nyxeron</a></li>
+<li>Source code (tag v1.0-uas): <a
+href="https://github.com/yeheskieltame/nyxeron-nightlife-empire">https://github.com/yeheskieltame/nyxeron-nightlife-empire</a></li>
+</ul>
+<p>Terima kasih sudah mengikuti NYXERON dari prototipe 2D sampai club 3D
+ini.</p>

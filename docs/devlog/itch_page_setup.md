@@ -42,7 +42,11 @@ Build diunggah dengan butler ke channel `html5` (`butler push game/dist yeheskie
 > **Credits:** game code, UI and the 3D club by Kelompok Empuy: Yeheskiel Yunus Tame, Gabriel Sachio Atmadjaja, Benedictus Karol Wojtyfa Putra Santoso. Human bodies and some clothes from MPFB / MakeHuman (CC0). Music from OpenGameArt.org: Starting Over, Flying Temple and Ascend by Tricks & Traps (CC0), Coffee House Bump by OatCog (CC0), Gang$tazz by Alexandr Zhelanov (CC BY 4.0). Fonts: Inter, Instrument Serif, Big Shoulders Display, IBM Plex Mono (SIL OFL 1.1). Made with three.js, TypeScript and Vite. Source: https://github.com/yeheskieltame/nyxeron-nightlife-empire
 
 ### 4. Devlog terbaru
-Tab **Devlog > Create devlog post**, judul `Devlog Update 05 | Final Release v1.0`, isi dari `docs/devlog/Devlog_05_itch_post.html` (dibuat setelah uji ulang v1.0).
+Tab **Devlog > Create devlog post**, judul `Devlog Update 05 | Final Release v1.0`, isi dari `docs/devlog/Devlog_05_itch_post.html` (versi Markdown: `Devlog_05_Final_v1.md`). Gambar, letakkan tepat di bawah caption masing-masing:
+   - Gambar 1: `gdd/figs_final/img/ui_22_night_day6.jpg` (jadikan juga cover devlog)
+   - Gambar 2: `gdd/figs_final/img/ui_03_look.jpg`
+   - Gambar 3: `gdd/figs_final/img/ui_09_club_upgrades.jpg`
+   - Gambar 4: grafik Rep akhir per agen AI dari GDD final halaman 29 (`gdd/figs_final/img/devlog05_rep.png`)
 
 ### 5. Cek sebelum Eclass
 - [ ] Buka halaman di jendela incognito: tombol Run game muncul, game v1.0 bisa dimainkan sampai Night Report

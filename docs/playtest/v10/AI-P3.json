@@ -1,0 +1,47 @@
+{
+  "id": "AI-P3",
+  "persona": "Pemain aksi dan ritme, 20 tahun, suka game musik. Ingin cepat masuk ke malam, fokus ke DROP, melayani minuman, dan menghentikan fight; cepat bosan dengan menu dan angka siang hari.",
+  "build": "v1.0",
+  "difficulty": "Standard",
+  "tester": "AI agent (LLM) via Playwright",
+  "secondsToFirstOpen": 727,
+  "sessionMinutes": 33,
+  "outcome": "victory",
+  "dayReached": 7,
+  "finalRep": 84,
+  "finalCoin": 66003,
+  "strikes": 0,
+  "invalidActions": 29,
+  "alertsMissed": 0,
+  "fightsUnresolved": 0,
+  "drops": 104,
+  "perfectDrops": 28,
+  "stockouts": null,
+  "lostSales": null,
+  "helpOpens": 0,
+  "ratingClarity": 4,
+  "ratingFun": 4,
+  "ratingDifficulty": 2,
+  "topConfusions": [
+    "Tombol konfirmasi di layar Your look terpotong di bawah panel; tombol Next day di layar hasil malam juga di bawah layar",
+    "Express habis hari Rabu, padahal malam Rabu butuh stok; Standard baru datang besok sehingga Rabu rugi 2.337 dan 706 penjualan hilang",
+    "Energi 5 per hari harus dibagi antara DJ, stok, promo, permit, dan bangun klub; saya habiskan energi untuk Light Rig dan Lounge lalu tidak bisa beli Crowd Permit (152 tamu)",
+    "DJ harus dipesan ulang tiap hari",
+    "Gelembung minuman bergerak; klik meleset menjadi perintah jalan ke lantai, jadi hanya melayani 2 minuman sendiri"
+  ],
+  "quotes": [
+    "Cepat banget malamnya, tapi DROP-nya enak kalau ditekan terus.",
+    "Klik gelembung malah jalan ke dance floor, bukan melayani.",
+    "Rabu rugi karena stok habis, harusnya pesan Standard dari Selasa.",
+    "Light Rig bikin DROP x1.25, itu yang paling saya mau."
+  ],
+  "bugs": [
+    "Tombol konfirmasi pink di layar Your look terpotong di bawah panel pada viewport 1291x720 (klik by koordinat bekerja)",
+    "Dialog Ready to open? muncul saat Open club dan menahan permainan sampai Open anyway dipilih",
+    "Klik gelembung minuman yang bergerak sering terbaca sebagai tap lantai (CEO berjalan)",
+    "Ukuran log metrics().drops hanya menampilkan hari terakhir; stockouts/lostSales per hari tidak ada di exportLog (saya jumlahkan dari layar hasil hari 3,4,6,7)"
+  ],
+  "stockoutsPartial": 8,
+  "lostSalesPartial": 781,
+  "stockoutsNote": "Partial: summed by hand from the result screens of Wed, Thu, Sat and Sun only; the v1.0 RC log had no per-day stockout field."
+}

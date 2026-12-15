@@ -298,7 +298,7 @@ function todos(s: State): Todo[] {
   if (s.inspectTonight) out.push({ text: 'Inspector visits tonight', level: 'warn', tab: 'permits' });
   out.push(short ? { text: `${short} drink${short > 1 ? 's' : ''} will run out`, level: 'warn', tab: 'stock' } : { text: 'Bar stocked for tonight', level: 'ok', tab: 'stock' });
   const rec = S.recommendedStaff(s);
-  out.push(patrol === 0 || Math.min(expG, S.capacity(s)) / patrol > 40 ? { text: `Too few guards: hire ${rec.security} (fights ×3)`, level: 'warn', tab: 'staff' } : s.security < rec.security || s.bartenders < rec.bartenders ? { text: `Staff for ~${expG}: ${rec.security} guards, ${rec.bartenders} bartenders`, level: 'warn', tab: 'staff' } : { text: 'Staff ok for tonight', level: 'ok', tab: 'staff' });
+  out.push(patrol === 0 || s.security < rec.security ? { text: `Too few guards: hire ${rec.security} (fights ×3)`, level: 'warn', tab: 'staff' } : s.bartenders < rec.bartenders ? /* v1.0 playtest: same rule as the Staff tab, which said ok while this said hire */ { text: `Staff for ~${expG}: ${rec.security} guards, ${rec.bartenders} bartenders`, level: 'warn', tab: 'staff' } : { text: 'Staff ok for tonight', level: 'ok', tab: 'staff' });
   return out;
 }
 function badge(s: State, k: Tab) {
@@ -366,7 +366,7 @@ function stockView(s: State) {
       </div>`;
     }).join('')}</div>
     <div class="cart slot">
-      <div class="sum"><b>${fmt(cost)}</b><small>${units ? `${units} units · ${express ? 'arrives tonight' : 'arrives tomorrow'}` : 'Cart is empty. Tap Recommended order.'}${incoming ? ` · ${incoming} already on the way` : ''}<br>${shortN ? `<span class="bad">Expected shortfall tonight: ${fmt(shortN)} drinks</span>` : '<span class="good">Covers tonight’s forecast</span>'}</small></div>
+      <div class="sum"><b>${fmt(cost)}</b><small>${units ? `${units} units · ${express ? 'arrives tonight' : 'arrives tomorrow'}` : 'Cart is empty. Tap Recommended order.'}${incoming ? ` · ${incoming} already on the way` : ''}<br>${shortN ? `<span class="bad">Expected shortfall tonight: ${fmt(shortN)} drinks</span>` : `<span class="good">${express || !units ? 'Covers tonight’s forecast' : 'Shelf covers tonight; this order is for tomorrow'}</span>`}</small></div>
       <div class="row"><button class="btn" data-a="recommend">${svg('zap')}Recommended order</button>${units ? '<button class="btn dark" data-a="clear">Clear</button>' : ''}${units ? costBtn(s, cost, `${svg('truck')}Order · 1 energy`, 'data-a="order"', 'yellow') : '<button class="btn" disabled title="Cart is empty">Cart is empty</button>'}</div>
     </div>`;
 }
@@ -738,7 +738,7 @@ function coach(force: boolean) {
 interface DayLog {
   day: number; weekday: string;
   decisions: { stockUnits: number; dj: string | null; promos: string[]; security: number; bartenders: number; upgrades: string[]; permitsCoin: number };
-  after: { coin: number; rep: number; hype: number }; profit: number; guests: number; avgSat: number; alertsMissed: number; fightsUnresolved: number;
+  after: { coin: number; rep: number; hype: number }; profit: number; guests: number; avgSat: number; stockouts: number; lostSales: number; alertsMissed: number; fightsUnresolved: number;
   drops: { perfect: number; good: number; miss: number }; ceoZoneSec: Record<string, number>; ceoZoneTicks: Record<string, number>;
   daySec: number; nightSec: number; helpOpens: number; invalidActions: number;
 }
@@ -767,7 +767,7 @@ function logNight(s: State) {
   const d: DayLog = {
     day: r.day, weekday: S.WEEK[r.day - 1].weekday,
     decisions: { stockUnits: m.stockUnits, dj: r.dj, promos: r.promos, security: s.security, bartenders: s.bartenders, upgrades: r.built, permitsCoin: r.spend.permits },
-    after: { coin: s.coin, rep: s.rep, hype: s.hype }, profit: r.profit, guests: r.guests, avgSat: r.avgSat, alertsMissed: m.alertsMissed, fightsUnresolved: m.fightsUnresolved,
+    after: { coin: s.coin, rep: s.rep, hype: s.hype }, profit: r.profit, guests: r.guests, avgSat: r.avgSat, stockouts: r.stockouts, lostSales: r.lostSales, alertsMissed: m.alertsMissed, fightsUnresolved: m.fightsUnresolved,
     drops: { ...r.drops }, ceoZoneSec: Object.fromEntries(Object.entries(clk.zoneSec).map(([k, v]) => [k, sec(v)])), ceoZoneTicks: { ...r.zoneTicks, walk: r.walkTicks },
     daySec: sec(clk.daySec), nightSec: sec((performance.now() - clk.nightStart) / 1000), helpOpens: clk.help, invalidActions: m.invalidActions,
   };

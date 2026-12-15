@@ -1,0 +1,46 @@
+{
+  "id": "AI-P4",
+  "persona": "Pemain hati-hati, 23 tahun. Membuka Help di awal, membaca briefing harian, takut kena denda dan strike, memilih langkah aman, mengikuti aturan izin dengan teliti.",
+  "build": "v1.0",
+  "tester": "AI agent (LLM) via Playwright",
+  "difficulty": "Standard",
+  "secondsToFirstOpen": 192,
+  "sessionMinutes": 32,
+  "outcome": "victory",
+  "dayReached": 7,
+  "finalRep": 86,
+  "finalCoin": 95722,
+  "strikes": 0,
+  "invalidActions": 1,
+  "alertsMissed": 2,
+  "fightsUnresolved": 2,
+  "drops": 85,
+  "perfectDrops": 24,
+  "stockouts": null,
+  "lostSales": null,
+  "helpOpens": 1,
+  "ratingClarity": 3,
+  "ratingFun": 4,
+  "ratingDifficulty": 2,
+  "topConfusions": [
+    "Tombol Open club terpotong di bawah layar pada panel Look, harus scroll dulu",
+    "Checklist Day 1 masih menulis 'Too few guards: hire 3' padahal security sudah 3",
+    "Label 'Covers tonight's forecast' muncul walau stok Standard baru datang besok",
+    "Gelembung minuman bergerak, klik sering meleset dan CEO malah berjalan; harus pause (Space) dulu",
+    "Stok habis (stockout, lost sales) walau rak masih berisi banyak; penyebabnya tidak jelas",
+    "Pesan lisensi 'expires tomorrow' vs 'valid until Day 5' membingungkan"
+  ],
+  "quotes": [
+    "Saya buka Help dulu, takut salah langkah dan kena strike.",
+    "Rekomendasi stoknya besar sekali, ragu, tapi saya ikuti saja biar aman.",
+    "Kok bubble-nya geser terus? Saya pause dulu baru klik.",
+    "Perlu scroll cuma buat cari tombol lanjut, hampir kira game macet.",
+    "Lisensi saya perpanjang lebih awal, lebih tenang daripada kena denda."
+  ],
+  "bugs": [
+    "Tombol Open [Club] terpotong di viewport 1291x727 pada layar Look",
+    "Checklist 'Too few guards' basi setelah security dinaikkan",
+    "Toast 'Off beat!' tertinggal di layar hasil malam",
+    "Tombol Next day pada layar hasil harus di-scroll untuk terlihat"
+  ]
+}

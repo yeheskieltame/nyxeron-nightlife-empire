@@ -1,0 +1,30 @@
+{ "clips": [
+  { "seg": "a_title", "from": 0.3, "to": 5.3 },
+  { "seg": "b_setup", "from": "go-2.0", "to": "go+0.1" },
+  { "seg": "b_setup", "from": "go+0.9", "to": "lookdone+0.3" },
+  { "seg": "c_day1", "from": "dj-0.2", "to": "book+0.9" },
+  { "seg": "c_day1", "from": "post-0.4", "to": "post+0.8" },
+  { "seg": "c_day1", "from": "rec-0.3", "to": "order+0.9" },
+  { "seg": "c_day1", "from": "open-0.2", "to": "startnight+2.6" },
+  { "seg": "c_day1", "from": 22.0, "to": 28.3 },
+  { "seg": "f_club", "from": "club-0.3", "to": "build+1.3" },
+  { "seg": "f_club", "from": "open-1.9", "to": "open-0.1" },
+  { "seg": "f_club", "from": "ai-0.2", "to": "ai+3.3" },
+  { "seg": "f_club", "from": "fight-0.3", "to": "send+4.0" },
+  { "seg": "h_report", "from": 0.7, "to": 6.2 },
+  { "seg": "i_result", "from": "end+0.85", "to": "end+8.95" }
+],
+"captions": [
+  { "text": "Kelompok Empuy, Desain Game IT9063 UKDW", "start": 0.5, "end": 5.0, "pos": "br" },
+  { "text": "Pick a club, name it, dress your CEO", "start": 5.6, "end": 9.6, "pos": "bl" },
+  { "text": "Plan the day: stock, DJ, promo", "start": 9.9, "end": 15.6, "pos": "bl" },
+  { "text": "Open the doors, hit DROP on the beat", "start": 15.9, "end": 20.6, "css": "left:56px;top:470px" },
+  { "text": "Walk your CEO where the club needs you", "start": 20.8, "end": 26.0, "css": "left:56px;top:470px" },
+  { "text": "Grow the club: Lounge, Light Rig, VIP", "start": 26.3, "end": 32.0, "pos": "bl" },
+  { "text": "AI view: every guard runs a state machine", "start": 32.3, "end": 35.6, "css": "left:56px;top:470px" },
+  { "text": "Security AI responds to fights", "start": 35.8, "end": 41.6, "css": "left:56px;top:470px" },
+  { "text": "Every night ends with a receipt", "start": 41.9, "end": 47.1, "pos": "br" },
+  { "text": "Win the week: Rep 65+, zero strikes", "start": 47.5, "end": 51.6, "pos": "bl" },
+  { "text": "Play free in your browser", "sub": "<span class=url>yeheskieltame.itch.io/nyxeron</span>", "start": 51.8, "end": 56.2, "pos": "bl" }
+],
+"thumb": { "seg": "f_club", "t": "send+1.5" } }
