@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>NYXERON: Nightlife Empire v0.5</title>
+  <meta name="description" content="Run your own nightclub for one week: pick a club, keep the crowd pulse in the groove, let security AI handle the floor.">
+  <meta name="theme-color" content="#07070b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23000%22/%3E%3Cg fill=%22%23fff%22 transform=%22translate%2812 12%29 scale%28.76%29%22%3E%3Cpath d=%22M45.5 45.5 C 39 27%2C 25 13%2C 3 11 C 13 19%2C 20 31%2C 23 46.5 C 30.5 45%2C 38 44.6%2C 45.5 45.5 Z%22/%3E%3Cpath d=%22M54.5 45.5 C 61 27%2C 75 13%2C 97 11 C 87 19%2C 80 31%2C 77 46.5 C 69.5 45%2C 62 44.6%2C 54.5 45.5 Z%22/%3E%3Cpath d=%22M45.5 54.5 C 41 66%2C 31 79%2C 15 89 C 21 78%2C 24 66%2C 24.5 53.5 C 31.5 55%2C 38.5 55.4%2C 45.5 54.5 Z%22/%3E%3Cpath d=%22M54.5 54.5 C 59 66%2C 69 79%2C 85 89 C 79 78%2C 76 66%2C 75.5 53.5 C 68.5 55%2C 61.5 55.4%2C 54.5 54.5 Z%22/%3E%3Cpath d=%22M54 18 C 55.6 36%2C 53.4 60%2C 46 82 C 44.4 64%2C 46.6 40%2C 54 18 Z%22/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="world" aria-label="The Basement nightclub"></canvas>
+  <div class="ui" id="app"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="overlay" class="overlay" hidden></div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

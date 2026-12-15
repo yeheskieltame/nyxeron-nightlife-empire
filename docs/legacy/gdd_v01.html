@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>NOCTERA GDD v0.1</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm;
+  @bottom-center { content: "NOCTERA  |  GDD v0.1  |  Desain Game IT9063  |  " counter(page); font: 8pt "DejaVu Sans"; color:#777; } }
+@page :first { @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 9.3pt; line-height: 1.45; color:#111; }
+h1 { font-size: 30pt; letter-spacing: 6px; margin: 0; }
+h2 { font-size: 14pt; border-bottom: 2px solid #111; padding-bottom: 3px; margin: 18px 0 8px; page-break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 12px 0 5px; page-break-after: avoid; }
+p { margin: 4px 0 6px; }
+table { width:100%; border-collapse: collapse; margin: 5px 0 10px; font-size: 8.6pt; page-break-inside: auto; }
+th { background:#111; color:#fff; text-align:left; padding:5px 6px; font-weight:bold; }
+td { border-bottom: 1px solid #ccc; padding:4px 6px; vertical-align: top; }
+tr { page-break-inside: avoid; }
+.tag { display:inline-block; font-size:7pt; font-weight:bold; padding:1px 5px; border:1px solid #111; border-radius:3px; margin-left:6px; vertical-align: middle; }
+.tbd { background:#111; color:#fff; }
+.box { border:1px solid #111; border-radius:4px; padding:8px 10px; margin:8px 0; page-break-inside: avoid; }
+.muted { color:#555; }
+.fig { page-break-inside: avoid; margin: 8px 0 12px; }
+.fig .cap { font-size:8pt; color:#444; margin-top:3px; text-align:center; }
+.cover { height: 250mm; display:flex; flex-direction:column; justify-content:space-between; }
+.kv td:first-child { width: 32%; font-weight:bold; }
+ul { margin: 3px 0 6px 16px; padding:0; } li { margin: 1px 0; }
+code, .rule { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; }
+.pb { page-break-before: always; }
+.two { display:flex; gap:10px; } .two > div { flex:1; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div>
+    <div class="muted" style="font-size:9pt; letter-spacing:2px;">DESAIN GAME IT9063 &nbsp;|&nbsp; TUGAS 02</div>
+    <div style="margin-top:60mm;">
+      <h1>NOCTERA</h1>
+      <div style="font-size:14pt; margin-top:4px;">Bar &amp; Nightclub Tycoon</div>
+      <div style="font-size:10pt; margin-top:14px; border-top:1px solid #111; padding-top:8px; width:70%;">
+        Game Design Document v0.1 + Preliminary UI/Level Design</div>
+      <p class="muted" style="margin-top:8px;">Business simulation. Pemain berperan sebagai CEO yang membangun bar kecil yang hampir bangkrut menjadi nightclub nomor satu di kota.</p>
+    </div>
+  </div>
+  <div>
+    <table class="kv">
+      <tr><th colspan="2">Identitas Kelompok</th></tr>
+      <tr><td>Kelompok</td><td>XX <span class="muted">(isi nomor kelompok)</span></td></tr>
+      <tr><td>Anggota &amp; NIM</td><td>1. [Nama] – [NIM]<br>2. [Nama] – [NIM]<br>3. [Nama] – [NIM]<br>4. [Nama] – [NIM]</td></tr>
+      <tr><td>Pembagian kontribusi</td><td>[Nama]: concept, rules, system map<br>[Nama]: gameplay outline, flowchart<br>[Nama]: UI screen flow, HUD wireframe<br>[Nama]: level blockout, challenge flow</td></tr>
+      <tr><td>Presentasi</td><td>Pertemuan 5 – 1 Oktober 2026</td></tr>
+      <tr><td>Status dokumen</td><td>v0.1 (living document, diperbarui hingga UTS)</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 1 -->
+<h2 class="pb">1. Game Name &amp; Genre</h2>
+<table class="kv">
+  <tr><td>Judul kerja</td><td>NOCTERA: Bar &amp; Nightclub Tycoon</td></tr>
+  <tr><td>Genre utama</td><td>Simulation / Management (Business Tycoon)</td></tr>
+  <tr><td>Subgenre</td><td>Business sim, light city-builder (tata ruang venue), resource management</td></tr>
+  <tr><td>Referensi rasa</td><td>SimCity (manajemen sistem saling terkait), Two Point Hospital (layout + staf), Game Dev Tycoon (keputusan bisnis berulang)</td></tr>
+  <tr><td>High concept</td><td>“Jalankan nightclub dari balik meja CEO: siang kamu merencanakan, malam kamu bertahan.”</td></tr>
+</table>
+
+<!-- 2 -->
+<h2>2. Game Elements</h2>
+<table>
+  <tr><th style="width:24%">Elemen</th><th>Isi</th></tr>
+  <tr><td><b>Core verbs</b></td><td>Order (stok), Book (DJ &amp; performer), Promote (sosmed), Hire/Assign (staf &amp; security), Apply/Renew (izin), Build/Upgrade (fasilitas), React (menangani insiden saat malam)</td></tr>
+  <tr><td><b>Objective</b></td><td>Menaikkan <b>Club Tier</b> dari Tier 1 (Local Bar) ke Tier 3 (City Icon) dalam 30 hari in-game tanpa bangkrut atau kehilangan izin.</td></tr>
+  <tr><td><b>Challenges</b></td><td>Stok habis saat ramai, budget terbatas, izin kedaluwarsa &amp; inspeksi, perkelahian/overcapacity, DJ tidak cocok dengan crowd, klub rival, event gagal.</td></tr>
+  <tr><td><b>Resources</b></td><td>Cash, Stock (per jenis minuman), Reputation, Hype, Safety, CEO Energy (action point harian), Staff, Capacity.</td></tr>
+  <tr><td><b>Interaction utama</b></td><td>Point-and-click pada panel manajemen (fase siang) dan klik langsung pada venue/alert (fase malam).</td></tr>
+</table>
+
+<!-- 3 -->
+<h2>3. Player</h2>
+<table class="kv">
+  <tr><td>Jumlah pemain</td><td>Single-player</td></tr>
+  <tr><td>Player role</td><td>CEO/owner bar. Tidak bertarung; pemain adalah pengambil keputusan bisnis.</td></tr>
+  <tr><td>Target player</td><td>Usia 18–30, pemain PC yang suka tycoon/management sim, mahasiswa &amp; pekerja muda yang tertarik dunia bisnis dan nightlife. Rating target 18+ (tema alkohol, tanpa konten seksual).</td></tr>
+  <tr><td>Player motivation</td><td>Mastery (optimasi sistem), achievement (naik tier), expression (membentuk identitas klub: genre musik, gaya promo).</td></tr>
+</table>
+
+<!-- 4 -->
+<h2>4. Technical Specs</h2>
+<table class="kv">
+  <tr><td>Technical form</td><td>2D isometric (2.5D), sprite-based</td></tr>
+  <tr><td>View / camera</td><td>Isometric top-down, pan &amp; zoom (3 level zoom), fixed angle</td></tr>
+  <tr><td>Platform / device</td><td>PC Windows (desktop/laptop), resolusi dasar 1920×1080, skala 16:9</td></tr>
+  <tr><td>Input</td><td>Mouse + keyboard</td></tr>
+  <tr><td>Engine / language</td><td>Unity 2022 LTS (2D URP), C#. Data (DJ, minuman, event) disimpan sebagai ScriptableObject.</td></tr>
+  <tr><td>Save system</td><td>Autosave setiap akhir malam (Night Report) + 3 slot manual</td></tr>
+</table>
+
+<!-- 5 -->
+<h2>5. Game Play</h2>
+<p>Satu hari in-game terdiri dari dua fase yang menjadi <b>core loop</b>:</p>
+<p><b>Fase Siang (Planning, pause-based).</b> Pemain berada di Office. Dengan <b>CEO Energy 5 poin/hari</b>, pemain memilih keputusan: order stok ke supplier (harga &amp; lead time berbeda), booking DJ dan dancer/performer (fee, genre, daya tarik), memilih channel promosi (Instagram, TikTok, X, poster, influencer), mengatur jadwal staf &amp; security, serta mengurus izin (izin usaha, izin minuman beralkohol, izin keramaian untuk event besar). Setiap keputusan menghabiskan Cash dan/atau Energy, jadi pemain harus memprioritaskan.</p>
+<p><b>Fase Malam (Operasional, real-time 1×/2×/3×, ±6 menit).</b> Tamu datang sesuai Hype dan Reputation. Guest AI antre di pintu, dicek ID oleh security, memesan di bar, berdansa, dan menilai malam itu. Tantangan muncul dari sistem: stok menipis, antrean terlalu panjang, tamu mabuk memicu keributan, venue mendekati kapasitas maksimum, atau inspektur datang mendadak. Pemain merespons dengan klik alert: restock darurat (mahal), memindahkan security, menutup pintu masuk, atau memperpanjang set DJ.</p>
+<p><b>Night Report.</b> Sistem merangkum pendapatan, biaya, kepuasan tamu, insiden, dan perubahan Reputation. Hasil ini menentukan keputusan hari berikutnya.</p>
+
+<div class="fig">
+<svg viewBox="0 0 660 190" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="11">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker></defs>
+  <g stroke="#111" stroke-width="1.4" fill="#fff">
+    <rect x="10" y="60" width="140" height="64" rx="6"/>
+    <rect x="180" y="60" width="140" height="64" rx="6" fill="#111"/>
+    <rect x="350" y="60" width="140" height="64" rx="6"/>
+    <rect x="515" y="60" width="135" height="64" rx="6"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="80" y="84" font-weight="bold">1. PLANNING</text><text x="80" y="100" font-size="9">Stok · Booking · Promo</text><text x="80" y="113" font-size="9">Izin · Staf (Siang)</text>
+    <text x="250" y="84" font-weight="bold" fill="#fff">2. OPERASIONAL</text><text x="250" y="100" font-size="9" fill="#fff">Tamu · Penjualan</text><text x="250" y="113" font-size="9" fill="#fff">Insiden (Malam)</text>
+    <text x="420" y="84" font-weight="bold">3. NIGHT REPORT</text><text x="420" y="100" font-size="9">Revenue · Rating</text><text x="420" y="113" font-size="9">Reputation ±</text>
+    <text x="582" y="84" font-weight="bold">4. PROGRESS</text><text x="582" y="100" font-size="9">Upgrade · Unlock</text><text x="582" y="113" font-size="9">Cek Tier / Win-Lose</text>
+  </g>
+  <g stroke="#111" stroke-width="1.4" fill="none">
+    <line x1="150" y1="92" x2="178" y2="92" marker-end="url(#a)"/>
+    <line x1="320" y1="92" x2="348" y2="92" marker-end="url(#a)"/>
+    <line x1="490" y1="92" x2="513" y2="92" marker-end="url(#a)"/>
+    <path d="M582,124 L582,160 L80,160 L80,127" marker-end="url(#a)"/>
+  </g>
+  <text x="330" y="175" text-anchor="middle" font-size="9">hari berikutnya (Day +1)</text>
+  <text x="330" y="30" text-anchor="middle" font-weight="bold" font-size="12">Core Gameplay Loop</text>
+</svg>
+<div class="cap">Gambar 1. Core gameplay loop harian NOCTERA</div>
+</div>
+
+<!-- 6 -->
+<h2>6. Game Play Outline</h2>
+<table>
+  <tr><th style="width:22%">Bagian</th><th>Deskripsi</th></tr>
+  <tr><td>Opening / Menu</td><td>Splash → Main Menu (New Game, Continue, Settings, Exit). New Game membuka Club Setup: nama klub, genre musik utama, tingkat kesulitan.</td></tr>
+  <tr><td>Modes</td><td><b>Career Mode</b> (30 hari, target Tier 3) dan <b>Sandbox Mode</b> (tanpa batas waktu, cash awal besar). Tutorial menyatu di Day 1–2 Career.</td></tr>
+  <tr><td>Game elements</td><td>Office (planning hub), Venue (bar counter, dance floor, DJ booth, stage, VIP), Supplier, Talent Agency, Social Media Panel, Permit Office, Guest AI.</td></tr>
+  <tr><td>Controls</td><td>Lihat Bagian 14 (Control Mapping).</td></tr>
+  <tr><td>Winning</td><td>Mencapai Club Tier 3: Reputation ≥ 80 <b>dan</b> total aset ≥ Rp 500 juta sebelum atau pada Day 30.</td></tr>
+  <tr><td>Losing</td><td>(1) Cash &lt; 0 selama 3 hari berturut-turut (bangkrut), (2) izin dicabut setelah 3 pelanggaran, atau (3) Reputation = 0.</td></tr>
+  <tr><td>End</td><td>Victory/Defeat screen berisi ringkasan statistik; pilihan Retry, lanjut ke Sandbox (jika menang), atau Main Menu.</td></tr>
+  <tr><td>Story synopsis <span class="tag tbd">DRAFT</span></td><td>Pemain mewarisi “The Basement”, bar kecil yang hampir bangkrut di kota fiksi Veltra City. Detail cerita dikembangkan di Pertemuan 5.</td></tr>
+</table>
+
+<!-- 7 -->
+<h2>7. Key Features</h2>
+<table>
+  <tr><th style="width:28%">Fitur</th><th>Kenapa menarik / membedakan</th></tr>
+  <tr><td><b>Dual Phase Day/Night</b></td><td>Siang tenang dan strategis, malam tegang dan reaktif. Ritme ini membuat keputusan siang langsung terasa akibatnya di malam hari.</td></tr>
+  <tr><td><b>Talent &amp; Crowd Matching</b></td><td>Setiap DJ/performer punya genre, fee, dan fanbase. Kecocokan genre dengan segmen crowd menentukan kepuasan, bukan sekadar “DJ mahal = bagus”.</td></tr>
+  <tr><td><b>Social Media Channel Strategy</b></td><td>Instagram, TikTok, X, poster, dan influencer menjangkau segmen berbeda dengan biaya dan efek Hype berbeda. Pemain memilih di mana mengumumkan event.</td></tr>
+  <tr><td><b>Legal &amp; Security Risk</b></td><td>Izin punya masa berlaku, inspeksi bisa datang mendadak, ID check wajib. Mengabaikan legalitas bisa memberi untung jangka pendek tetapi berisiko denda atau penutupan.</td></tr>
+  <tr><td><b>Live Stock Depletion</b></td><td>Stok berkurang real-time saat malam. Supplier murah punya lead time lama, restock darurat mahal. Forecasting jadi skill utama.</td></tr>
+</table>
+
+<!-- 8 -->
+<h2>8. Design Guidelines</h2>
+<table>
+  <tr><th style="width:26%">Prinsip</th><th>Penjelasan</th></tr>
+  <tr><td>Intended experience</td><td>Merasa seperti CEO yang cerdas: “semua keputusanku punya konsekuensi yang bisa dipahami.”</td></tr>
+  <tr><td>Setiap keputusan punya trade-off</td><td>Tidak ada pilihan yang selalu benar. Contoh: security banyak = aman tapi mahal &amp; antrean lambat.</td></tr>
+  <tr><td>Information clarity</td><td>Semua angka penting terlihat di HUD. Penyebab perubahan stat selalu dijelaskan di Night Report (tidak ada angka “misterius”).</td></tr>
+  <tr><td>Anti micromanagement</td><td>Staf punya AI sendiri. Pemain mengatur kebijakan, bukan menggerakkan tiap bartender.</td></tr>
+  <tr><td>Scope (semester)</td><td>1 venue, 1 kota, 30 hari, ±8 DJ, ±6 performer, 5 channel promo, 3 jenis izin, 6 jenis minuman.</td></tr>
+  <tr><td>Visual constraint</td><td>Isometric low-poly/pixel sederhana, palet gelap netral dengan aksen lampu panggung. UI minimalis, kontras tinggi.</td></tr>
+  <tr><td>Konten &amp; etika</td><td>Tidak ada konten seksual; dancer = performer panggung. Game menampilkan konsekuensi konsumsi berlebih (keributan, reputasi) dan kewajiban cek usia.</td></tr>
+</table>
+
+<!-- 9 -->
+<h2>9. Game Design Definitions</h2>
+<table class="kv">
+  <tr><td>Main gameplay focus</td><td>Menyeimbangkan 4 pilar: <b>Profit</b> (Cash), <b>Crowd</b> (Hype &amp; kepuasan), <b>Safety</b> (security), <b>Legal</b> (izin).</td></tr>
+  <tr><td>Win condition</td><td>Reputation ≥ 80 dan total aset ≥ Rp 500 juta paling lambat Day 30.</td></tr>
+  <tr><td>Lose condition</td><td>Cash &lt; 0 selama 3 hari berturut-turut, ATAU 3 pelanggaran izin, ATAU Reputation = 0.</td></tr>
+  <tr><td>Termination condition</td><td>Day 30 selesai tanpa mencapai win condition → Career berakhir dengan status “Survived” (skor dihitung, bukan menang).</td></tr>
+  <tr><td>Progression / transition</td><td>Tier 1 Local Bar (Rep 0–39) → Tier 2 Hot Spot (Rep 40–79, unlock VIP Lounge &amp; DJ tier B) → Tier 3 City Icon (Rep ≥ 80, unlock DJ tier A &amp; festival event). Transisi fase: Planning → klik “Open Club” → Night → jam 04.00 → Night Report.</td></tr>
+</table>
+
+<h3>9.1 Rules (WHEN + IF → THEN)</h3>
+<table class="rule">
+  <tr><th style="width:5%">#</th><th style="width:30%">WHEN</th><th style="width:28%">IF</th><th>THEN</th></tr>
+  <tr><td>R1</td><td>Pemain order stok</td><td>Cash ≥ harga order</td><td>Cash berkurang; stok bertambah setelah lead time supplier (0–2 hari)</td></tr>
+  <tr><td>R2</td><td>Tamu memesan minuman</td><td>Stok jenis itu &gt; 0</td><td>Stok −1, Cash + harga jual; jika stok = 0 → kepuasan −10, alert “Out of Stock”</td></tr>
+  <tr><td>R3</td><td>Pemain booking DJ</td><td>Cash ≥ fee DAN Tier klub ≥ tier DJ</td><td>DJ tampil malam itu; Hype + nilai fanbase DJ</td></tr>
+  <tr><td>R4</td><td>DJ tampil</td><td>Genre DJ = genre crowd dominan</td><td>Kepuasan tamu +20%; jika tidak cocok −15%</td></tr>
+  <tr><td>R5</td><td>Pemain memasang promo</td><td>Cash ≥ biaya channel DAN Energy ≥ 1</td><td>Hype naik sesuai channel; segmen tamu sesuai channel meningkat</td></tr>
+  <tr><td>R6</td><td>Club dibuka</td><td>Izin usaha ATAU izin alkohol kedaluwarsa</td><td>Peluang inspeksi 40%/malam; jika tertangkap → denda + 1 pelanggaran</td></tr>
+  <tr><td>R7</td><td>Event besar (&gt;150 tamu) dijadwalkan</td><td>Tidak punya izin keramaian</td><td>Event bisa dibubarkan: pendapatan malam −50%, Reputation −10</td></tr>
+  <tr><td>R8</td><td>Tamu tiba di pintu</td><td>Ada security di ID check</td><td>Tamu di bawah umur ditolak; jika tidak ada security → risiko pelanggaran</td></tr>
+  <tr><td>R9</td><td>Level mabuk tamu ≥ 80</td><td>Rasio security:tamu &lt; 1:40</td><td>Peluang keributan naik; keributan → Safety −15, Reputation −5</td></tr>
+  <tr><td>R10</td><td>Jumlah tamu di dalam</td><td>≥ Capacity maksimum</td><td>Pintu otomatis tertutup, antrean memanjang; memaksa buka → pelanggaran</td></tr>
+  <tr><td>R11</td><td>Night Report dihitung</td><td>Kepuasan rata-rata ≥ 70%</td><td>Reputation +3 s/d +8; jika &lt; 40% → Reputation −5</td></tr>
+  <tr><td>R12</td><td>Hari baru dimulai</td><td>—</td><td>CEO Energy reset ke 5; gaji staf &amp; sewa dipotong dari Cash</td></tr>
+  <tr><td>R13</td><td>Akhir hari</td><td>Cash &lt; 0 selama 3 hari / pelanggaran = 3 / Rep = 0</td><td>Game Over (Defeat)</td></tr>
+  <tr><td>R14</td><td>Akhir hari</td><td>Rep ≥ 80 DAN aset ≥ Rp 500 jt</td><td>Victory</td></tr>
+</table>
+
+<h3>9.2 Rule → Mechanic → System</h3>
+<table>
+  <tr><th>Rule</th><th>Mechanic</th><th>System</th></tr>
+  <tr><td>R1, R2</td><td>Order quantity, supplier lead time, stock depletion, harga beli/jual</td><td>Inventory System</td></tr>
+  <tr><td>R3, R4</td><td>Talent fee, genre tag, fanbase value, tier lock</td><td>Talent Booking System</td></tr>
+  <tr><td>R5</td><td>Channel cost, reach per segmen, Hype decay harian</td><td>Marketing System</td></tr>
+  <tr><td>R6, R7</td><td>Permit expiry, inspection chance, fine, violation counter</td><td>Legal/Permit System</td></tr>
+  <tr><td>R8, R9, R10</td><td>ID check, drunk meter, security ratio, capacity gate</td><td>Security &amp; Crowd (Guest AI) System</td></tr>
+  <tr><td>R11, R14</td><td>Satisfaction score, reputation delta, tier threshold, unlock</td><td>Reputation &amp; Progression System</td></tr>
+  <tr><td>R12, R13</td><td>Daily upkeep, action point, bankruptcy timer</td><td>Economy System</td></tr>
+</table>
+
+<!-- System map -->
+<h3>9.3 System Map</h3>
+<div class="fig">
+<svg viewBox="0 0 660 360" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="10">
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker></defs>
+  <g stroke="#111" stroke-width="1.3" fill="#fff">
+    <rect x="20" y="30" width="130" height="40" rx="5"/>   <!-- Marketing -->
+    <rect x="20" y="160" width="130" height="40" rx="5"/>  <!-- Talent -->
+    <rect x="265" y="95" width="130" height="50" rx="5" fill="#111"/> <!-- Guest AI -->
+    <rect x="510" y="30" width="130" height="40" rx="5"/>  <!-- Inventory -->
+    <rect x="510" y="160" width="130" height="40" rx="5"/> <!-- Economy -->
+    <rect x="265" y="230" width="130" height="40" rx="5"/> <!-- Security -->
+    <rect x="20" y="295" width="130" height="40" rx="5"/>  <!-- Legal -->
+    <rect x="265" y="305" width="130" height="40" rx="5"/> <!-- Reputation -->
+    <rect x="510" y="295" width="130" height="40" rx="5"/> <!-- Progression -->
+  </g>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="85" y="54">Marketing</text>
+    <text x="85" y="184">Talent Booking</text>
+    <text x="330" y="118" fill="#fff">Guest AI</text><text x="330" y="132" fill="#fff" font-weight="normal" font-size="9">(Crowd)</text>
+    <text x="575" y="54">Inventory</text>
+    <text x="575" y="184">Economy (Cash)</text>
+    <text x="330" y="254">Security</text>
+    <text x="85" y="319">Legal / Permit</text>
+    <text x="330" y="329">Reputation</text>
+    <text x="575" y="319">Progression</text>
+  </g>
+  <g stroke="#111" stroke-width="1.2" fill="none">
+    <line x1="150" y1="55" x2="263" y2="105" marker-end="url(#b)"/>
+    <line x1="150" y1="175" x2="263" y2="135" marker-end="url(#b)"/>
+    <line x1="395" y1="105" x2="508" y2="55" marker-end="url(#b)"/>
+    <line x1="575" y1="70" x2="575" y2="158" marker-end="url(#b)"/>
+    <path d="M510,190 L420,190 L420,210 L160,210 L160,190 L152,190" marker-end="url(#b)"/>
+    <path d="M510,170 L480,170 L480,15 L85,15 L85,28" marker-end="url(#b)"/>
+    <line x1="330" y1="145" x2="330" y2="228" marker-end="url(#b)"/>
+    <line x1="330" y1="270" x2="330" y2="303" marker-end="url(#b)"/>
+    <line x1="150" y1="315" x2="263" y2="323" marker-end="url(#b)"/>
+    <path d="M85,295 L85,275 L560,275 L560,202" marker-end="url(#b)"/>
+    <line x1="395" y1="325" x2="508" y2="315" marker-end="url(#b)"/>
+    <path d="M265,320 L230,320 L230,150 L263,140" marker-end="url(#b)"/>
+    <line x1="610" y1="200" x2="610" y2="293" marker-end="url(#b)"/>
+  </g>
+  <g font-size="8" fill="#333">
+    <text x="175" y="72">Hype → jumlah tamu</text>
+    <text x="165" y="165">set DJ → kepuasan</text>
+    <text x="420" y="72">konsumsi stok</text>
+    <text x="582" y="118">penjualan</text>
+    <text x="240" y="222">biaya fee</text>
+    <text x="240" y="11">budget promo</text>
+    <text x="336" y="195">mabuk/ramai → insiden</text>
+    <text x="336" y="290">insiden → Rep −</text>
+    <text x="155" y="305">pelanggaran</text>
+    <text x="400" y="271">denda</text>
+    <text x="400" y="340">tier check</text>
+    <text x="180" y="245" transform="rotate(-90 222 240)">Rep → daya tarik</text>
+    <text x="614" y="250">aset</text>
+  </g>
+</svg>
+<div class="cap">Gambar 2. System map: hubungan antar-system NOCTERA (Guest AI adalah pusat yang menerima input dan memicu konsekuensi)</div>
+</div>
+
+<div class="box"><b>Contoh alur Action → Mechanic → State → Feedback → Decision:</b><br>
+Pemain pasang promo TikTok (Action) → reach segmen Gen-Z +35 (Mechanic) → Hype 40 → 62 (State) → ikon Hype naik + notifikasi “Post trending!” (Feedback) → pemain menambah order vodka &amp; security karena tamu diprediksi ramai (Next Decision).</div>
+
+<!-- 10 Flowchart -->
+<h2 class="pb">10. Game Flowchart</h2>
+<div class="fig">
+<svg viewBox="0 0 660 470" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="10">
+  <defs><marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker></defs>
+  <g stroke="#111" stroke-width="1.3" fill="#fff">
+    <rect x="265" y="10" width="130" height="32" rx="16"/>
+    <rect x="265" y="65" width="130" height="34" rx="4"/>
+    <rect x="30"  y="65" width="120" height="34" rx="4"/>
+    <rect x="510" y="65" width="120" height="34" rx="4"/>
+    <rect x="265" y="125" width="130" height="34" rx="4"/>
+    <rect x="265" y="185" width="130" height="40" rx="4" fill="#111"/>
+    <rect x="265" y="255" width="130" height="40" rx="4" fill="#111"/>
+    <rect x="510" y="220" width="120" height="34" rx="4"/>
+    <rect x="265" y="320" width="130" height="34" rx="4"/>
+    <polygon points="330,372 395,400 330,428 265,400"/>
+    <rect x="30" y="383" width="120" height="34" rx="4"/>
+    <rect x="510" y="383" width="120" height="34" rx="4"/>
+    <rect x="30"  y="440" width="120" height="26" rx="13"/>
+    <rect x="510" y="440" width="120" height="26" rx="13"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="330" y="30" font-weight="bold">START / Splash</text>
+    <text x="330" y="86" font-weight="bold">Main Menu</text>
+    <text x="90" y="86">Settings</text>
+    <text x="570" y="86">Exit Game</text>
+    <text x="330" y="146">Club Setup / Load</text>
+    <text x="330" y="203" font-weight="bold" fill="#fff">DAY PHASE</text><text x="330" y="217" fill="#fff" font-size="9">Office Planning</text>
+    <text x="330" y="273" font-weight="bold" fill="#fff">NIGHT PHASE</text><text x="330" y="287" fill="#fff" font-size="9">Club Operation</text>
+    <text x="570" y="241" font-weight="bold">PAUSE MENU</text>
+    <text x="330" y="341">Night Report</text>
+    <text x="330" y="398" font-size="9">Win / Lose</text><text x="330" y="410" font-size="9">check?</text>
+    <text x="90" y="404" font-weight="bold">DEFEAT</text>
+    <text x="570" y="404" font-weight="bold">VICTORY</text>
+    <text x="90" y="457" font-size="9">Retry / Main Menu</text>
+    <text x="570" y="457" font-size="9">Sandbox / Main Menu</text>
+  </g>
+  <g stroke="#111" stroke-width="1.2" fill="none">
+    <line x1="330" y1="42" x2="330" y2="63" marker-end="url(#c)"/>
+    <line x1="265" y1="82" x2="152" y2="82" marker-end="url(#c)"/>
+    <line x1="395" y1="82" x2="508" y2="82" marker-end="url(#c)"/>
+    <line x1="330" y1="99" x2="330" y2="123" marker-end="url(#c)"/>
+    <line x1="330" y1="159" x2="330" y2="183" marker-end="url(#c)"/>
+    <line x1="330" y1="225" x2="330" y2="253" marker-end="url(#c)"/>
+    <path d="M395,200 L470,200 L470,230 L508,230" marker-end="url(#c)"/>
+    <path d="M395,280 L470,280 L470,245 L508,245" marker-end="url(#c)"/>
+    <path d="M630,237 L645,237 L645,55 L400,55 L395,72" marker-end="url(#c)"/>
+    <line x1="330" y1="295" x2="330" y2="318" marker-end="url(#c)"/>
+    <line x1="330" y1="354" x2="330" y2="370" marker-end="url(#c)"/>
+    <line x1="265" y1="400" x2="152" y2="400" marker-end="url(#c)"/>
+    <line x1="395" y1="400" x2="508" y2="400" marker-end="url(#c)"/>
+    <path d="M330,428 L330,440 L230,440 L230,205 L263,205" marker-end="url(#c)"/>
+    <line x1="90" y1="417" x2="90" y2="438" marker-end="url(#c)"/>
+    <line x1="570" y1="417" x2="570" y2="438" marker-end="url(#c)"/>
+  </g>
+  <g font-size="8" fill="#333">
+    <text x="338" y="243">klik “Open Club”</text>
+    <text x="338" y="310">jam 04.00</text>
+    <text x="475" y="195">Esc</text><text x="475" y="292">Esc</text>
+    <text x="520" y="50">Resume / Save / Quit to Menu</text>
+    <text x="175" y="395">Lose</text><text x="440" y="395">Win</text>
+    <text x="160" y="300" transform="rotate(-90 236 320)">Lanjut: Day +1</text>
+  </g>
+</svg>
+<div class="cap">Gambar 3. Game flowchart: menu → day/night → pause → report → victory/defeat → replay/exit</div>
+</div>
+
+<h3>10.1 Game States</h3>
+<table>
+  <tr><th>State</th><th>Masuk ketika</th><th>Keluar ke</th></tr>
+  <tr><td>Main Menu</td><td>Game dibuka / Quit to Menu</td><td>Club Setup, Continue (Day Phase), Settings, Exit</td></tr>
+  <tr><td>Day Phase</td><td>Setup selesai / Night Report ditutup</td><td>Night Phase (Open Club), Pause</td></tr>
+  <tr><td>Night Phase</td><td>Pemain klik Open Club</td><td>Night Report (jam 04.00), Pause</td></tr>
+  <tr><td>Pause</td><td>Tekan Esc</td><td>Kembali ke state sebelumnya, Save, Main Menu</td></tr>
+  <tr><td>Night Report</td><td>Malam berakhir</td><td>Day Phase (Day+1), Victory, Defeat</td></tr>
+  <tr><td>Victory / Defeat</td><td>Rule R13/R14 terpenuhi atau Day 30 selesai</td><td>Sandbox, Retry, Main Menu</td></tr>
+</table>
+
+<!-- 11 -->
+<h2>11. Player Definition</h2>
+<p>Pemain tidak memiliki avatar dengan health. “Status” pemain adalah kondisi bisnis yang dikelola CEO.</p>
+<table>
+  <tr><th style="width:24%">Aspek</th><th>Definisi</th></tr>
+  <tr><td>Status (setara health)</td><td>Cash, Reputation, Violation counter (0/3). Ketiganya menentukan kalah/menang.</td></tr>
+  <tr><td>Actions</td><td>Order stock, Book talent, Post promo, Hire/fire staff, Assign security, Apply/renew permit, Build/upgrade area, Set harga minuman, React to alert (malam).</td></tr>
+  <tr><td>Equipment (setara)</td><td>Fasilitas venue: bar counter, sound system, lighting, VIP lounge, CCTV. Upgrade memberi bonus stat.</td></tr>
+  <tr><td>Core ability</td><td><b>CEO Energy</b> 5/hari untuk keputusan strategis dan <b>CEO Call</b> (1×/malam): aksi darurat seperti “Happy Hour” (+kepuasan, −margin) atau “Close Door”.</td></tr>
+</table>
+
+<!-- 12 -->
+<h2>12. Player Properties</h2>
+<table>
+  <tr><th>Properti</th><th>Range awal</th><th>Berubah karena</th><th>Feedback ke pemain</th></tr>
+  <tr><td>Cash</td><td>Rp 50 jt</td><td>Penjualan, fee, gaji, denda</td><td>Angka hijau/merah melayang (+/−), bar Cash berkedip merah jika &lt; 0</td></tr>
+  <tr><td>Reputation</td><td>0–100 (awal 20)</td><td>Kepuasan, insiden, pelanggaran</td><td>Bintang di HUD, delta di Night Report</td></tr>
+  <tr><td>Hype</td><td>0–100 (decay −10/hari)</td><td>Promo, DJ, event</td><td>Bar Hype + prediksi jumlah tamu</td></tr>
+  <tr><td>Safety</td><td>0–100</td><td>Rasio security, insiden</td><td>Ikon perisai, warna berubah saat &lt; 40</td></tr>
+  <tr><td>Stock</td><td>per jenis (unit)</td><td>Order, penjualan</td><td>Indikator isi botol; alert saat &lt; 20%</td></tr>
+  <tr><td>CEO Energy</td><td>5/hari</td><td>Keputusan strategis</td><td>5 titik di HUD; tombol abu-abu jika habis</td></tr>
+  <tr><td>Violation</td><td>0/3</td><td>Inspeksi gagal, R7, R8, R10</td><td>Pop-up surat peringatan + counter merah</td></tr>
+</table>
+<p class="muted">Nilai numerik di atas adalah placeholder untuk balancing awal, bukan final.</p>
+
+<!-- 13 -->
+<h2>13. Player Rewards</h2>
+<table>
+  <tr><th>Reward</th><th>Didapat dari</th><th>Manfaat</th></tr>
+  <tr><td>Revenue (Cash)</td><td>Penjualan minuman &amp; tiket event</td><td>Modal untuk semua keputusan</td></tr>
+  <tr><td>Reputation</td><td>Malam dengan kepuasan tinggi</td><td>Menaikkan tier, menarik tamu berdaya beli tinggi</td></tr>
+  <tr><td>Unlock (Tier)</td><td>Tier 2 &amp; Tier 3</td><td>VIP Lounge, DJ tier B/A, event festival, supplier premium</td></tr>
+  <tr><td>Review tamu</td><td>Night Report</td><td>Feedback kualitatif (“DJ-nya pas banget!”) sebagai petunjuk desain</td></tr>
+  <tr><td>Achievements</td><td>Milestone (mis. 7 malam tanpa insiden)</td><td>Bonus kecil Reputation + badge</td></tr>
+</table>
+
+<!-- 14 UI -->
+<h2 class="pb">14. User Interface (UI) <span class="tag">WAJIB AWAL</span></h2>
+<h3>14.1 Control Mapping (PC)</h3>
+<table>
+  <tr><th>Input</th><th>Aksi</th></tr>
+  <tr><td>Left click</td><td>Pilih objek/staf/alert, tekan tombol panel</td></tr>
+  <tr><td>Right click / drag</td><td>Pan kamera</td></tr>
+  <tr><td>Scroll wheel</td><td>Zoom in/out</td></tr>
+  <tr><td>WASD / Arrow</td><td>Pan kamera</td></tr>
+  <tr><td>Space</td><td>Pause/resume waktu (fase malam)</td></tr>
+  <tr><td>1 / 2 / 3</td><td>Kecepatan waktu 1× / 2× / 3×</td></tr>
+  <tr><td>Tab</td><td>Buka/tutup panel manajemen</td></tr>
+  <tr><td>Q</td><td>CEO Call (aksi darurat)</td></tr>
+  <tr><td>Esc</td><td>Pause menu</td></tr>
+</table>
+
+<h3>14.2 Screen Flow</h3>
+<div class="fig">
+<svg viewBox="0 0 660 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="9">
+  <defs><marker id="d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker></defs>
+  <g stroke="#111" stroke-width="1.2" fill="#fff">
+    <rect x="5" y="50" width="80" height="40" rx="3"/>
+    <rect x="105" y="50" width="80" height="40" rx="3"/>
+    <rect x="205" y="50" width="90" height="40" rx="3"/>
+    <rect x="315" y="50" width="90" height="40" rx="3"/>
+    <rect x="425" y="50" width="90" height="40" rx="3"/>
+    <rect x="540" y="15" width="115" height="32" rx="3"/>
+    <rect x="540" y="95" width="115" height="32" rx="3"/>
+    <rect x="255" y="112" width="100" height="30" rx="3" stroke-dasharray="4 3"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="45" y="74">Main Menu</text>
+    <text x="145" y="74">Club Setup</text>
+    <text x="250" y="68">Office</text><text x="250" y="80">(Day HUD)</text>
+    <text x="360" y="68">Venue</text><text x="360" y="80">(Night HUD)</text>
+    <text x="470" y="74">Night Report</text>
+    <text x="597" y="35">Victory</text>
+    <text x="597" y="115">Defeat</text>
+    <text x="305" y="131">Pause Menu</text>
+  </g>
+  <g stroke="#111" stroke-width="1.1" fill="none">
+    <line x1="85" y1="70" x2="103" y2="70" marker-end="url(#d)"/>
+    <line x1="185" y1="70" x2="203" y2="70" marker-end="url(#d)"/>
+    <line x1="295" y1="70" x2="313" y2="70" marker-end="url(#d)"/>
+    <line x1="405" y1="70" x2="423" y2="70" marker-end="url(#d)"/>
+    <line x1="515" y1="62" x2="538" y2="35" marker-end="url(#d)"/>
+    <line x1="515" y1="80" x2="538" y2="108" marker-end="url(#d)"/>
+    <path d="M470,50 L470,25 L250,25 L250,48" marker-end="url(#d)"/>
+    <line x1="280" y1="90" x2="290" y2="110" marker-end="url(#d)"/>
+    <line x1="335" y1="90" x2="322" y2="110" marker-end="url(#d)"/>
+    <path d="M597,127 L597,145 L45,145 L45,92" marker-end="url(#d)"/>
+  </g>
+  <text x="360" y="20" font-size="8" fill="#333">Day +1</text>
+  <text x="400" y="140" font-size="8" fill="#333">Retry / Main Menu</text>
+</svg>
+<div class="cap">Gambar 4. Screen flow utama. Office memiliki sub-tab: Stock, Talent, Promo, Staff, Permit, Build.</div>
+</div>
+
+<h3>14.3 HUD Wireframe – Night Phase (low-fidelity)</h3>
+<div class="fig">
+<svg viewBox="0 0 660 372" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="9">
+  <rect x="1" y="1" width="658" height="370" fill="#fff" stroke="#111" stroke-width="2"/>
+  <!-- top bar -->
+  <rect x="1" y="1" width="658" height="30" fill="#eee" stroke="#111"/>
+  <g stroke="#111" fill="#fff">
+    <rect x="8" y="7" width="90" height="18"/><rect x="106" y="7" width="100" height="18"/>
+    <rect x="214" y="7" width="95" height="18"/><rect x="317" y="7" width="95" height="18"/>
+    <rect x="420" y="7" width="85" height="18"/><rect x="513" y="7" width="70" height="18"/>
+    <rect x="591" y="7" width="62" height="18"/>
+  </g>
+  <g font-size="8">
+    <text x="13" y="20">Day 4 · 23:40</text><text x="111" y="20">Cash Rp 38.200.000</text>
+    <text x="219" y="20">Rep ★★☆☆☆ 34</text><text x="322" y="20">Hype ▮▮▮▮▯ 62</text>
+    <text x="425" y="20">Safety ◆ 71</text><text x="518" y="20">Izin ✓ ✓ !</text>
+    <text x="596" y="20">⏸ 1× 2× 3×</text>
+  </g>
+  <!-- left panel -->
+  <rect x="1" y="31" width="80" height="260" fill="#f6f6f6" stroke="#111"/>
+  <g stroke="#111" fill="#fff"><rect x="8" y="40" width="66" height="26"/><rect x="8" y="72" width="66" height="26"/><rect x="8" y="104" width="66" height="26"/><rect x="8" y="136" width="66" height="26"/><rect x="8" y="168" width="66" height="26"/><rect x="8" y="200" width="66" height="26"/></g>
+  <g text-anchor="middle" font-size="8"><text x="41" y="57">Stock</text><text x="41" y="89">Staff</text><text x="41" y="121">Talent</text><text x="41" y="153">Promo</text><text x="41" y="185">Permit</text><text x="41" y="217">Build</text></g>
+  <rect x="8" y="240" width="66" height="40" fill="#111"/><text x="41" y="257" fill="#fff" text-anchor="middle" font-weight="bold">CEO CALL</text><text x="41" y="270" fill="#fff" text-anchor="middle" font-size="7">[Q] 1×/malam</text>
+  <!-- venue view -->
+  <rect x="90" y="40" width="440" height="250" fill="#fff" stroke="#999" stroke-dasharray="5 4"/>
+  <text x="310" y="150" text-anchor="middle" fill="#777" font-size="11">[ VENUE VIEW – isometric ]</text>
+  <text x="310" y="166" text-anchor="middle" fill="#777">tamu, staf, DJ booth, bar counter</text>
+  <circle cx="180" cy="90" r="11" fill="#fff" stroke="#111"/><text x="180" y="94" text-anchor="middle" font-weight="bold">!</text>
+  <text x="196" y="94" font-size="8">alert mengambang di atas objek</text>
+  <!-- right panel -->
+  <rect x="540" y="40" width="112" height="118" fill="#f6f6f6" stroke="#111"/>
+  <text x="548" y="55" font-weight="bold">OBJECTIVE</text>
+  <text x="548" y="72" font-size="8">☐ Tamu ≥ 120 malam ini</text><text x="548" y="86" font-size="8">☑ Book DJ genre EDM</text><text x="548" y="100" font-size="8">☐ Perpanjang izin alkohol</text>
+  <text x="548" y="122" font-weight="bold">CAPACITY</text>
+  <rect x="548" y="128" width="96" height="10" fill="#fff" stroke="#111"/><rect x="548" y="128" width="78" height="10" fill="#111"/>
+  <text x="548" y="151" font-size="8">156 / 190 · antre 24</text>
+  <rect x="540" y="166" width="112" height="124" fill="#f6f6f6" stroke="#111"/>
+  <text x="548" y="181" font-weight="bold">STOCK</text>
+  <g font-size="8"><text x="548" y="197">Beer</text><text x="548" y="213">Vodka</text><text x="548" y="229">Whisky</text><text x="548" y="245">Cocktail</text><text x="548" y="261">Soft drink</text></g>
+  <g stroke="#111" fill="#fff"><rect x="600" y="189" width="44" height="9"/><rect x="600" y="205" width="44" height="9"/><rect x="600" y="221" width="44" height="9"/><rect x="600" y="237" width="44" height="9"/><rect x="600" y="253" width="44" height="9"/></g>
+  <g fill="#111"><rect x="600" y="189" width="30" height="9"/><rect x="600" y="205" width="6" height="9"/><rect x="600" y="221" width="22" height="9"/><rect x="600" y="237" width="38" height="9"/><rect x="600" y="253" width="40" height="9"/></g>
+  <text x="548" y="282" font-size="8">⚠ Vodka hampir habis</text>
+  <!-- bottom -->
+  <rect x="1" y="298" width="658" height="73" fill="#eee" stroke="#111"/>
+  <text x="10" y="313" font-weight="bold">EVENT FEED</text>
+  <g font-size="8"><text x="10" y="329">23:38  Tamu mabuk di dance floor – [Kirim Security]</text><text x="10" y="343">23:31  Promo TikTok trending: Hype +12</text><text x="10" y="357">23:20  DJ Rhea mulai set (EDM) – crowd match 88%</text></g>
+  <rect x="390" y="306" width="262" height="58" fill="#fff" stroke="#111"/>
+  <text x="398" y="321" font-weight="bold">NOW PLAYING</text><text x="398" y="336" font-size="8">DJ Rhea · EDM · sisa set 01:20</text>
+  <text x="398" y="351" font-size="8">Crowd mood: ▮▮▮▮▯  ·  Revenue malam ini: Rp 14,6 jt</text>
+</svg>
+<div class="cap">Gambar 5. Wireframe HUD fase malam. Top bar = stat inti, kiri = panel manajemen, kanan = objective/kapasitas/stok, bawah = event feed.</div>
+</div>
+
+<h3>14.4 Wireframe – Office: Talent Booking &amp; Promo</h3>
+<div class="fig">
+<svg viewBox="0 0 660 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="9">
+  <rect x="1" y="1" width="658" height="248" fill="#fff" stroke="#111" stroke-width="2"/>
+  <rect x="1" y="1" width="658" height="26" fill="#eee" stroke="#111"/>
+  <text x="10" y="18" font-weight="bold">OFFICE · Day 4 · Siang</text><text x="520" y="18">CEO Energy ● ● ● ○ ○</text>
+  <g stroke="#111" fill="#fff"><rect x="10" y="34" width="60" height="20"/><rect x="74" y="34" width="60" height="20" fill="#111"/><rect x="138" y="34" width="60" height="20"/><rect x="202" y="34" width="60" height="20"/><rect x="266" y="34" width="60" height="20"/></g>
+  <g font-size="8" text-anchor="middle"><text x="40" y="48">Stock</text><text x="104" y="48" fill="#fff">Talent</text><text x="168" y="48">Promo</text><text x="232" y="48">Staff</text><text x="296" y="48">Permit</text></g>
+  <!-- talent list -->
+  <text x="10" y="74" font-weight="bold">Daftar DJ &amp; Performer</text>
+  <g stroke="#111" fill="#fff"><rect x="10" y="80" width="330" height="36"/><rect x="10" y="120" width="330" height="36"/><rect x="10" y="160" width="330" height="36" fill="#f0f0f0"/></g>
+  <g stroke="#111" fill="#fff"><rect x="16" y="86" width="24" height="24"/><rect x="16" y="126" width="24" height="24"/><rect x="16" y="166" width="24" height="24"/></g>
+  <g font-size="8">
+    <text x="48" y="96" font-weight="bold">DJ Rhea</text><text x="48" y="109">EDM · Fanbase 70 · Rp 6 jt</text>
+    <text x="48" y="136" font-weight="bold">DJ Kalu</text><text x="48" y="149">Hip-hop · Fanbase 55 · Rp 4 jt</text>
+    <text x="48" y="176" font-weight="bold">🔒 DJ Orion</text><text x="48" y="189">Techno · Fanbase 92 · Butuh Tier 2</text>
+  </g>
+  <g stroke="#111"><rect x="280" y="89" width="52" height="18" fill="#111"/><rect x="280" y="129" width="52" height="18" fill="#fff"/></g>
+  <text x="306" y="102" fill="#fff" text-anchor="middle" font-size="8">BOOK</text><text x="306" y="142" text-anchor="middle" font-size="8">BOOK</text>
+  <!-- promo -->
+  <text x="355" y="74" font-weight="bold">Pengumuman Event (Promo Channel)</text>
+  <g stroke="#111" fill="#fff"><rect x="355" y="80" width="295" height="116"/></g>
+  <g font-size="8">
+    <text x="364" y="97">☑ Instagram   Rp 1,5 jt   Hype +10   segmen: urban 25+</text>
+    <text x="364" y="115">☑ TikTok      Rp 2 jt     Hype +14   segmen: Gen-Z</text>
+    <text x="364" y="133">☐ X/Twitter   Rp 0,8 jt   Hype +6    segmen: komunitas</text>
+    <text x="364" y="151">☐ Poster      Rp 0,5 jt   Hype +4    segmen: lokal</text>
+    <text x="364" y="169">☐ Influencer  Rp 5 jt     Hype +25   segmen: premium</text>
+    <text x="364" y="188" font-weight="bold">Total Rp 3,5 jt · prediksi tamu 130–150</text>
+  </g>
+  <rect x="10" y="206" width="640" height="34" fill="#f6f6f6" stroke="#111"/>
+  <text x="18" y="227" font-size="8">Ringkasan malam ini: DJ Rhea (EDM) · 2 channel promo · 4 security · Izin keramaian: BELUM (wajib jika &gt;150 tamu)</text>
+  <rect x="560" y="212" width="84" height="22" fill="#111"/><text x="602" y="227" fill="#fff" text-anchor="middle" font-weight="bold">OPEN CLUB ▶</text>
+</svg>
+<div class="cap">Gambar 6. Wireframe Office (fase siang): tab Talent aktif + panel pemilihan channel promosi dengan prediksi dampak.</div>
+</div>
+
+<h3>14.5 Feedback Design</h3>
+<table>
+  <tr><th style="width:24%">Kejadian</th><th>Visual</th><th>Audio / lainnya</th></tr>
+  <tr><td>Penjualan</td><td>Angka “+Rp” kecil melayang dari bar counter</td><td>Bunyi kasir halus</td></tr>
+  <tr><td>Stok menipis / habis</td><td>Ikon botol kuning → merah + alert di Event Feed</td><td>Ping peringatan</td></tr>
+  <tr><td>Insiden (keributan)</td><td>Ikon “!” berkedip di atas tamu, kamera bisa lompat saat diklik</td><td>Musik sedikit meredam</td></tr>
+  <tr><td>Objective selesai</td><td>Checklist tercentang + toast “Objective complete”</td><td>Jingle pendek</td></tr>
+  <tr><td>Error / tidak cukup Cash/Energy</td><td>Tombol shake + teks alasan (“Cash kurang Rp 1,2 jt”)</td><td>Buzz pendek</td></tr>
+  <tr><td>Inspeksi datang</td><td>Banner atas “Inspektur tiba” + countdown 30 detik</td><td>Sirene pelan</td></tr>
+  <tr><td>State change (Day→Night)</td><td>Transisi lampu kota mati–nyala, HUD berganti layout</td><td>Musik berganti ke set DJ</td></tr>
+</table>
+
+<!-- 15 LEVEL -->
+<h2 class="pb">15. Preliminary Level Design <span class="tag">BLOCKOUT</span></h2>
+<p>Pada game manajemen, “level” adalah <b>venue</b> (ruang) dan <b>minggu kampanye</b> (urutan tantangan). Representative level: <b>The Basement – Week 1</b>.</p>
+
+<h3>15.1 Level Blockout – The Basement (top-down)</h3>
+<div class="fig">
+<svg viewBox="0 0 660 420" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="9">
+  <defs>
+    <marker id="e" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#111"/></marker>
+    <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#999" stroke-width="2"/></pattern>
+  </defs>
+  <!-- building -->
+  <rect x="20" y="20" width="500" height="360" fill="#fff" stroke="#111" stroke-width="3"/>
+  <!-- street -->
+  <rect x="20" y="385" width="500" height="28" fill="#eee" stroke="#111"/><text x="30" y="403">JALAN / TROTOAR (antrean tamu)</text>
+  <!-- entrance -->
+  <rect x="220" y="330" width="100" height="50" fill="#f0f0f0" stroke="#111"/>
+  <text x="270" y="350" text-anchor="middle" font-weight="bold">ENTRANCE</text><text x="270" y="364" text-anchor="middle" font-size="8">ID check · kasir tiket</text>
+  <!-- bar counter -->
+  <rect x="30" y="200" width="150" height="45" fill="#ddd" stroke="#111"/><text x="105" y="220" text-anchor="middle" font-weight="bold">BAR COUNTER</text><text x="105" y="234" text-anchor="middle" font-size="8">3 slot bartender</text>
+  <!-- stock room -->
+  <rect x="30" y="255" width="100" height="70" fill="#fff" stroke="#111"/><text x="80" y="285" text-anchor="middle" font-weight="bold">STOCK</text><text x="80" y="298" text-anchor="middle" font-size="8">ROOM</text>
+  <!-- dance floor -->
+  <rect x="200" y="120" width="190" height="150" fill="url(#h)" stroke="#111" stroke-width="1.5"/>
+  <rect x="245" y="175" width="100" height="36" fill="#fff" stroke="#111"/><text x="295" y="190" text-anchor="middle" font-weight="bold">DANCE FLOOR</text><text x="295" y="203" text-anchor="middle" font-size="8">kapasitas 120</text>
+  <!-- DJ booth & stage -->
+  <rect x="240" y="30" width="110" height="40" fill="#111"/><text x="295" y="54" text-anchor="middle" fill="#fff" font-weight="bold">DJ BOOTH</text>
+  <rect x="200" y="75" width="190" height="35" fill="#ccc" stroke="#111"/><text x="295" y="96" text-anchor="middle" font-weight="bold">STAGE (performer)</text>
+  <!-- VIP -->
+  <rect x="400" y="30" width="110" height="110" fill="#fff" stroke="#111" stroke-dasharray="6 4"/>
+  <text x="455" y="80" text-anchor="middle" font-weight="bold">VIP LOUNGE</text><text x="455" y="94" text-anchor="middle" font-size="8">🔒 unlock Tier 2</text>
+  <!-- office -->
+  <rect x="30" y="30" width="110" height="80" fill="#fff" stroke="#111"/><text x="85" y="66" text-anchor="middle" font-weight="bold">CEO OFFICE</text><text x="85" y="80" text-anchor="middle" font-size="8">hub fase siang</text>
+  <!-- toilets -->
+  <rect x="410" y="270" width="100" height="55" fill="#fff" stroke="#111"/><text x="460" y="302" text-anchor="middle" font-weight="bold">TOILET</text>
+  <!-- seating -->
+  <rect x="410" y="160" width="100" height="95" fill="#f5f5f5" stroke="#111"/><text x="460" y="205" text-anchor="middle" font-weight="bold">SEATING</text><text x="460" y="218" text-anchor="middle" font-size="8">meja &amp; sofa</text>
+  <!-- fire exit -->
+  <rect x="150" y="16" width="60" height="10" fill="#111"/><text x="180" y="12" text-anchor="middle" font-size="8">FIRE EXIT</text>
+  <!-- player path -->
+  <g stroke="#111" stroke-width="1.6" fill="none" stroke-dasharray="5 3">
+    <path d="M270,395 L270,330" marker-end="url(#e)"/>
+    <path d="M250,330 L180,250" marker-end="url(#e)"/>
+    <path d="M290,330 L295,272" marker-end="url(#e)"/>
+    <path d="M330,340 L408,300" marker-end="url(#e)"/>
+    <path d="M390,200 L408,200" marker-end="url(#e)"/>
+  </g>
+  <!-- markers -->
+  <g stroke="#111" stroke-width="1.3" fill="#fff">
+    <circle cx="270" cy="318" r="10"/><circle cx="195" cy="150" r="10"/><circle cx="170" cy="270" r="10"/>
+    <circle cx="355" cy="325" r="10"/><circle cx="140" cy="200" r="10"/><circle cx="380" cy="120" r="10"/>
+  </g>
+  <g text-anchor="middle" font-weight="bold" font-size="9">
+    <text x="270" y="322">S</text><text x="195" y="154">H1</text><text x="170" y="274">H2</text><text x="355" y="329">C</text><text x="140" y="204">R</text><text x="380" y="124">G</text>
+  </g>
+  <!-- legend -->
+  <g font-size="8.5">
+    <text x="535" y="35" font-weight="bold">LEGENDA</text>
+    <text x="535" y="55">S  Start: titik masuk tamu</text>
+    <text x="535" y="71">   &amp; security (ID check)</text>
+    <text x="535" y="91">G  Goal: DJ set sukses,</text>
+    <text x="535" y="107">   crowd match tinggi</text>
+    <text x="535" y="127">H1 Hazard: overcrowd</text>
+    <text x="535" y="143">   &amp; keributan (dance floor)</text>
+    <text x="535" y="163">H2 Hazard: antrean bar</text>
+    <text x="535" y="179">   macet / stok habis</text>
+    <text x="535" y="199">R  Resource: penjualan</text>
+    <text x="535" y="215">   (revenue utama)</text>
+    <text x="535" y="235">C  Checkpoint: autosave</text>
+    <text x="535" y="251">   saat Night Report</text>
+    <text x="535" y="275">- - ▶ jalur utama tamu</text>
+    <text x="535" y="293">▨ area padat (risiko)</text>
+    <text x="535" y="311">┅ area terkunci</text>
+    <text x="535" y="333" font-weight="bold">Alternative route:</text>
+    <text x="535" y="349">Fire exit dipakai saat</text>
+    <text x="535" y="363">evakuasi / CEO Call</text>
+    <text x="535" y="377">“Close Door”.</text>
+  </g>
+</svg>
+<div class="cap">Gambar 7. Blockout venue The Basement (190 tamu maks). Interaction point: bar counter, DJ booth, entrance, stock room, office.</div>
+</div>
+
+<h3>15.2 Area &amp; Interaction Point</h3>
+<table>
+  <tr><th>Area</th><th>Fungsi gameplay</th><th>Keputusan pemain</th></tr>
+  <tr><td>Entrance</td><td>Gerbang kapasitas &amp; legalitas (ID check)</td><td>Jumlah security di pintu, harga tiket, tutup pintu</td></tr>
+  <tr><td>Bar Counter + Stock Room</td><td>Sumber revenue utama</td><td>Jumlah bartender, harga, restock darurat</td></tr>
+  <tr><td>Dance Floor + DJ Booth + Stage</td><td>Sumber kepuasan &amp; hazard keramaian</td><td>DJ/performer, durasi set, security patrol</td></tr>
+  <tr><td>Seating / Toilet</td><td>Meredam kelelahan tamu (kepuasan)</td><td>Upgrade jumlah kursi / kebersihan</td></tr>
+  <tr><td>VIP Lounge (terkunci)</td><td>Revenue premium setelah Tier 2</td><td>Kapan membuka, harga bottle service</td></tr>
+  <tr><td>CEO Office</td><td>Hub fase siang</td><td>Semua keputusan planning</td></tr>
+</table>
+
+<h3>15.3 Challenge Flow – Week 1 (Career)</h3>
+<div class="fig">
+<svg viewBox="0 0 660 170" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="9">
+  <line x1="30" y1="140" x2="640" y2="140" stroke="#111" stroke-width="1.5"/>
+  <polyline points="50,125 140,118 230,105 320,85 410,70 500,55 600,25" fill="none" stroke="#111" stroke-width="2"/>
+  <g fill="#111"><circle cx="50" cy="125" r="4"/><circle cx="140" cy="118" r="4"/><circle cx="230" cy="105" r="4"/><circle cx="320" cy="85" r="4"/><circle cx="410" cy="70" r="4"/><circle cx="500" cy="55" r="4"/><circle cx="600" cy="25" r="6"/></g>
+  <g text-anchor="middle" font-size="8.5">
+    <text x="50" y="155">Day 1</text><text x="140" y="155">Day 2</text><text x="230" y="155">Day 3</text><text x="320" y="155">Day 4</text><text x="410" y="155">Day 5</text><text x="500" y="155">Day 6</text><text x="600" y="155">Day 7</text>
+  </g>
+  <g font-size="8" fill="#333">
+    <text x="20" y="20" font-weight="bold" fill="#111">intensitas tantangan ▲</text>
+    <text x="95" y="100">INTRODUCE</text><text x="275" y="70">PRACTICE</text><text x="440" y="45">ESCALATE</text><text x="555" y="12" font-weight="bold" fill="#111">CLIMAX</text>
+  </g>
+</svg>
+<div class="cap">Gambar 8. Kurva intensitas Week 1: introduce → practice → escalate → climax</div>
+</div>
+<table>
+  <tr><th style="width:14%">Hari</th><th style="width:14%">Tahap</th><th>Tantangan baru</th><th>Skill yang dilatih</th></tr>
+  <tr><td>Day 1</td><td>Introduce</td><td>Order stok &amp; buka klub, 40 tamu, tanpa DJ</td><td>Membaca HUD, restock</td></tr>
+  <tr><td>Day 2</td><td>Introduce</td><td>Booking DJ pertama + 1 channel promo</td><td>Genre matching, Hype</td></tr>
+  <tr><td>Day 3</td><td>Practice</td><td>80 tamu, tamu mabuk pertama muncul</td><td>Menempatkan security</td></tr>
+  <tr><td>Day 4</td><td>Practice</td><td>Izin alkohol hampir kedaluwarsa (notifikasi)</td><td>Manajemen izin &amp; Energy</td></tr>
+  <tr><td>Day 5</td><td>Escalate</td><td>Klub rival buka promo besar (Hype −15), inspeksi acak</td><td>Respons kompetisi, kepatuhan</td></tr>
+  <tr><td>Day 6</td><td>Escalate</td><td>Supplier telat 1 hari, stok premium terbatas</td><td>Forecasting, supplier alternatif</td></tr>
+  <tr><td>Day 7</td><td>Climax / Goal</td><td><b>Saturday Night Event</b>: target 180 tamu, perlu izin keramaian, DJ + performer, inspektur hadir</td><td>Menggabungkan semua sistem. Goal: Rep ≥ 40 → buka Tier 2</td></tr>
+</table>
+
+<!-- 16 -->
+<h2>16. Narrative / Character Detail <span class="tag tbd">DRAFT / TBD</span></h2>
+<table>
+  <tr><th style="width:26%">Item</th><th>Status &amp; yang perlu diputuskan</th></tr>
+  <tr><td>Premis</td><td>DRAFT: pemain mewarisi “The Basement” dari paman yang berutang; harus membuktikan klub bisa bertahan dalam 30 hari.</td></tr>
+  <tr><td>Karakter pendukung</td><td>TBD: asisten manajer (tutorial guide), pemilik klub rival, inspektur kota, beberapa DJ ikonik. Perlu diputuskan kepribadian &amp; peran naratif.</td></tr>
+  <tr><td>Worldbuilding</td><td>TBD: Veltra City (distrik, gaya visual, regulasi fiktif). Dibahas di Pertemuan 5.</td></tr>
+  <tr><td>Dialog &amp; event cerita</td><td>TBD: frekuensi event naratif per minggu dan pengaruhnya ke sistem.</td></tr>
+</table>
+
+<h2>17. Detailed Level Content <span class="tag tbd">DRAFT / TBD</span></h2>
+<ul>
+  <li>Week 2–4: pola tantangan lanjutan (festival, razia besar, krisis supplier) – dirancang di Pertemuan 7.</li>
+  <li>Venue kedua/ekspansi: belum masuk scope semester, dipertimbangkan setelah UTS.</li>
+  <li>Balancing numerik (harga, fee, peluang insiden) akan diuji di conceptual prototype.</li>
+</ul>
+
+<h2>18. Keputusan Desain Utama (untuk Presentasi)</h2>
+<div class="box"><b>1. Memisahkan fase Siang (pause) dan Malam (real-time).</b> Alasan: sim bisnis rawan membosankan jika semua pause-based, dan kacau jika semua real-time. Pemisahan memberi ritme “rencana → uji → evaluasi” yang jelas dan cocok untuk pemain yang ingin berpikir strategis.</div>
+<div class="box"><b>2. CEO Energy (5 poin/hari) sebagai batasan keputusan.</b> Alasan: tanpa batas, pemain bisa melakukan semua hal tiap hari sehingga tidak ada trade-off. Energy memaksa prioritas (promo vs urus izin vs negosiasi DJ) dan membuat identitas strategi tiap pemain berbeda.</div>
+
+<h2>19. Status TBD &amp; Roadmap menuju UTS</h2>
+<table>
+  <tr><th>Tahap</th><th>Rencana penyempurnaan</th><th>Versi</th></tr>
+  <tr><td>Pertemuan 5</td><td>Narrative, karakter pendukung, worldbuilding Veltra City, detail progression tier</td><td>GDD v0.2</td></tr>
+  <tr><td>Pertemuan 6</td><td>UI/UX mid-fidelity, detail HUD tiap tab Office, feedback &amp; onboarding</td><td>GDD v0.3</td></tr>
+  <tr><td>Pertemuan 7 → UTS</td><td>Balancing core mechanics, level Week 2–4, conceptual prototype (Unity: 1 malam playable)</td><td>GDD v1.0</td></tr>
+</table>
+<h3>Yang masih perlu divalidasi</h3>
+<ul>
+  <li>Apakah 5 Energy/hari terlalu sedikit/banyak?</li>
+  <li>Durasi fase malam (±6 menit) terasa pas atau terlalu lama?</li>
+  <li>Apakah sistem izin cukup jelas untuk pemain awam?</li>
+</ul>
+
+<h2>20. Revision Notes (diisi setelah presentasi)</h2>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:22%">Sumber</th><th>Masukan</th><th style="width:24%">Tindak lanjut / versi</th></tr>
+  <tr><td>1</td><td>Dosen</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  <tr><td>2</td><td>Kelas</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+  <tr><td>3</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+</table>
+
+</body>
+</html>

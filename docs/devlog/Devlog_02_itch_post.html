@@ -1,0 +1,156 @@
+<h1 id="devlog-update-02--ai-implementation--game-balancing">Devlog
+Update 02 | AI Implementation &amp; Game Balancing</h1>
+<p>NYXERON: Nightlife Empire · build v0.3 (HTML5) · Kelompok Empuy</p>
+<h2 id="a-progress-saat-ini">A. Progress Saat Ini</h2>
+<h3 id="ai-implementation-finite-state-machine-fsm">AI Implementation:
+Finite State Machine (FSM)</h3>
+<p>Kami memakai FSM karena perilaku security dan tamu di club berupa
+kondisi yang jelas dan bisa diuji.</p>
+<p><strong>Security FSM</strong></p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Perilaku</th>
+<th>Pindah ke</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Door</td>
+<td>Guard pertama jaga pintu dan cek ID</td>
+<td>(tetap di pintu)</td>
+</tr>
+<tr>
+<td>Patrol</td>
+<td>Keliling dance floor, memindai radius 3,2 tile</td>
+<td>Respond (lihat fight) / Calm (lihat tamu mabuk)</td>
+</tr>
+<tr>
+<td>Respond</td>
+<td>Jalan ke lokasi fight, lalu melerai</td>
+<td>Return</td>
+</tr>
+<tr>
+<td>Calm</td>
+<td>Menenangkan tamu mabuk sebelum terjadi fight</td>
+<td>Return</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>Kembali ke rute patroli</td>
+<td>Patrol</td>
+</tr>
+</tbody>
+</table>
+<p>Pemain tetap jadi manajer: tombol <strong>Send security</strong>
+mengirim guard terdekat, dan guard harus sampai dalam 20 menit waktu
+game. Kalau terlambat, Safety dan Reputation turun.</p>
+<p><strong>Guest FSM:</strong> Dance, Bar, Lounge, Rowdy (mabuk ≥ 65),
+dan Fight (mabuk ≥ 80).</p>
+<p><strong>Sudah berjalan:</strong> guard patroli, mendeteksi,
+merespons, dan kembali patroli. Tombol <strong>AI view (V)</strong>
+menampilkan state dan radius tiap guard di layar. Ada 7 test perilaku AI
+dan semuanya lolos.</p>
+<h3 id="balancing--tuning">Balancing &amp; Tuning</h3>
+<p>Setiap parameter diuji dengan bot yang memainkan 200 minggu per
+nilai.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Nilai awal → baru</th>
+<th>Alasan</th>
+<th>Pengamatan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batas waktu fight</td>
+<td>15 → 20 menit</td>
+<td>Guard sekarang harus berjalan ke lokasi fight</td>
+<td>Pada 15 menit, hanya 88% fight yang terkejar. Pada 20 menit,
+96%.</td>
+</tr>
+<tr>
+<td>Kecepatan guard</td>
+<td>baru, 2,6 tile/tick</td>
+<td>Uji 1,5 / 2,0 / 2,6 / 3,5</td>
+<td>1,5 terlalu lambat (bot menang 20%), 3,5 terlalu kuat (98,5%).</td>
+</tr>
+<tr>
+<td>Radius deteksi guard</td>
+<td>0 → 3,2 tile</td>
+<td>Menguji apakah AI patroli membantu</td>
+<td>Fight turun dari 25,9 ke 14,4 per minggu.</td>
+</tr>
+<tr>
+<td>Target Reputation untuk menang</td>
+<td>60 → 65</td>
+<td>Game terlalu mudah (bot menang 100%)</td>
+<td>Win rate bot jadi 81%. Strategi buruk tetap kalah (0%).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="prototype-refinement-revisi-dari-masukan-dosen">Prototype
+Refinement (revisi dari masukan dosen)</h3>
+<ul>
+<li><strong>Vibe club dan musik:</strong> musik dibuat sendiri dengan
+synth. Ada <strong>Crowd Pulse</strong>, yaitu detak jantung crowd yang
+mengikuti musik, dan tombol <strong>DROP</strong> yang harus ditekan
+tepat di beat. Kalau DROP di-spam, crowd jadi overheated dan fight lebih
+sering terjadi.</li>
+<li><strong>Security lebih jelas:</strong> rompi hi-vis, senter, dan
+lampu berkedip saat merespons.</li>
+<li><strong>Visual club:</strong> lampu disko, laser, disco ball, LED
+floor yang ikut beat, plus furnitur (sofa, speaker, DJ booth, bar
+stool), tidak lagi kotak-kotak.</li>
+<li><strong>Multi-club:</strong> 3 lokasi dengan ukuran, sewa, dan crowd
+yang berbeda. Nama club dan warna neon bisa diganti.</li>
+<li><strong>Tablet:</strong> tombol dan area tap diperbesar, sudah dites
+di iPad landscape.</li>
+</ul>
+<h2 id="b-kendala-blockers">B. Kendala (Blockers)</h2>
+<p><strong>Sudah selesai</strong></p>
+<ul>
+<li>Fight dulu langsung hilang saat diklik. Sekarang guard harus
+berjalan ke lokasi, dan batas waktunya dinaikkan supaya tetap adil.</li>
+<li>Bonus crowd pulse sempat membuat strategi salah tetap menang.
+Sekarang bonusnya hanya untuk tamu yang suka genre DJ.</li>
+<li>Timing DROP sempat tidak pas dengan suara. Sekarang dinilai pakai
+jam audio.</li>
+</ul>
+<p><strong>Masih terbuka</strong></p>
+<ul>
+<li>Guard berjalan lurus dan bisa menembus sofa. Rencananya pakai A*
+pathfinding.</li>
+<li>Club Skyline 88 masih terlalu mudah (bot menang 100%).</li>
+<li>Timing DROP belum dites dengan pemain asli.</li>
+</ul>
+<h2 id="c-bukti-visual">C. Bukti Visual</h2>
+<ol type="1">
+<li><strong>GIF AI Security:</strong> guard berpindah dari PATROL ke
+RESPOND, berjalan ke fight, melerai, lalu kembali patroli. Di build
+sebelumnya fight hilang begitu diklik.</li>
+<li><strong>AI view:</strong> label state tiap guard (DOOR, PATROL,
+RESPOND), radius deteksi, dan panel AI monitor.</li>
+<li><strong>DROP on beat:</strong> tekan DROP pas di beat, muncul
+"PERFECT!", crowd masuk zona groove.</li>
+<li><strong>Tampilan club baru:</strong> lampu, laser, dan security
+bersenter. Sebelumnya masih kotak-kotak.</li>
+<li><strong>Pilih club:</strong> 3 lokasi, nama dan neon bisa
+di-custom.</li>
+<li><strong>Tablet:</strong> game dimainkan di iPad landscape.</li>
+</ol>
+<h2 id="d-target-sprint-selanjutnya">D. Target Sprint Selanjutnya</h2>
+<ul>
+<li><strong>Fitur:</strong> A* pathfinding untuk guard, balancing
+Skyline 88, dan desain awal mode multiplayer (pemain lain datang sebagai
+customer, kita tetap manajer).</li>
+<li><strong>Validasi AI:</strong> radius deteksi dan frekuensi Calm,
+serta jendela timing DROP di tablet.</li>
+<li><strong>Playtest:</strong> 5 pemain di luar kelompok (desktop dan
+tablet). Metrik yang dicatat: win rate, jumlah fight yang tidak
+terselesaikan, waktu respons security, persentase DROP yang pas, dan
+durasi main.</li>
+</ul>

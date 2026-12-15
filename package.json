@@ -1,0 +1,20 @@
+{
+  "name": "nyxeron-desga-kuliah",
+  "private": true,
+  "description": "NYXERON: Nightlife Empire. Desain Game IT9063 (Kelompok Empuy): conceptual prototype, GDD v1.0 and pitch deck build.",
+  "scripts": {
+    "game:dev": "npm --prefix game run dev",
+    "game:test": "npm --prefix game test",
+    "game:zip": "npm --prefix game run zip",
+    "build:proto": "python3 prototype/tools/build.py",
+    "bot": "node prototype/tools/botplaytest.js 1000 > prototype/data/bot.json",
+    "shots": "node prototype/tools/shots.js",
+    "build:gdd": "python3 gdd/build_gdd.py",
+    "build:deck": "python3 gdd/build_deck.py && node tools/render_deck.js",
+    "build:uts": "npm run build:gdd && npm run build:deck && python3 tools/merge_uts.py",
+    "all": "npm run build:proto && npm run bot && npm run shots && npm run build:uts"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0"
+  }
+}

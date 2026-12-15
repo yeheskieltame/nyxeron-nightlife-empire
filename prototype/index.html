@@ -1,0 +1,1221 @@
+<title>NYXERON Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: game back-office. Top stat bar, left nav rail, centre stage (hero + content / isometric venue), right status column.
+   Single deliberate dark theme: Veltra City at night. Purple night, warm amber for the one primary action. */
+:root {
+  color-scheme: dark;
+  --bg: #0c0918;
+  --panel: #151027;
+  --panel-2: #1c1533;
+  --panel-3: #241b42;
+  --line: #2d2450;
+  --fg: #f1edff;
+  --muted: #9a92bd;
+  --amber: #f5b544;
+  --amber-ink: #2a1a00;
+  --violet: #8c6dff;
+  --cyan: #5cc8e8;
+  --pink: #e86ad0;
+  --good: #5fd39a;
+  --bad: #ff6b6b;
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-num: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --r: 14px;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.45;
+  padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+.app { max-width: 1440px; margin: 0 auto; padding-block: 12px 24px; display: flex; flex-direction: column; gap: 12px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.cap { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+
+/* icon tile */
+.ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.ic svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ic.amber { background: rgba(245,181,68,.15); color: var(--amber); }
+.ic.violet { background: rgba(140,109,255,.18); color: #b6a3ff; }
+.ic.cyan { background: rgba(92,200,232,.15); color: var(--cyan); }
+.ic.pink { background: rgba(232,106,208,.15); color: var(--pink); }
+.ic.green { background: rgba(95,211,154,.15); color: var(--good); }
+.ic.red { background: rgba(255,107,107,.15); color: var(--bad); }
+
+/* top bar */
+.hud { display: flex; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; overflow-x: auto; }
+.brand { display: flex; align-items: center; gap: 10px; padding-right: 14px; margin-right: 4px; border-right: 1px solid var(--line); flex: none; }
+.brand b { display: block; font-size: 14px; letter-spacing: .2em; }
+.brand small { color: var(--muted); font-size: 11.5px; }
+.stat { display: flex; align-items: center; gap: 10px; padding: 2px 12px; border-right: 1px solid var(--line); flex: none; }
+.stat .k { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.stat .v { font-family: var(--font-num); font-weight: 500; font-size: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.mini { width: 54px; height: 4px; border-radius: 3px; background: var(--panel-3); overflow: hidden; display: inline-block; }
+.mini > i { display: block; height: 100%; border-radius: 3px; }
+.dots { display: inline-flex; gap: 3px; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--panel-3); } .dots i.on { background: var(--fg); }
+.hud .grow { flex: 1; }
+.btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-weight: 600; font-size: 13px; transition: border-color .15s, background .15s; }
+.btn:hover { border-color: #4a3d80; background: var(--panel-3); }
+.btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn.amber { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); font-weight: 800; }
+.btn.amber:hover { box-shadow: 0 0 0 4px rgba(245,181,68,.22); }
+.btn.violet { border-color: rgba(140,109,255,.6); color: #c9bbff; }
+.btn.danger { background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.6); color: var(--bad); }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { background: transparent; border: 0; padding: 5px 11px; border-radius: 7px; font-family: var(--font-num); font-size: 12.5px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+/* main grid */
+.main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 12px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+
+/* nav rail */
+.nav { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+.nav button { display: flex; align-items: center; gap: 12px; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 9px 10px; }
+.nav button b { display: block; font-size: 14px; font-weight: 700; }
+.nav button small { display: block; font-size: 11.5px; color: var(--muted); }
+.nav button:hover { background: var(--panel-2); }
+.nav button[aria-selected="true"] { background: var(--amber); color: var(--amber-ink); }
+.nav button[aria-selected="true"] small { color: rgba(42,26,0,.7); }
+.nav button[aria-selected="true"] .ic { background: rgba(42,26,0,.12); color: var(--amber-ink); }
+.venuecard { margin-top: 8px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.lv { display: inline-block; font-family: var(--font-num); font-weight: 700; font-size: 11px; background: var(--amber); color: var(--amber-ink); border-radius: 6px; padding: 1px 7px; }
+.bar { height: 6px; border-radius: 4px; background: var(--panel-3); overflow: hidden; } .bar > i { display: block; height: 100%; background: var(--cyan); border-radius: 4px; }
+.bar.amber > i { background: var(--amber); } .bar.bad > i { background: var(--bad); } .bar.violet > i { background: var(--violet); }
+
+/* hero */
+.hero { position: relative; border-radius: var(--r); overflow: hidden; background: var(--panel-2); border: 1px solid var(--line); min-height: 170px; display: flex; }
+.hero .txt { position: relative; z-index: 1; padding: 26px 26px 22px; max-width: 54%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.hero .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .2em; color: var(--cyan); text-transform: uppercase; }
+.hero h1 { font-size: 40px; font-weight: 800; letter-spacing: -.01em; line-height: 1.05; }
+.hero p { margin: 0; color: #cfc8ee; max-width: 46ch; }
+.hero canvas { position: absolute; right: 0; top: 0; height: 100%; width: 58%; }
+.hero .fade { position: absolute; inset: 0; background: linear-gradient(90deg, var(--panel-2) 40%, rgba(28,21,51,0) 70%); }
+
+/* content rows */
+.content { padding: 18px; }
+.trow { display: grid; grid-template-columns: minmax(150px, 1.4fr) 90px 80px 80px 110px; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.thead { display: grid; grid-template-columns: minmax(150px, 1.4fr) 90px 80px 80px 110px; gap: 10px; padding: 0 12px 4px; }
+.thead span, .thead2 span { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.r { text-align: right; }
+.who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.who b { display: block; font-weight: 700; font-size: 14.5px; } .who small { color: var(--muted); font-size: 11.5px; font-family: var(--font-num); }
+.glass { width: 38px; height: 38px; border-radius: 10px; background: var(--panel-3); display: grid; place-items: center; flex: none; }
+input[type="number"] { width: 96px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; color: var(--fg); padding: 7px 9px; font-family: var(--font-num); text-align: right; }
+input[type="text"], textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); padding: 9px 11px; font: inherit; }
+.suppliers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.sup { text-align: left; display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
+.sup[aria-pressed="true"] { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 22px rgba(245,181,68,.15); }
+.sup b { display: block; } .sup small { color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.card .art { height: 128px; background: #120d24; display: grid; place-items: center; position: relative; }
+.card .art svg { height: 112px; }
+.card .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+.card.sel { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 24px rgba(245,181,68,.15); }
+.card.locked .art { filter: grayscale(1) brightness(.55); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--panel-3); color: #d6ccff; white-space: nowrap; }
+.chip.good { background: rgba(95,211,154,.14); color: var(--good); } .chip.bad { background: rgba(255,107,107,.14); color: var(--bad); } .chip.amber { background: rgba(245,181,68,.16); color: var(--amber); }
+.kv { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; } .kv span { color: var(--muted); } .kv b { font-family: var(--font-num); font-weight: 500; }
+.hint { color: var(--muted); font-size: 12.5px; max-width: 72ch; margin: 0 0 12px; }
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper .n { font-family: var(--font-display); font-size: 40px; min-width: 40px; text-align: center; }
+.warn { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; padding: 10px; border-radius: 10px; background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.3); color: #ffc2c2; }
+.warn.soft { background: rgba(245,181,68,.07); border-color: rgba(245,181,68,.3); color: #ffe2ab; }
+.mix { display: grid; grid-template-columns: 70px 1fr 38px; gap: 8px; align-items: center; font-size: 12.5px; }
+.obj { display: flex; gap: 10px; align-items: center; font-size: 13.5px; }
+.obj .box { width: 20px; height: 20px; border-radius: 6px; background: var(--panel-3); display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 800; }
+.obj.done .box { background: var(--good); color: #062014; } .obj.done span { color: var(--muted); text-decoration: line-through; }
+.cta { position: relative; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--panel-2); }
+.cta canvas { display: block; width: 100%; height: 120px; }
+.cta .in { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; margin-top: -26px; position: relative; }
+.cta .tag { text-align: center; font-size: 11px; letter-spacing: .3em; color: #d9d0ff; font-weight: 700; }
+.open { width: 100%; padding: 14px; font-size: 18px; letter-spacing: .14em; font-family: var(--font-display); font-weight: 400; border-radius: 12px; }
+
+/* night */
+.stage { position: relative; background: #0a0716; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.stage canvas { display: block; width: 100%; }
+.stage .clock { position: absolute; left: 16px; top: 12px; font-family: var(--font-display); font-size: 40px; letter-spacing: .02em; }
+.stage .sub { position: absolute; left: 18px; top: 58px; color: var(--muted); font-size: 12.5px; }
+.legend { position: absolute; left: 16px; bottom: 12px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.alerts { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+.alert { border-radius: 12px; padding: 11px 12px; background: var(--panel-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; }
+.alert.fight { border-color: rgba(255,107,107,.55); background: rgba(255,107,107,.07); }
+.alert.stock { border-color: rgba(245,181,68,.45); }
+.alert .t { font-weight: 700; font-size: 13.5px; } .alert .d { font-size: 12px; color: var(--muted); }
+.feed { font-family: var(--font-num); font-size: 12px; display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
+.feed div { display: flex; gap: 10px; } .feed .t { color: var(--muted); flex: none; }
+.feed .k-bad { color: #ff9b9b; } .feed .k-good { color: #8ee8bb; } .feed .k-warn { color: #ffd38a; }
+.bottom { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.banner { border-radius: 12px; padding: 12px 16px; background: rgba(245,181,68,.12); border: 1px solid rgba(245,181,68,.5); color: var(--amber); font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.big { font-family: var(--font-display); font-size: 56px; line-height: 1; letter-spacing: .01em; }
+
+/* brief */
+.brief { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #0a0716; min-height: 560px; }
+.brief canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.brief .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,7,22,.96) 0%, rgba(10,7,22,.82) 42%, rgba(10,7,22,0) 72%); }
+.brief .txt { position: relative; z-index: 1; padding: 46px; max-width: 560px; display: flex; flex-direction: column; gap: 16px; }
+.brief .title { font-family: var(--font-display); font-size: clamp(64px, 10vw, 128px); line-height: .9; letter-spacing: .04em; }
+ol.tasks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: t; }
+ol.tasks li { display: flex; gap: 12px; align-items: baseline; counter-increment: t; border-top: 1px solid var(--line); padding-top: 8px; }
+ol.tasks li::before { content: counter(t); font-family: var(--font-display); font-size: 20px; color: var(--amber); min-width: 14px; }
+
+/* report */
+.rate { display: flex; gap: 5px; }
+.rate button { width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); font-family: var(--font-num); }
+.rate button[aria-pressed="true"] { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 8px; border-bottom: 1px solid var(--line); }
+td.n, th.n { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.scroll-x { overflow-x: auto; }
+pre.out { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-family: var(--font-num); font-size: 11.5px; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; margin: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; z-index: 50; max-width: calc(100vw - 32px); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.toast.err { background: var(--bad); color: #2a0606; }
+.overlay { position: fixed; inset: 0; background: rgba(6,4,14,.8); z-index: 40; display: grid; place-items: center; padding: 16px; }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; max-width: 720px; width: 100%; max-height: 86vh; overflow: auto; padding: 22px; }
+
+@media (max-width: 1100px) { .main { grid-template-columns: 200px minmax(0, 1fr); } .main > .right { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .main, .grid2, .grid3, .bottom, .suppliers { grid-template-columns: minmax(0, 1fr); }
+  .nav { flex-direction: row; overflow-x: auto; } .nav button small, .venuecard { display: none; }
+  .hero .txt { max-width: 100%; } .hero canvas, .hero .fade { display: none; }
+  .trow, .thead { grid-template-columns: minmax(120px, 1fr) 70px 90px; } .trow .hide, .thead .hide { display: none; }
+  .brief .txt { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="app" id="app"></div>
+<div id="toast" class="toast" hidden></div>
+<div id="overlay" class="overlay" hidden></div>
+
+<script>
+/* NYXERON conceptual prototype: simulation core (Level 4 "The Basement", one day + one night).
+   Pure logic, no DOM. Works in browser (window.NyxSim) and Node (module.exports). */
+(function (root) {
+  'use strict';
+
+  const DATA = {
+    drinks: {
+      beer:     { name: 'Beer',       cost: 12, price: 50,  drunk: 9 },
+      vodka:    { name: 'Vodka Mix',  cost: 18, price: 80,  drunk: 15 },
+      whisky:   { name: 'Whisky',     cost: 28, price: 110, drunk: 17 },
+      cocktail: { name: 'Cocktail',   cost: 18, price: 85,  drunk: 13 },
+      soft:     { name: 'Soft Drink', cost: 5,  price: 25,  drunk: 0 },
+    },
+    segments: {
+      locals:    { name: 'Locals',    genre: 'Hip-hop', pref: { beer: .45, soft: .25, vodka: .15, cocktail: .15, whisky: 0 } },
+      genz:      { name: 'Gen-Z',     genre: 'EDM',     pref: { beer: .30, vodka: .35, cocktail: .20, soft: .15, whisky: 0 } },
+      urban:     { name: 'Urban 25+', genre: 'House',   pref: { cocktail: .35, whisky: .25, beer: .25, vodka: .10, soft: .05 } },
+      community: { name: 'Community', genre: 'Techno',  pref: { beer: .50, vodka: .20, soft: .20, cocktail: .10, whisky: 0 } },
+      premium:   { name: 'Premium',   genre: 'House',   pref: { whisky: .45, cocktail: .35, vodka: .10, beer: .10, soft: 0 } },
+    },
+    channels: {
+      instagram:  { name: 'Instagram',  cost: 1500, hype: 10, seg: 'urban',     weight: 30 },
+      tiktok:     { name: 'TikTok',     cost: 2000, hype: 14, seg: 'genz',      weight: 35 },
+      x:          { name: 'X',          cost: 800,  hype: 6,  seg: 'community', weight: 20 },
+      posters:    { name: 'Posters',    cost: 500,  hype: 4,  seg: 'locals',    weight: 15 },
+      influencer: { name: 'Influencer', cost: 5000, hype: 25, seg: 'premium',   weight: 30 },
+    },
+    talent: {
+      kalu:  { name: 'DJ Kalu',  genre: 'Hip-hop', fee: 4000, fan: 55, minLevel: 3 },
+      sol:   { name: 'DJ Sol',   genre: 'House',   fee: 5000, fan: 60, minLevel: 4 },
+      rhea:  { name: 'DJ Rhea',  genre: 'EDM',     fee: 6000, fan: 70, minLevel: 4 },
+      orion: { name: 'DJ Orion', genre: 'Techno',  fee: 9000, fan: 92, minLevel: 5 },
+    },
+    permits: {
+      business:        { name: 'Business License',        cost: 3000 },
+      liquorOnPremise: { name: 'Liquor License (On-Premise)', cost: 5000 },
+      crowd:           { name: 'Crowd Permit (150+ guests)',  cost: 4000 },
+    },
+    venue: {
+      name: 'The Basement', level: 4, capacity: 190, baseDemand: 150, cover: 75, permitDays: 30,
+      rent: 2500, securityWage: 400, bartenderWage: 300, barPerBartender: 8,
+      taxRate: 0.40, ticks: 72, tickMinutes: 5, startHour: 22,
+      maxSecurity: 8, maxBartenders: 6, crowdPermitThreshold: 150,
+      fine: 5000, inspectionBase: 0.15, inspectionExpired: 0.25,
+    },
+    supplier: { standardMult: 1.0, expressMult: 1.4, emergencyMult: 2.0, emergencyQty: 40, emergencyDelay: 2 },
+    energyPerDay: 5,
+  };
+
+  // ---------- RNG (mulberry32) ----------
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pickWeighted(r, weights) {
+    let total = 0; for (const k in weights) total += weights[k];
+    let x = r() * total;
+    for (const k in weights) { x -= weights[k]; if (x <= 0) return k; }
+    return Object.keys(weights)[0];
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---------- Scenario ----------
+  function createScenario(seed) {
+    seed = seed == null ? Math.floor(Math.random() * 1e9) : seed;
+    return {
+      seed, r: rng(seed),
+      day: 5, weekday: 'Friday', dayBonus: 1.3, phase: 'day',
+      coin: 60000, rep: 55, hype: 30, safety: 80, energy: DATA.energyPerDay,
+      violations: 0,
+      stock: { beer: 260, vodka: 110, whisky: 60, cocktail: 110, soft: 110 },
+      incoming: [],                     // {drink, qty, tick}
+      permits: {
+        business: { valid: true, note: 'Valid until Day 40' },
+        liquorOnPremise: { valid: false, note: 'Expires today' },
+        crowd: { valid: false, note: 'Not owned' },
+      },
+      security: 2, bartenders: 3,
+      booked: null, promos: [],
+      spend: { stock: 0, premium: 0, talent: 0, promo: 0, permits: 0 },
+      log: [],
+      metrics: {
+        startedAt: Date.now(), openedAt: null, invalidActions: 0, invalidReasons: {},
+        helpOpens: 0, alertsTotal: 0, alertsResolved: 0, alertsMissed: 0, responseTicks: [],
+        stockouts: 0, lostSales: 0, fights: 0, fightsUnresolved: 0, ceoCallUsed: null,
+      },
+    };
+  }
+
+  function fail(s, reason, msg) {
+    s.metrics.invalidActions++;
+    s.metrics.invalidReasons[reason] = (s.metrics.invalidReasons[reason] || 0) + 1;
+    return { ok: false, msg };
+  }
+  function spend(s, amount, energy, bucket) {
+    s.coin -= amount; s.energy -= energy; if (bucket) s.spend[bucket] += amount;
+  }
+
+  // ---------- Day actions (R1, R3, R5, R18-lite) ----------
+  function orderStock(s, qty, express) {
+    if (s.phase !== 'day') return fail(s, 'phase', 'Orders are placed during the day.');
+    let cost = 0, units = 0;
+    for (const d in qty) { const q = Math.max(0, qty[d] | 0); cost += q * DATA.drinks[d].cost; units += q; }
+    if (units === 0) return fail(s, 'empty', 'Choose at least one drink to order.');
+    cost = Math.round(cost * (express ? DATA.supplier.expressMult : DATA.supplier.standardMult));
+    if (s.energy < 1) return fail(s, 'energy', 'Not enough CEO Energy.');
+    if (s.coin < cost) return fail(s, 'coin', `Not enough Coin: ${cost - s.coin} short.`);
+    const base = Math.round(cost / (express ? DATA.supplier.expressMult : 1));
+    spend(s, cost, 1, null); s.spend.stock += base; s.spend.premium += cost - base;
+    if (express) { for (const d in qty) s.stock[d] += Math.max(0, qty[d] | 0); }
+    else { for (const d in qty) if (qty[d] > 0) s.incoming.push({ drink: d, qty: qty[d] | 0, tick: 'tomorrow' }); }
+    s.log.push({ t: 'day', msg: `${express ? 'Express' : 'Standard'} order placed: ${units} units for ${cost} Coin${express ? ' (arrives tonight)' : ' (arrives tomorrow)'}.` });
+    return { ok: true, msg: express ? `Express order delivered: ${units} units.` : `Standard order will arrive tomorrow.` };
+  }
+
+  function bookTalent(s, id) {
+    const t = DATA.talent[id];
+    if (s.phase !== 'day') return fail(s, 'phase', 'Booking happens during the day.');
+    if (t.minLevel > DATA.venue.level) return fail(s, 'locked', `${t.name} requires Level ${t.minLevel}.`);
+    if (s.booked) return fail(s, 'already', 'A DJ is already booked for tonight.');
+    if (s.energy < 1) return fail(s, 'energy', 'Not enough CEO Energy.');
+    if (s.coin < t.fee) return fail(s, 'coin', `Not enough Coin: ${t.fee - s.coin} short.`);
+    spend(s, t.fee, 1, 'talent'); s.booked = id;
+    s.hype = clamp(s.hype + Math.round(t.fan * 0.15), 0, 100);
+    s.log.push({ t: 'day', msg: `${t.name} (${t.genre}) booked. Hype +${Math.round(t.fan * 0.15)}.` });
+    return { ok: true, msg: `${t.name} booked.` };
+  }
+
+  function runPromo(s, id) {
+    const c = DATA.channels[id];
+    if (s.phase !== 'day') return fail(s, 'phase', 'Promos are posted during the day.');
+    if (s.promos.includes(id)) return fail(s, 'already', `${c.name} promo already running.`);
+    if (s.energy < 1) return fail(s, 'energy', 'Not enough CEO Energy.');
+    if (s.coin < c.cost) return fail(s, 'coin', `Not enough Coin: ${c.cost - s.coin} short.`);
+    spend(s, c.cost, 1, 'promo'); s.promos.push(id);
+    s.hype = clamp(s.hype + c.hype, 0, 100);
+    s.log.push({ t: 'day', msg: `${c.name} promo posted. Hype +${c.hype} (${DATA.segments[c.seg].name}).` });
+    return { ok: true, msg: `${c.name} promo posted.` };
+  }
+
+  function renewPermit(s, id) {
+    const p = DATA.permits[id];
+    if (s.phase !== 'day') return fail(s, 'phase', 'Permits are handled during the day.');
+    if (s.permits[id].valid) return fail(s, 'already', `${p.name} is already valid.`);
+    if (s.energy < 1) return fail(s, 'energy', 'Not enough CEO Energy.');
+    if (s.coin < p.cost) return fail(s, 'coin', `Not enough Coin: ${p.cost - s.coin} short.`);
+    spend(s, p.cost, 1, 'permits');
+    s.permits[id] = { valid: true, note: 'Valid for 30 days' };
+    s.log.push({ t: 'day', msg: `${p.name} ${id === 'crowd' ? 'obtained' : 'renewed'}.` });
+    return { ok: true, msg: `${p.name} secured.` };
+  }
+
+  function setStaff(s, kind, n) {
+    if (s.phase !== 'day') return fail(s, 'phase', 'Staff schedules are set during the day.');
+    const max = kind === 'security' ? DATA.venue.maxSecurity : DATA.venue.maxBartenders;
+    s[kind] = clamp(n | 0, kind === 'bartenders' ? 1 : 0, max);
+    return { ok: true, msg: `${kind === 'security' ? 'Security' : 'Bartenders'} set to ${s[kind]}.` };
+  }
+
+  // ---------- Night ----------
+  function segmentWeights(s) {
+    const w = { locals: 25 };
+    for (const c of s.promos) { const ch = DATA.channels[c]; w[ch.seg] = (w[ch.seg] || 0) + ch.weight; }
+    return w;
+  }
+  function expectedGuests(s) {
+    const v = DATA.venue;
+    return Math.round(v.baseDemand * (0.4 + s.hype / 100) * (0.7 + (s.rep / 100) * 0.6) * s.dayBonus);
+  }
+
+  function openClub(s) {
+    if (s.phase !== 'day') return fail(s, 'phase', 'Club is already open.');
+    const v = DATA.venue;
+    s.phase = 'night'; s.tick = 0; s.metrics.openedAt = Date.now();
+    s.night = {
+      demand: expectedGuests(s), segW: segmentWeights(s),
+      guests: [], queue: [], nextId: 1,
+      admitted: 0, rejectedUnderage: 0, peakInside: 0, left: 0, leftUnhappy: 0,
+      cover: 0, bar: 0, emergency: 0, fines: 0, cogs: 0, ordersServed: 0, barBacklog: 0,
+      alerts: [], nextAlert: 1, lowStockFlag: {}, outFlag: {},
+      startStock: Object.assign({}, s.stock), openedWithLiquor: s.permits.liquorOnPremise.valid,
+      happyHourUntil: -1, closedDoorUntil: -1, events: [],
+      inspection: null, safetyStart: s.safety,
+    };
+    // arrival curve: gaussian centred on 00:30 (tick 30)
+    const w = []; let sum = 0;
+    for (let t = 0; t < v.ticks; t++) { const x = Math.exp(-Math.pow(t - 30, 2) / (2 * 14 * 14)); w.push(x); sum += x; }
+    s.night.arrivalCurve = w.map(x => x / sum);
+    // inspection roll (R6)
+    const pIns = v.inspectionBase + (s.permits.liquorOnPremise.valid ? 0 : v.inspectionExpired);
+    if (s.r() < pIns) s.night.inspection = { tick: 24 + Math.floor(s.r() * 30), state: 'pending' };
+    event(s, `Doors open at The Basement. Expected guests: ~${s.night.demand}.`);
+    return { ok: true, msg: 'Club is open!' };
+  }
+
+  function clock(tick) {
+    const m = DATA.venue.startHour * 60 + tick * DATA.venue.tickMinutes;
+    const h = Math.floor(m / 60) % 24, mm = m % 60;
+    return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
+  function event(s, msg, kind) { s.night.events.unshift({ time: clock(s.tick || 0), msg, kind: kind || 'info' }); }
+  function addAlert(s, a) {
+    a.id = s.night.nextAlert++; a.createdTick = s.tick; s.night.alerts.push(a);
+    s.metrics.alertsTotal++; return a;
+  }
+
+  function newGuest(s) {
+    const seg = pickWeighted(s.r, s.night.segW);
+    return {
+      id: s.night.nextId++, seg, sat: 60, drunk: 0,
+      drinkMult: 0.6 + s.r() * 1.2, stay: 18 + Math.floor(s.r() * 26), inside: 0,
+      underage: s.r() < 0.04, waited: 0,
+    };
+  }
+
+  function dominantGenre(s) {
+    const g = {};
+    for (const x of s.night.guests) { const k = DATA.segments[x.seg].genre; g[k] = (g[k] || 0) + 1; }
+    let best = null, n = -1; for (const k in g) if (g[k] > n) { best = k; n = g[k]; }
+    return best;
+  }
+
+  function tick(s) {
+    if (s.phase !== 'night') return;
+    const v = DATA.venue, N = s.night, r = s.r;
+    // deliveries from emergency restock
+    for (const inc of s.incoming) if (inc.tick === s.tick) { s.stock[inc.drink] += inc.qty; event(s, `Emergency delivery: +${inc.qty} ${DATA.drinks[inc.drink].name}.`, 'good'); }
+
+    // arrivals
+    const exp = N.demand * N.arrivalCurve[s.tick];
+    let n = Math.floor(exp) + (r() < exp % 1 ? 1 : 0);
+    for (let i = 0; i < n; i++) N.queue.push(newGuest(s));
+
+    // door (R8, R10)
+    const doorOpen = s.tick >= N.closedDoorUntil;
+    const throughput = 8 + (s.security > 0 ? 4 : 0);
+    let admitted = 0;
+    while (doorOpen && N.queue.length && N.guests.length < v.capacity && admitted < throughput) {
+      const g = N.queue.shift(); admitted++;
+      if (g.underage && s.security > 0) { N.rejectedUnderage++; continue; }
+      N.guests.push(g); N.admitted++; N.cover += v.cover;
+    }
+    for (const g of N.queue) { g.waited++; }
+    // impatient queue leaves
+    const before = N.queue.length;
+    N.queue = N.queue.filter(g => g.waited < 6);
+    if (before - N.queue.length > 0) { N.leftUnhappy += before - N.queue.length; }
+    if (N.queue.length > 20 && !N.alerts.some(a => a.type === 'queue' && !a.done)) {
+      addAlert(s, { type: 'queue', title: 'Long queue at the door', detail: `${N.queue.length} people waiting. Capacity ${v.capacity}.`, timed: false });
+    }
+    N.peakInside = Math.max(N.peakInside, N.guests.length);
+
+    // ordering at the bar (R2)
+    const happy = s.tick < N.happyHourUntil;
+    const barCap = s.bartenders * v.barPerBartender;
+    let served = 0;
+    const orderers = [];
+    for (const g of N.guests) {
+      const p = 0.13 * g.drinkMult * (happy ? 1.3 : 1);
+      if (r() < p) orderers.push(g);
+    }
+    for (const g of orderers) {
+      if (served >= barCap) { g.sat -= 2; N.barBacklog++; continue; }
+      const d = pickWeighted(r, DATA.segments[g.seg].pref);
+      if (s.stock[d] > 0) {
+        s.stock[d]--; served++; N.ordersServed++; N.cogs += DATA.drinks[d].cost;
+        N.bar += Math.round(DATA.drinks[d].price * (happy ? 0.7 : 1));
+        g.drunk += DATA.drinks[d].drunk;
+      } else {
+        g.sat -= 10; s.metrics.lostSales++;
+        if (!N.outFlag[d]) {
+          N.outFlag[d] = true; s.metrics.stockouts++;
+          event(s, `OUT OF STOCK: ${DATA.drinks[d].name}.`, 'bad');
+          addAlert(s, { type: 'stock', drink: d, title: `Out of stock: ${DATA.drinks[d].name}`, detail: 'Guests are leaving the bar unhappy.', timed: false });
+        }
+      }
+    }
+    if (orderers.length > barCap && s.tick % 6 === 0) event(s, `Bar is backed up (${orderers.length - barCap} waiting). Consider more bartenders.`, 'warn');
+    // low stock warnings
+    for (const d in s.stock) {
+      const start = N.startStock[d];
+      if (start > 0 && s.stock[d] > 0 && s.stock[d] < start * 0.2 && !N.lowStockFlag[d]) {
+        N.lowStockFlag[d] = true;
+        addAlert(s, { type: 'stock', drink: d, title: `${DATA.drinks[d].name} running low`, detail: `${s.stock[d]} left. Emergency restock costs 2x.`, timed: false });
+      }
+    }
+
+    // DJ / satisfaction (R4)
+    const dj = s.booked ? DATA.talent[s.booked] : null;
+    const crowded = N.guests.length > v.capacity * 0.9;
+    for (const g of N.guests) {
+      g.inside++; g.drunk = Math.max(0, g.drunk - 0.5);
+      if (dj) g.sat += (DATA.segments[g.seg].genre === dj.genre ? 1.2 : -0.5); else g.sat -= 0.8;
+      if (crowded) g.sat -= 0.5;
+      g.sat = clamp(g.sat, 0, 100);
+    }
+
+    // fights (R9)
+    const patrol = Math.max(0, s.security - 1);
+    const ratioLow = N.guests.length > 0 && (patrol === 0 || N.guests.length / patrol > 40);
+    for (const g of N.guests) {
+      if (g.drunk >= 80 && !g.fighting && r() < 0.008 * (ratioLow ? 3 : 1)) {
+        g.fighting = true; s.metrics.fights++;
+        event(s, 'Fight broke out on the dance floor!', 'bad');
+        addAlert(s, { type: 'fight', guestId: g.id, title: 'Fight on the dance floor', detail: 'Send security within 3 updates (15 min) or Safety and Reputation drop.', timed: true, expires: s.tick + 3 });
+        break;
+      }
+    }
+    // expire timed alerts
+    for (const a of N.alerts) {
+      if (!a.done && a.timed && s.tick >= a.expires) {
+        a.done = true; a.missed = true; s.metrics.alertsMissed++;
+        if (a.type === 'fight') {
+          s.metrics.fightsUnresolved++; s.safety = clamp(s.safety - 15, 0, 100);
+          N.guests = N.guests.filter(g => g.id !== a.guestId);
+          for (const g of N.guests) if (r() < 0.1) g.sat -= 10;
+          event(s, 'Fight escalated. Safety -15, guests upset.', 'bad');
+        }
+      }
+    }
+
+    // inspection (R6, R7, R8, R16)
+    if (N.inspection && N.inspection.state === 'pending' && s.tick === N.inspection.tick) {
+      N.inspection.state = 'warning'; N.inspection.checkAt = s.tick + 3;
+      event(s, 'Inspector has arrived! Check in 15 minutes.', 'warn');
+      addAlert(s, { type: 'inspection', title: 'Inspector has arrived', detail: 'Compliance check in 3 updates. Make sure permits and capacity are in order.', timed: false, info: true });
+    }
+    if (N.inspection && N.inspection.state === 'warning' && s.tick === N.inspection.checkAt) {
+      const issues = [];
+      if (!s.permits.liquorOnPremise.valid) issues.push('Serving alcohol without a valid on-premise liquor license');
+      if (!s.permits.crowd.valid && N.guests.length > v.crowdPermitThreshold) issues.push(`Over ${v.crowdPermitThreshold} guests without a crowd permit`);
+      if (N.guests.some(g => g.underage)) issues.push('Underage guests inside (no ID check)');
+      N.inspection.state = 'done'; N.inspection.issues = issues;
+      if (issues.length) {
+        s.violations += issues.length; N.fines += issues.length * v.fine;
+        event(s, `Inspection failed: ${issues.length} violation(s), fine ${issues.length * v.fine} Coin.`, 'bad');
+      } else event(s, 'Inspection passed. Clean record.', 'good');
+    }
+
+    // leaving
+    const stay = [];
+    for (const g of N.guests) {
+      if (g.inside >= g.stay || (g.sat < 25 && r() < 0.2)) { N.left++; if (g.sat < 40) N.leftUnhappy++; s.metrics._satSum = (s.metrics._satSum || 0) + g.sat; s.metrics._satN = (s.metrics._satN || 0) + 1; }
+      else stay.push(g);
+    }
+    N.guests = stay;
+
+    s.tick++;
+    if (s.tick >= v.ticks) finishNight(s);
+  }
+
+  // player night actions
+  function resolveAlert(s, id) {
+    const N = s.night; const a = N && N.alerts.find(x => x.id === id && !x.done);
+    if (!a) return { ok: false, msg: 'Alert already closed.' };
+    if (a.type === 'fight') {
+      if (s.security - 1 < 1) return fail(s, 'nosecurity', 'No security available on the floor. Hire more for tomorrow.');
+      a.done = true; s.metrics.alertsResolved++; s.metrics.responseTicks.push(s.tick - a.createdTick);
+      const g = N.guests.find(x => x.id === a.guestId); if (g) { g.fighting = false; g.drunk = 40; }
+      s.safety = clamp(s.safety - 2, 0, 100);
+      event(s, 'Security broke up the fight.', 'good');
+      return { ok: true, msg: 'Fight resolved.' };
+    }
+    a.done = true; s.metrics.alertsResolved++; s.metrics.responseTicks.push(s.tick - a.createdTick);
+    return { ok: true, msg: 'Dismissed.' };
+  }
+  function emergencyRestock(s, drink, alertId) {
+    const q = DATA.supplier.emergencyQty, cost = Math.round(q * DATA.drinks[drink].cost * DATA.supplier.emergencyMult);
+    if (s.coin < cost) return fail(s, 'coin', `Not enough Coin: ${cost - s.coin} short.`);
+    s.coin -= cost; s.night.emergency += cost - Math.round(cost / DATA.supplier.emergencyMult);
+    s.incoming.push({ drink, qty: q, tick: s.tick + DATA.supplier.emergencyDelay });
+    s.night.outFlag[drink] = false; s.night.lowStockFlag[drink] = false;
+    if (alertId) resolveAlert(s, alertId);
+    event(s, `Emergency restock ordered: ${q} ${DATA.drinks[drink].name} (${cost} Coin).`, 'warn');
+    return { ok: true, msg: `Restock arriving in ${DATA.supplier.emergencyDelay * 5} min.` };
+  }
+  function ceoCall(s, kind) {
+    if (s.metrics.ceoCallUsed) return fail(s, 'ceocall', 'CEO Call already used tonight.');
+    s.metrics.ceoCallUsed = kind;
+    if (kind === 'happyhour') { s.night.happyHourUntil = s.tick + 6; for (const g of s.night.guests) g.sat = clamp(g.sat + 10, 0, 100); event(s, 'CEO Call: Happy Hour! Prices -30% for 30 min.', 'good'); }
+    if (kind === 'closedoor') { s.night.closedDoorUntil = s.tick + 6; event(s, 'CEO Call: Door closed for 30 min.', 'warn'); }
+    return { ok: true, msg: 'CEO Call used.' };
+  }
+
+  // ---------- Night Report (R11, R12, R15) ----------
+  function finishNight(s) {
+    const v = DATA.venue, N = s.night;
+    for (const g of N.guests) { s.metrics._satSum = (s.metrics._satSum || 0) + g.sat; s.metrics._satN = (s.metrics._satN || 0) + 1; }
+    const avgSat = s.metrics._satN ? s.metrics._satSum / s.metrics._satN : 0;
+    for (const a of N.alerts) if (!a.done && a.timed) { a.done = true; a.missed = true; s.metrics.alertsMissed++; }
+    const gross = N.cover + N.bar;
+    const tax = Math.round(gross * v.taxRate);
+    const wages = s.security * v.securityWage + s.bartenders * v.bartenderWage;
+    // accounting: inventory valued at base cost; COGS = units sold x base cost; supplier premiums are expenses
+    const permitShare = Math.round(s.spend.permits / v.permitDays); // licenses last 30 days
+    const dayCosts = s.spend.premium + s.spend.talent + s.spend.promo + permitShare;
+    const nightCosts = tax + wages + v.rent + N.fines + N.emergency + N.cogs;
+    const profit = gross - dayCosts - nightCosts;
+    s.coin += gross - tax - wages - v.rent - N.fines; // purchases already paid in cash
+    let repDelta;
+    if (avgSat >= 70) repDelta = Math.min(8, 3 + Math.round((avgSat - 70) / 6));
+    else if (avgSat >= 55) repDelta = 1;
+    else if (avgSat >= 40) repDelta = 0;
+    else repDelta = -5;
+    repDelta -= 5 * s.metrics.fightsUnresolved;
+    repDelta -= 3 * (N.inspection && N.inspection.issues ? N.inspection.issues.length : 0);
+    s.rep = clamp(s.rep + repDelta, 0, 100);
+    const objectives = [
+      { id: 'liquor', text: 'Open with a valid liquor license', done: N.openedWithLiquor },
+      { id: 'guests', text: 'Welcome 120+ guests', done: N.admitted >= 120 },
+      { id: 'fights', text: 'No fight left unresolved', done: s.metrics.fightsUnresolved === 0 },
+      { id: 'profit', text: 'End the night with a profit', done: profit > 0 },
+    ];
+    s.report = {
+      guests: N.admitted, peakInside: N.peakInside, rejectedUnderage: N.rejectedUnderage, leftUnhappy: N.leftUnhappy,
+      avgSat: Math.round(avgSat), cover: N.cover, bar: N.bar, gross, tax, wages, rent: v.rent, fines: N.fines,
+      emergency: N.emergency, cogs: N.cogs, permitShare, dayCosts, spend: Object.assign({}, s.spend), profit, repDelta, rep: s.rep,
+      violations: s.violations, inspection: N.inspection ? (N.inspection.issues || []) : null,
+      stockouts: s.metrics.stockouts, lostSales: s.metrics.lostSales, fights: s.metrics.fights,
+      fightsUnresolved: s.metrics.fightsUnresolved, ordersServed: N.ordersServed, barBacklog: N.barBacklog,
+      objectives, objectivesDone: objectives.filter(o => o.done).length,
+      dj: s.booked, promos: s.promos.slice(), security: s.security, bartenders: s.bartenders,
+      explain: explain(s, avgSat, profit),
+    };
+    s.phase = 'report';
+    return s.report;
+  }
+
+  function explain(s, avgSat, profit) {
+    const N = s.night, out = [];
+    const dj = s.booked ? DATA.talent[s.booked] : null;
+    if (!dj) out.push('No DJ was booked, so satisfaction slowly dropped all night.');
+    else {
+      out.push(`${dj.name} played ${dj.genre}. Guests whose taste matched gained satisfaction; others lost it.`);
+    }
+    if (s.metrics.stockouts) out.push(`Stock ran out ${s.metrics.stockouts} time(s), causing ${s.metrics.lostSales} lost sales.`);
+    if (N.barBacklog > 50) out.push(`The bar was overloaded (${N.barBacklog} delayed orders). More bartenders would help.`);
+    if (s.metrics.fightsUnresolved) out.push(`${s.metrics.fightsUnresolved} fight(s) were not handled in time (-5 Reputation each).`);
+    if (N.inspection && N.inspection.issues && N.inspection.issues.length) out.push(`Inspection found: ${N.inspection.issues.join('; ')}.`);
+    if (N.leftUnhappy > 15) out.push(`${N.leftUnhappy} people left unhappy (long queue or poor experience).`);
+    out.push(`Entertainment tax took 40% of gross revenue.`);
+    if (profit < 0) out.push('Costs exceeded revenue tonight. Review promo and talent spending.');
+    return out;
+  }
+
+  const api = { DATA, createScenario, orderStock, bookTalent, runPromo, renewPermit, setStaff, openClub, tick,
+    resolveAlert, emergencyRestock, ceoCall, finishNight, expectedGuests, segmentWeights, clock, dominantGenre };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NyxSim = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const S = window.NyxSim, D = S.DATA;
+  const $app = document.getElementById('app');
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let st = null, tab = 'stock', speed = 1, paused = false, timer = null, screen = 'brief';
+  let order = { beer: 0, vodka: 0, whisky: 0, cocktail: 0, soft: 0 }, express = true;
+  let ratings = { clarity: 0, ui: 0, fun: 0 }, comment = '';
+  const sessions = []; let testerId = 'P1';
+  const SPEEDS = { 1: 800, 2: 400, 3: 220 };
+
+  // ---------- icons ----------
+  const P = {
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    phones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    mega: '<path d="M3 11v3l12 5V6L3 11z"/><path d="M15 9a4 4 0 0 1 0 6M6 14l1 5h3l-1-4"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+    file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/>',
+    coin: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9.5h4.5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 7v2.5M12 17.5V17"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    flame: '<path d="M12 21c4 0 7-2.8 7-6.6 0-3.4-2.4-5.6-4-7.4-.4 2.2-1.6 3.4-3 4 .3-3.4-1.4-6.3-4-8 .3 3.5-3 5.8-3 11.4C5 18.2 8 21 12 21z"/>',
+    shield: '<path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+    truck: '<path d="M2 6h11v10H2zM13 10h5l3 3v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    door: '<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r="1"/>',
+    book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>',
+  };
+  const icon = (k, c) => `<span class="ic ${c || 'violet'}"><svg viewBox="0 0 24 24">${P[k]}</svg></span>`;
+  const glassIcon = d => {
+    const col = { beer: '#f5b544', vodka: '#5cc8e8', whisky: '#d48a3b', cocktail: '#e86ad0', soft: '#5fd39a' }[d];
+    return `<span class="glass"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 4h12l-1.5 15a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z" fill="${col}" fill-opacity=".85" stroke="#fff" stroke-opacity=".5"/><path d="M6.6 9h10.8" stroke="#fff" stroke-opacity=".6"/></svg></span>`;
+  };
+
+  // ---------- blocky avatar (SVG) for DJ cards ----------
+  function avatarSVG(o) {
+    const s = o.skin, h = o.hair, t = o.shirt;
+    return `<svg viewBox="0 0 80 112"><rect x="18" y="6" width="44" height="40" rx="5" fill="${s}"/>
+      <rect x="16" y="2" width="48" height="14" rx="4" fill="${h}"/>
+      <rect x="29" y="23" width="6" height="7" rx="1.5" fill="#1a1230"/><rect x="45" y="23" width="6" height="7" rx="1.5" fill="#1a1230"/>
+      <rect x="33" y="35" width="14" height="3" rx="1.5" fill="#1a1230" opacity=".7"/>
+      ${o.phones ? '<rect x="11" y="18" width="8" height="18" rx="3" fill="#111"/><rect x="61" y="18" width="8" height="18" rx="3" fill="#111"/><path d="M15 18 Q40 -6 65 18" stroke="#111" stroke-width="4" fill="none"/>' : ''}
+      <rect x="16" y="48" width="48" height="40" rx="5" fill="${t}"/><rect x="4" y="50" width="12" height="34" rx="4" fill="${t}"/><rect x="64" y="50" width="12" height="34" rx="4" fill="${t}"/>
+      <rect x="4" y="80" width="12" height="9" rx="3" fill="${s}"/><rect x="64" y="80" width="12" height="9" rx="3" fill="${s}"/>
+      <rect x="20" y="88" width="18" height="22" rx="3" fill="#2a2440"/><rect x="42" y="88" width="18" height="22" rx="3" fill="#2a2440"/></svg>`;
+  }
+  const DJLOOK = {
+    kalu: { skin: '#8d5a3b', hair: '#1c1c1c', shirt: '#f5b544', phones: true },
+    sol: { skin: '#e2b48f', hair: '#c9c2b8', shirt: '#5cc8e8', phones: true },
+    rhea: { skin: '#f0c7a5', hair: '#e86ad0', shirt: '#8c6dff', phones: true },
+    orion: { skin: '#c58c63', hair: '#111', shirt: '#2a2a2a', phones: true },
+  };
+
+  // ---------- isometric venue renderer ----------
+  const GW = 18, GH = 14;
+  const SEGCOL = { locals: '#f5b544', genz: '#e86ad0', urban: '#5cc8e8', community: '#5fd39a', premium: '#f1edff' };
+  const SKINS = ['#f0c7a5', '#e2b48f', '#c58c63', '#8d5a3b', '#f6d6bd', '#a46a45'];
+  const HAIRS = ['#1c1c1c', '#3b2416', '#c9a15b', '#e86ad0', '#5cc8e8', '#7a3b1e', '#f1edff'];
+  const PANTS = ['#2a2440', '#1f2f4d', '#3a2a22', '#24242a'];
+  function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }
+  const ZONE = { dance: [5.4, 3.4, 7.2, 5.2], bar: [3.1, 3.4, 0.8, 6.2], seat: [14.3, 3.4, 3.2, 5.2], door: [8.6, 12.4, 1.6, 1] };
+  function targetFor(g) {
+    const phase = Math.floor((g.inside + g.id) / 5) % 6;
+    const z = phase < 3 ? ZONE.dance : phase === 3 ? ZONE.bar : phase === 4 ? ZONE.seat : ZONE.dance;
+    const a = hash(g.id * 7 + phase), b = hash(g.id * 13 + phase * 3);
+    return { x: z[0] + a * z[2], y: z[1] + b * z[3], zone: phase < 3 || phase === 5 ? 'dance' : phase === 3 ? 'bar' : 'seat' };
+  }
+  function shade(hex, f) {
+    const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    r = Math.min(255, Math.max(0, Math.round(r * f))); g = Math.min(255, Math.max(0, Math.round(g * f))); b = Math.min(255, Math.max(0, Math.round(b * f)));
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  const pos = new Map();
+  let hits = [];
+  function renderVenue(cv, o) {
+    o = o || {};
+    const W = cv.clientWidth, H = cv.clientHeight || Math.round(W * .6), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    x.fillStyle = '#0a0716'; x.fillRect(0, 0, W, H);
+    const zoom = o.zoom || 1;
+    const tw = Math.min(W / ((GW + GH) / 2 + 1.2), (H / ((GW + GH) / 4 + 3.2)) * 2) * zoom, th = tw / 2;
+    const ox = W / 2 + (GH - GW) * tw / 4 + (o.dx || 0), oy = (H - (GW + GH) * th / 2) / 2 + th * 2.2 + (o.dy || 0);
+    const iso = (gx, gy, z) => [ox + (gx - gy) * tw / 2, oy + (gx + gy) * th / 2 - (z || 0) * th];
+    const poly = (pts, fill, stroke) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = fill; x.fill(); if (stroke) { x.strokeStyle = stroke; x.lineWidth = 1; x.stroke(); } };
+    const t = o.time || 0, beat = Math.floor(t / 420);
+    const live = !!o.live;
+    // back walls
+    const WH = 3.4;
+    poly([iso(0, 0, 0), iso(GW, 0, 0), iso(GW, 0, WH), iso(0, 0, WH)], '#1b1434', '#2d2450');
+    poly([iso(0, 0, 0), iso(0, GH, 0), iso(0, GH, WH), iso(0, 0, WH)], '#151027', '#2d2450');
+    // wall sign NYXERON on back-right wall
+    {
+      const a = iso(9.2, 0, 2.55), b = iso(10.2, 0, 2.55);
+      x.save(); x.translate(a[0], a[1]); x.transform(1, (b[1] - a[1]) / (b[0] - a[0]), 0, 1, 0, 0);
+      x.font = `400 ${Math.round(th * 1.55)}px Anton, Impact, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.shadowColor = 'rgba(232,106,208,.55)'; x.shadowBlur = live ? 18 : 10; x.fillStyle = '#efe8ff'; x.fillText('NYXERON', -tw * .1, 0); x.restore();
+    }
+    // light bars on left wall
+    for (let i = 0; i < 6; i++) {
+      const h = live ? (0.6 + 0.9 * Math.abs(Math.sin(t / 300 + i))) : 0.8;
+      const p0 = iso(0, 1.4 + i * .55, 1.0), p1 = iso(0, 1.4 + i * .55, 1.0 + h);
+      x.strokeStyle = ['#e86ad0', '#8c6dff', '#5cc8e8', '#5fd39a', '#f5b544', '#ff6b6b'][i]; x.lineWidth = Math.max(2, tw * .12); x.lineCap = 'round';
+      x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p1[0], p1[1]); x.stroke();
+    }
+    // floor
+    for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+      const inDance = gx >= 5 && gx < 13 && gy >= 3 && gy < 9;
+      let fill = (gx + gy) % 2 ? '#141026' : '#171230';
+      if (inDance) {
+        const pal = ['#8c6dff', '#5cc8e8', '#e86ad0', '#f5b544', '#5fd39a'];
+        const k = (gx * 3 + gy * 5 + (live ? beat : 0)) % pal.length;
+        fill = live && o.dj ? shade(pal[k], .55 + .25 * ((gx + gy + beat) % 2)) : shade(pal[k], .28);
+      }
+      poly([iso(gx, gy), iso(gx + 1, gy), iso(gx + 1, gy + 1), iso(gx, gy + 1)], fill, inDance ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.025)');
+    }
+    // street strip below entrance
+    poly([iso(6, GH), iso(13, GH), iso(13, GH + 1.6), iso(6, GH + 1.6)], '#0f0c1d', '#221b3d');
+    // drawables
+    const items = [];
+    const box = (gx, gy, w, d, h, top, label, extra) => items.push({ k: gx + w + gy + d, draw: () => {
+      const tp = [iso(gx, gy, h), iso(gx + w, gy, h), iso(gx + w, gy + d, h), iso(gx, gy + d, h)];
+      poly([iso(gx, gy + d, 0), iso(gx + w, gy + d, 0), iso(gx + w, gy + d, h), iso(gx, gy + d, h)], shade(top, .62));
+      poly([iso(gx + w, gy, 0), iso(gx + w, gy + d, 0), iso(gx + w, gy + d, h), iso(gx + w, gy, h)], shade(top, .45));
+      poly(tp, top, 'rgba(255,255,255,.08)');
+      if (extra) extra(tp);
+      if (label && o.labels) { const c = iso(gx + w / 2, gy + d / 2, h); x.font = `700 ${Math.max(9, Math.round(tw * .3))}px "Plus Jakarta Sans", sans-serif`; x.textAlign = 'center'; x.fillStyle = 'rgba(241,237,255,.7)'; x.fillText(label, c[0], c[1] + 3); }
+    } });
+    box(0.2, 0.2, 3.4, 2.4, 1.6, '#2a2150', 'OFFICE');
+    box(6.2, 0.4, 5.6, 1.4, 0.7, '#3a2d6b', null);
+    box(7.6, 1.6, 2.8, 1.1, 1.1, '#251d45', 'DJ', tp => { if (live && o.dj) { const c = iso(9, 2.15, 1.1); x.fillStyle = 'rgba(92,200,232,.8)'; x.fillRect(c[0] - tw * .35, c[1] - th * .2, tw * .2, th * .3); x.fillStyle = 'rgba(232,106,208,.8)'; x.fillRect(c[0] + tw * .15, c[1] - th * .2, tw * .2, th * .3); } });
+    box(2.2, 3.2, 0.7, 6.6, 1.0, '#6b4a2b', 'BAR');
+    box(0.2, 10.2, 2.6, 3.4, 1.4, '#2a2150', 'STOCK');
+    for (let i = 0; i < 3; i++) { box(14.4, 3.6 + i * 1.9, 0.6, 1.4, 0.55, '#47306e'); box(15.6, 3.9 + i * 1.9, 0.9, 0.8, 0.45, '#2b2347'); }
+    box(14.2, 0.4, 3.6, 2.2, 0.15, '#1d1638', null, tp => { x.setLineDash([4, 4]); x.strokeStyle = 'rgba(245,181,68,.6)'; x.beginPath(); tp.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); x.setLineDash([]); if (o.labels) { const c = iso(16, 1.5, .2); x.font = `700 ${Math.max(9, Math.round(tw * .28))}px "Plus Jakarta Sans", sans-serif`; x.textAlign = 'center'; x.fillStyle = 'rgba(245,181,68,.8)'; x.fillText('VIP · LV5', c[0], c[1]); } });
+    box(14.2, 10.2, 3.6, 2.6, 1.3, '#231b42', 'WC');
+    // plants
+    [[4.5, 0.6], [13.4, 0.6], [4.5, 12.8], [13.6, 12.8]].forEach(([a, b]) => box(a, b, .5, .5, .5, '#1f5a46', null, () => { const c = iso(a + .25, b + .25, 1.25); x.fillStyle = '#2f8f68'; x.beginPath(); x.arc(c[0], c[1], tw * .38, 0, 7); x.fill(); }));
+    // people
+    const people = [];
+    const sc = tw * .082;
+    const person = (gx, gy, look, opt) => people.push({ k: gx + gy, gx, gy, look, opt: opt || {} });
+    if (o.staff) {
+      for (let i = 0; i < (o.staff.bartenders || 0); i++) person(1.5, 3.8 + i * (5.6 / Math.max(1, o.staff.bartenders)), { skin: SKINS[i % 6], hair: HAIRS[i % 7], shirt: '#f1edff', pants: '#1c1c1c' }, { bob: .3 });
+      if (o.staff.security > 0) person(9.1, 12.9, { skin: SKINS[3], hair: '#111', shirt: '#0e0e10', pants: '#0e0e10', cap: '#0e0e10' }, { guard: true });
+      for (let i = 1; i < (o.staff.security || 0); i++) {
+        const a = t / 2600 + i * 2.1; person(9 + Math.cos(a) * 4.6, 6 + Math.sin(a) * 3.6, { skin: SKINS[(i + 2) % 6], hair: '#111', shirt: '#0e0e10', pants: '#0e0e10', cap: '#0e0e10' }, { guard: true });
+      }
+      if (o.dj) { const L = DJLOOK[o.dj]; person(9, 1.9, { skin: L.skin, hair: L.hair, shirt: L.shirt, pants: '#1c1c1c', phones: true }, { bob: live ? 1 : 0, z: 1.1 }); }
+    }
+    if (o.guests) {
+      const alive = new Set();
+      for (const g of o.guests) {
+        alive.add(g.id);
+        const tg = targetFor(g); let p = pos.get(g.id);
+        if (!p) { p = { x: 9.4, y: 13.4 }; pos.set(g.id, p); }
+        p.x += (tg.x - p.x) * .06; p.y += (tg.y - p.y) * .06;
+        const r1 = hash(g.id * 31), r2 = hash(g.id * 17), r3 = hash(g.id * 5);
+        const look = { skin: SKINS[Math.floor(r1 * 6)], hair: HAIRS[Math.floor(r2 * 7)], shirt: SEGCOL[g.seg], pants: PANTS[Math.floor(r3 * 4)] };
+        const matched = o.djGenre && D.segments[g.seg].genre === o.djGenre;
+        person(p.x, p.y, look, { bob: tg.zone === 'dance' ? (matched ? 1 : .35) : 0, id: g.id, mood: g.sat < 35 ? 'sad' : matched ? 'happy' : null, fight: g.fighting });
+      }
+      for (const id of pos.keys()) if (!alive.has(id)) pos.delete(id);
+    }
+    if (o.queue) for (let i = 0; i < Math.min(o.queue, 28); i++) {
+      const r1 = hash(i * 31 + 7); person(8.2 + (i % 7) * .62, 14.25 + Math.floor(i / 7) * .45, { skin: SKINS[Math.floor(r1 * 6)], hair: HAIRS[i % 7], shirt: '#4a4170', pants: PANTS[i % 4] }, { id: 9000 + i });
+    }
+    for (const p of people) items.push({ k: p.k + .5, draw: () => drawPerson(p) });
+    items.sort((a, b) => a.k - b.k).forEach(it => it.draw());
+
+    function drawPerson(p) {
+      const L = p.look, op = p.opt; const [px, py0] = iso(p.gx, p.gy, op.z || 0);
+      const ph = (op.id || 1) * .7;
+      const bob = op.bob ? Math.abs(Math.sin(t / 180 + ph)) * sc * 1.6 * op.bob : 0;
+      const py = py0 - bob;
+      const u = sc;
+      // shadow
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(px, py0, u * 2.6, u * 1.1, 0, 0, 7); x.fill();
+      const sw = op.bob && op.bob > .5 ? Math.sin(t / 180 + ph) * u * .8 : 0;
+      x.fillStyle = L.pants; x.fillRect(px - u * 1.6, py - u * 4, u * 1.4, u * 4); x.fillRect(px + u * .2, py - u * 4, u * 1.4, u * 4);
+      x.fillStyle = L.shirt; x.fillRect(px - u * 2, py - u * 8.4, u * 4, u * 4.6);
+      x.fillStyle = shade(L.shirt, .82); x.fillRect(px - u * 3.1, py - u * 8.2 - sw, u * 1.1, u * 4); x.fillRect(px + u * 2, py - u * 8.2 + sw, u * 1.1, u * 4);
+      x.fillStyle = L.skin; x.fillRect(px - u * 3.1, py - u * 4.4 - sw, u * 1.1, u * .9); x.fillRect(px + u * 2, py - u * 4.4 + sw, u * 1.1, u * .9);
+      x.fillStyle = L.skin; x.fillRect(px - u * 1.8, py - u * 12, u * 3.6, u * 3.6);
+      x.fillStyle = L.cap || L.hair; x.fillRect(px - u * 1.9, py - u * 12.6, u * 3.8, u * 1.4);
+      x.fillStyle = '#1a1230'; x.fillRect(px - u * 1.1, py - u * 10.4, u * .6, u * .8); x.fillRect(px + u * .5, py - u * 10.4, u * .6, u * .8);
+      if (L.phones) { x.fillStyle = '#111'; x.fillRect(px - u * 2.4, py - u * 11, u * .7, u * 1.8); x.fillRect(px + u * 1.7, py - u * 11, u * .7, u * 1.8); }
+      if (op.mood === 'sad') { x.fillStyle = '#ff6b6b'; x.fillRect(px - u * .4, py - u * 15.5, u * .8, u * 2); x.fillRect(px - u * .4, py - u * 13.2, u * .8, u * .7); }
+      if (op.mood === 'happy' && ((t / 900 + (op.id || 0)) % 7) < 1.2) { x.fillStyle = '#f5b544'; x.font = `700 ${Math.round(u * 4)}px sans-serif`; x.textAlign = 'center'; x.fillText('♪', px + u * 2, py - u * 13.4); }
+      if (op.fight) {
+        const R = u * 5 + Math.abs(Math.sin(t / 160)) * u * 1.5;
+        x.strokeStyle = '#ff6b6b'; x.lineWidth = 2; x.beginPath(); x.arc(px, py - u * 6, R, 0, 7); x.stroke();
+        x.fillStyle = '#ff6b6b'; x.beginPath(); x.arc(px, py - u * 17, u * 2.6, 0, 7); x.fill();
+        x.fillStyle = '#2a0606'; x.font = `800 ${Math.round(u * 4)}px "Plus Jakarta Sans", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', px, py - u * 16.8); x.textBaseline = 'alphabetic';
+        hits.push({ type: 'fight', guestId: op.id, x: px, y: py - u * 8, r: R + u * 6 });
+      }
+    }
+    // alert pins for non-fight alerts
+    if (o.pins) for (const pin of o.pins) {
+      const [px, py] = iso(pin.gx, pin.gy, pin.z || 1.6); const R = Math.max(10, tw * .32);
+      x.fillStyle = pin.color; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill();
+      x.fillStyle = '#1a1000'; x.font = `800 ${Math.round(R * 1.2)}px "Plus Jakarta Sans", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', px, py + 1); x.textBaseline = 'alphabetic';
+      hits.push({ type: 'pin', alertId: pin.id, x: px, y: py, r: R + 6 });
+    }
+  }
+
+  // ---------- helpers ----------
+  let toastT;
+  function toast(msg, err) { const el = document.getElementById('toast'); el.textContent = msg; el.className = 'toast' + (err ? ' err' : ''); el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600); }
+  function act(res) { if (res) toast(res.msg, !res.ok); render(); return res; }
+  const dots = (n, m) => '<span class="dots">' + Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + '</span>';
+  const mini = (v, c) => `<span class="mini"><i style="width:${Math.max(0, Math.min(100, v))}%;background:${c}"></i></span>`;
+
+  function hud() {
+    const night = st.phase === 'night';
+    const time = night ? S.clock(st.tick) : st.phase === 'report' ? '04:00' : 'Daytime';
+    const permitsOk = Object.values(st.permits).filter(p => p.valid).length;
+    return `<header class="hud">
+      <div class="brand">${icon('moon', 'violet')}<div><b>THE BASEMENT</b><small>Day ${st.day} · ${st.weekday} · ${time}</small></div></div>
+      <div class="stat">${icon('coin', 'amber')}<div><div class="k">Coin</div><div class="v">${fmt(st.coin)}</div></div></div>
+      <div class="stat">${icon('star', 'amber')}<div><div class="k">Rep</div><div class="v">${mini(st.rep, '#f5b544')}${st.rep}</div></div></div>
+      <div class="stat">${icon('flame', 'pink')}<div><div class="k">Hype</div><div class="v">${mini(st.hype, '#e86ad0')}${st.hype}</div></div></div>
+      <div class="stat">${icon('shield', 'cyan')}<div><div class="k">Safety</div><div class="v">${mini(st.safety, '#5cc8e8')}${st.safety}</div></div></div>
+      <div class="stat">${icon('bolt', 'green')}<div><div class="k">CEO Energy</div><div class="v">${dots(st.energy, D.energyPerDay)}</div></div></div>
+      <div class="stat">${icon('alert', 'red')}<div><div class="k">Violations</div><div class="v" style="color:${st.violations ? 'var(--bad)' : 'inherit'}">${st.violations}/3</div></div></div>
+      <div class="stat" style="border-right:0">${icon('file', 'green')}<div><div class="k">Permits</div><div class="v">${permitsOk}/3</div></div></div>
+      <span class="grow"></span>
+      ${night ? `<div class="seg" role="group" aria-label="Speed"><button data-a="pause" aria-pressed="${paused}" aria-label="Pause">❚❚</button>${[1, 2, 3].map(n => `<button data-a="speed" data-v="${n}" aria-pressed="${!paused && speed === n}">${n}×</button>`).join('')}</div>` : ''}
+      <button class="btn sm" data-a="help">${'Rules'}</button>
+    </header>`;
+  }
+
+  // ---------- Brief ----------
+  function renderBrief() {
+    $app.innerHTML = `<section class="brief"><canvas id="cv-brief" aria-hidden="true"></canvas><div class="veil"></div>
+      <div class="txt">
+        <span class="cap" style="color:var(--cyan)">Conceptual prototype · Level 4</span>
+        <div class="title">NYXERON</div>
+        <p style="font-size:17px;margin:0;color:#d9d1ff">You run <b>The Basement</b>, a 190-capacity club in Veltra City. It's <b>Friday night</b>. Plan in the office, open the doors, handle the chaos, read the report.</p>
+        <ol class="tasks"><li>Open with a valid liquor license</li><li>Welcome 120+ guests</li><li>Leave no fight unresolved</li><li>End the night with a profit</li></ol>
+        <p class="muted" style="margin:0;font-size:12.5px">5 CEO Energy per day. Stock order, DJ, each promo and each permit cost 1. Keys: Space pause · 1/2/3 speed · Q CEO Call · Esc rules.</p>
+        <div class="row"><label for="tester" class="cap">Tester ID</label><input id="tester" type="text" value="${esc(testerId)}" style="max-width:110px" autocomplete="off">
+        <button class="btn amber" data-a="start" style="padding:12px 22px;font-size:14px;letter-spacing:.08em">START THE DAY →</button></div>
+      </div></section>${sessions.length ? sessionTable() : ''}`;
+    loopScenes();
+  }
+
+  // ---------- Day ----------
+  function crowdMix() {
+    const w = S.segmentWeights(st); let tot = 0; for (const k in w) tot += w[k];
+    const genres = {}; for (const k in w) { const g = D.segments[k].genre; genres[g] = (genres[g] || 0) + w[k] / tot; }
+    return genres;
+  }
+  const TABS = { stock: ['Stock', 'Stock Room', 'box', 'Stock Room', 'Order drinks before the doors open. Express arrives tonight, Standard tomorrow.'],
+    talent: ['Talent', 'Talent Agency', 'phones', 'Talent Agency', 'Book tonight\'s DJ. Guests who like the genre stay happy all night.'],
+    promo: ['Promo', 'Social Media', 'mega', 'Social Media', 'Where you announce tonight decides who shows up and what they want to hear.'],
+    staff: ['Staff', 'Staff Room', 'users', 'Staff Room', 'One guard works the door. The rest patrol. Bartenders keep the bar moving.'],
+    permits: ['Permits', 'Permit Office', 'file', 'Permit Office', 'Inspectors check licenses, capacity and ID. Three violations close the club.'] };
+  const TABCOL = { stock: 'amber', talent: 'violet', promo: 'pink', staff: 'cyan', permits: 'green' };
+
+  function renderDay() {
+    const mix = crowdMix(), expG = S.expectedGuests(st), dj = st.booked ? D.talent[st.booked] : null;
+    const match = dj ? Math.round((mix[dj.genre] || 0) * 100) : 0;
+    const warns = [];
+    if (!st.permits.liquorOnPremise.valid) warns.push(`<div class="warn">${'Liquor license expires today. Serving without it is a violation if an inspector visits.'}</div>`);
+    if (!st.permits.crowd.valid && expG > D.venue.crowdPermitThreshold) warns.push(`<div class="warn soft">Forecast is above ${D.venue.crowdPermitThreshold} guests. A crowd permit is required at that size.</div>`);
+    if (!dj) warns.push('<div class="warn soft">No DJ booked. Satisfaction will slowly drop all night.</div>');
+    const patrol = Math.max(0, st.security - 1);
+    if (patrol === 0 || Math.min(expG, D.venue.capacity) / patrol > 40) warns.push('<div class="warn soft">Floor security above 1:40. Fights become 3× more likely.</div>');
+    const T = TABS[tab];
+
+    let body = '';
+    if (tab === 'stock') {
+      let cost = 0; for (const d in order) cost += order[d] * D.drinks[d].cost; cost = Math.round(cost * (express ? D.supplier.expressMult : 1));
+      body = `<div class="suppliers">
+        <button class="sup" data-a="express" data-v="1" aria-pressed="${express}">${icon('bolt', 'amber')}<span><b>Express Supplier</b><small>Arrives tonight · cost ×1.4</small></span></button>
+        <button class="sup" data-a="express" data-v="0" aria-pressed="${!express}">${icon('truck', 'cyan')}<span><b>Standard Supplier</b><small>Arrives tomorrow · cost ×1.0</small></span></button></div>
+        <div class="thead"><span>Drink</span><span class="r">In stock</span><span class="r hide">Cost</span><span class="r hide">Price</span><span class="r">Order</span></div>
+        <div class="stack" style="gap:8px">${Object.keys(D.drinks).map(d => `<div class="trow"><div class="who">${glassIcon(d)}<div><b>${D.drinks[d].name}</b><small>${d.toUpperCase()}</small></div></div>
+          <div class="r num">${st.stock[d]}</div><div class="r num muted hide">${D.drinks[d].cost}</div><div class="r num hide">${D.drinks[d].price}</div>
+          <div class="r"><input type="number" id="q-${d}" min="0" step="10" value="${order[d]}" aria-label="Order ${D.drinks[d].name}"></div></div>`).join('')}</div>
+        <div class="row between" style="margin-top:14px"><span class="muted">Gen-Z drink beer &amp; vodka. Urban 25+ and Premium drink cocktails &amp; whisky.</span>
+        <button class="btn amber" data-a="order">Place order · <span class="num">${fmt(cost)}</span> · 1 Energy</button></div>`;
+    } else if (tab === 'talent') {
+      body = `<div class="cards">${Object.keys(D.talent).map(id => {
+        const t = D.talent[id], locked = t.minLevel > D.venue.level, sel = st.booked === id;
+        return `<div class="card ${sel ? 'sel' : ''} ${locked ? 'locked' : ''}"><div class="art">${avatarSVG(DJLOOK[id])}<span class="chip" style="position:absolute;top:10px;right:10px">${t.genre}</span></div>
+          <div class="body"><b style="font-size:15px">${t.name}</b><div class="kv"><span>Fee</span><b>${fmt(t.fee)}</b></div><div class="kv"><span>Fanbase</span><b>${t.fan}</b></div><div class="kv"><span>Hype</span><b>+${Math.round(t.fan * .15)}</b></div>
+          ${locked ? `<button class="btn sm" data-a="book" data-v="${id}">🔒 Requires Level ${t.minLevel}</button>` : sel ? '<span class="chip good">Booked for tonight</span>' : `<button class="btn sm violet" data-a="book" data-v="${id}">Book · 1 Energy</button>`}</div></div>`; }).join('')}</div>`;
+    } else if (tab === 'promo') {
+      const COL = { instagram: 'pink', tiktok: 'violet', x: 'cyan', posters: 'amber', influencer: 'green' };
+      body = `<div class="stack" style="gap:8px">${Object.keys(D.channels).map(c => { const ch = D.channels[c], on = st.promos.includes(c);
+        return `<div class="trow" style="grid-template-columns:minmax(150px,1.4fr) 80px 70px minmax(110px,1fr) 130px">${'<div class="who">' + icon('mega', COL[c]) + `<div><b>${ch.name}</b><small>${D.segments[ch.seg].name}</small></div></div>`}
+          <div class="r num">${fmt(ch.cost)}</div><div class="r num" style="color:var(--pink)">+${ch.hype}</div><div><span class="chip">${D.segments[ch.seg].genre}</span></div>
+          <div class="r">${on ? '<span class="chip good">Posted</span>' : `<button class="btn sm violet" data-a="promo" data-v="${c}">Post · 1 Energy</button>`}</div></div>`; }).join('')}</div>`;
+    } else if (tab === 'staff') {
+      const wages = st.security * D.venue.securityWage + st.bartenders * D.venue.bartenderWage;
+      body = `<div class="grid2">
+        <div class="card"><div class="body" style="gap:10px"><div class="row">${icon('shield', 'cyan')}<b>Security</b></div>
+          <div class="stepper"><button class="btn" data-a="staff" data-k="security" data-v="-1" aria-label="Fewer security">−</button><span class="n">${st.security}</span><button class="btn" data-a="staff" data-k="security" data-v="1" aria-label="More security">+</button></div>
+          <div class="kv"><span>Wage per night</span><b>${D.venue.securityWage}</b></div><div class="kv"><span>Floor ratio at capacity</span><b>1:${patrol ? Math.round(D.venue.capacity / patrol) : '∞'}</b></div></div></div>
+        <div class="card"><div class="body" style="gap:10px"><div class="row">${icon('users', 'amber')}<b>Bartenders</b></div>
+          <div class="stepper"><button class="btn" data-a="staff" data-k="bartenders" data-v="-1" aria-label="Fewer bartenders">−</button><span class="n">${st.bartenders}</span><button class="btn" data-a="staff" data-k="bartenders" data-v="1" aria-label="More bartenders">+</button></div>
+          <div class="kv"><span>Wage per night</span><b>${D.venue.bartenderWage}</b></div><div class="kv"><span>Bar capacity / 5 min</span><b>${st.bartenders * D.venue.barPerBartender}</b></div></div></div></div>
+        <p class="hint" style="margin-top:12px">Wages tonight: <span class="num">${fmt(wages)}</span> Coin. Staff changes cost no Energy.</p>`;
+    } else {
+      body = `<div class="stack" style="gap:8px">${Object.keys(D.permits).map(p => { const Pm = D.permits[p], s = st.permits[p];
+        return `<div class="trow" style="grid-template-columns:minmax(170px,1.5fr) 110px minmax(120px,1fr) 130px"><div class="who">${icon('file', s.valid ? 'green' : 'red')}<div><b>${Pm.name}</b><small>30 days</small></div></div>
+          <div class="r num">${fmt(Pm.cost)}</div><div>${s.valid ? `<span class="chip good">${esc(s.note)}</span>` : `<span class="chip bad">${esc(s.note)}</span>`}</div>
+          <div class="r">${s.valid ? '' : `<button class="btn sm violet" data-a="permit" data-v="${p}">${p === 'crowd' ? 'Apply' : 'Renew'} · 1 Energy</button>`}</div></div>`; }).join('')}</div>
+        <p class="hint" style="margin-top:12px">Inspectors visit about 15% of nights, 40% when a license has expired. Each violation: ${fmt(D.venue.fine)} Coin fine and Reputation loss.</p>`;
+    }
+
+    const lvCost = 160000;
+    $app.innerHTML = hud() + `<div class="main">
+      <nav class="panel nav" role="tablist" aria-label="Office">
+        ${Object.keys(TABS).map(k => `<button role="tab" aria-selected="${tab === k}" data-a="tab" data-v="${k}">${icon(TABS[k][2], TABCOL[k])}<span><b>${TABS[k][0]}</b><small>${TABS[k][1]}</small></span></button>`).join('')}
+        <div class="venuecard"><span><span class="lv">LV 4</span></span><b>Nightclub · The Basement</b><small class="muted">Capacity ${D.venue.capacity}</small>
+          <div class="kv"><span>To Level 5</span><b>${Math.min(100, Math.round(st.coin / lvCost * 100))}%</b></div><div class="bar amber"><i style="width:${Math.min(100, st.coin / lvCost * 100)}%"></i></div>
+          <small class="muted">${fmt(lvCost)} Coin · Rep 70</small></div>
+      </nav>
+      <section class="stack" style="gap:12px;min-width:0">
+        <div class="hero"><canvas id="cv-hero" aria-hidden="true"></canvas><div class="fade"></div>
+          <div class="txt"><span class="eyebrow">Day ${st.day} · ${st.weekday} · Daytime</span><h1>${T[3]}</h1><p>${T[4]}</p></div></div>
+        <div class="panel content">${body}</div>
+      </section>
+      <aside class="right stack" style="gap:12px">
+        <div class="panel stack"><div class="row">${icon('target', 'amber')}<span class="cap">Objectives</span></div>
+          ${['Open with a valid liquor license', 'Welcome 120+ guests', 'Leave no fight unresolved', 'End the night with a profit'].map((o, i) => `<div class="obj ${i === 0 && st.permits.liquorOnPremise.valid ? 'done' : ''}"><span class="box">${i === 0 && st.permits.liquorOnPremise.valid ? '✓' : ''}</span><span>${o}</span></div>`).join('')}</div>
+        <div class="panel stack"><div class="row">${icon('moon', 'violet')}<span class="cap">Tonight</span></div>
+          <div class="kv"><span>Friday crowd bonus</span><b>+30%</b></div><div class="kv"><span>Expected guests</span><b>~${expG}</b></div>
+          <div class="kv"><span>DJ</span><b>${dj ? dj.name : 'No DJ'}</b></div><div class="kv"><span>Crowd–DJ match</span><b style="color:${dj ? (match >= 50 ? 'var(--good)' : 'var(--amber)') : 'inherit'}">${dj ? match + '%' : '–'}</b></div>
+          <div class="kv"><span>Promos</span><b>${st.promos.length}</b></div><div class="kv"><span>Security</span><b>${st.security}</b></div>
+          <span class="cap" style="margin-top:4px">Crowd music taste</span>
+          ${Object.keys(mix).sort((a, b) => mix[b] - mix[a]).map(g => `<div class="mix"><span>${g}</span><div class="bar ${dj && dj.genre === g ? '' : 'violet'}"><i style="width:${Math.round(mix[g] * 100)}%"></i></div><span class="num r">${Math.round(mix[g] * 100)}%</span></div>`).join('')}
+          ${warns.join('')}</div>
+        <div class="cta"><canvas id="cv-cta" aria-hidden="true"></canvas><div class="in"><span class="tag">LET THE NIGHT BEGIN</span><button class="btn amber open" data-a="open">${'OPEN CLUB'}</button></div></div>
+      </aside></div>`;
+    loopScenes();
+  }
+
+  // ---------- Night ----------
+  function alertCard(a) {
+    const left = a.timed ? Math.max(0, a.expires - st.tick) : null;
+    let actions = '';
+    if (a.type === 'fight') actions = `<button class="btn sm danger" data-a="resolve" data-v="${a.id}">Send Security</button><span class="num muted" style="font-size:12px">${left * 5} min left</span>`;
+    else if (a.type === 'stock') { const cost = Math.round(D.supplier.emergencyQty * D.drinks[a.drink].cost * D.supplier.emergencyMult);
+      actions = `<button class="btn sm violet" data-a="restock" data-v="${a.id}">Emergency restock · ${fmt(cost)}</button><button class="btn sm" data-a="resolve" data-v="${a.id}">Ignore</button>`; }
+    else actions = `<button class="btn sm" data-a="resolve" data-v="${a.id}">Got it</button>`;
+    return `<div class="alert ${a.type}"><div class="t">${esc(a.title)}</div><div class="d">${esc(a.detail)}</div><div class="row">${actions}</div></div>`;
+  }
+  function renderNight() {
+    const N = st.night, v = D.venue, open = N.alerts.filter(a => !a.done), ins = N.inspection && N.inspection.state === 'warning';
+    const dj = st.booked ? D.talent[st.booked] : null;
+    const keep = document.getElementById('cv-night');
+    const objs = [['Open with a valid liquor license', N.openedWithLiquor], [`Welcome 120+ guests (${N.admitted})`, N.admitted >= 120], ['No fight left unresolved', st.metrics.fightsUnresolved === 0], ['End the night with a profit', null]];
+    $app.innerHTML = hud() + `
+    ${ins ? `<div class="banner">${icon('alert', 'amber')}Inspector has arrived. Compliance check at ${S.clock(N.inspection.checkAt)}.</div>` : ''}
+    <div class="main">
+      <aside class="stack" style="gap:12px">
+        <div class="panel stack"><div class="row between"><span class="cap">Alerts</span><span class="chip ${open.length ? 'amber' : 'good'}">${open.length} open</span></div>
+          <div class="alerts">${open.length ? open.map(alertCard).join('') : '<p class="hint" style="margin:0">All quiet. Watch stock and the dance floor.</p>'}</div></div>
+        <div class="panel stack"><span class="cap">CEO Call · once per night</span>
+          <button class="btn violet" data-a="ceo" data-v="happyhour" ${st.metrics.ceoCallUsed ? 'disabled' : ''}>🍹 Happy Hour</button>
+          <button class="btn" data-a="ceo" data-v="closedoor" ${st.metrics.ceoCallUsed ? 'disabled' : ''}>🚪 Close Door</button>
+          <p class="hint" style="margin:0">Happy Hour: +10 satisfaction, prices −30% for 30 min. Close Door: no admissions for 30 min.</p></div>
+      </aside>
+      <section class="stage"><canvas id="cv-night" aria-label="Isometric view of The Basement with guests"></canvas>
+        <div class="clock">${S.clock(st.tick)}</div><div class="sub">${N.guests.length}/${v.capacity} inside · ${N.queue.length} in queue</div>
+        <div class="legend"><span><i style="background:#f5b544"></i>♪ likes the music</span><span><i style="background:#ff6b6b"></i>unhappy / fight (click)</span><span><i style="background:#0e0e10;border:1px solid #555"></i>security</span><span>shirt colour = crowd segment</span></div></section>
+      <aside class="right stack" style="gap:12px">
+        <div class="panel stack"><span class="cap">Objectives</span>${objs.map(o => `<div class="obj ${o[1] ? 'done' : ''}"><span class="box">${o[1] ? '✓' : ''}</span><span>${o[0]}</span></div>`).join('')}</div>
+        <div class="panel stack"><span class="cap">Capacity</span><div class="row" style="align-items:baseline"><span class="big" style="font-size:40px">${N.guests.length}</span><span class="muted num">/ ${v.capacity}</span></div>
+          <div class="bar ${N.guests.length > v.capacity * .9 ? 'amber' : ''}"><i style="width:${Math.round(N.guests.length / v.capacity * 100)}%"></i></div><small class="muted">queue ${N.queue.length}</small>
+          <span class="cap" style="margin-top:6px">Stock</span>
+          ${Object.keys(D.drinks).map(d => { const s0 = N.startStock[d] || 1, pct = Math.min(100, Math.round(st.stock[d] / s0 * 100));
+            return `<div class="mix" style="grid-template-columns:28px 1fr 70px 38px">${glassIcon(d).replace('width="22" height="22"', 'width="16" height="16"').replace('class="glass"', 'class="glass" style="width:26px;height:26px;border-radius:7px"')}<span>${D.drinks[d].name}</span><div class="bar ${pct < 1 ? 'bad' : pct < 20 ? 'amber' : ''}"><i style="width:${pct}%"></i></div><span class="num r">${st.stock[d]}</span></div>`; }).join('')}</div>
+      </aside></div>
+    <div class="bottom">
+      <div class="panel"><span class="cap">Event feed</span><div class="feed" style="margin-top:8px">${N.events.slice(0, 30).map(e => `<div class="k-${e.kind}"><span class="t">${e.time}</span><span>${esc(e.msg)}</span></div>`).join('')}</div></div>
+      <div class="panel stack" style="gap:6px"><span class="cap">Now playing</span><b style="font-size:16px">${dj ? dj.name + ' · ' + dj.genre : 'House playlist'}</b><small class="muted">${dj ? 'Live set' : 'No DJ booked'}</small></div>
+      <div class="panel stack" style="gap:6px"><span class="cap">Tonight's revenue</span><span class="big" style="font-size:40px">${fmt(N.cover + N.bar)}</span><small class="muted">${N.admitted} guests so far</small></div>
+    </div>`;
+    if (keep) document.getElementById('cv-night').replaceWith(keep);
+    loopScenes();
+  }
+
+  // ---------- Report ----------
+  function summaryText(m) {
+    return [`NYXERON prototype playtest`, `Tester: ${m.tester} | Session: ${m.n} | Seed: ${m.seed}`, `Time to open club: ${m.planSec}s | Total session: ${m.totalSec}s`,
+      `Invalid actions: ${m.invalid} ${m.invalidReasons} | Rules opened: ${m.help}`, `Alerts: ${m.alerts} total, ${m.resolved} resolved, ${m.missed} missed | Avg response: ${m.resp} min`,
+      `Stockouts: ${m.stockouts} | Lost sales: ${m.lost} | Fights: ${m.fights} (${m.fightsUnres} unresolved)`,
+      `Guests: ${m.guests} | Avg satisfaction: ${m.sat} | Profit: ${m.profit} | Rep: ${m.rep >= 0 ? '+' : ''}${m.rep} | Violations: ${m.viol}`,
+      `Objectives: ${m.obj}/4 | Plan: DJ=${m.dj}, promos=${m.promos}, security=${m.sec}, bartenders=${m.bart}, CEO Call=${m.ceo}`,
+      `Ratings (1-5): rule clarity ${m.clarity || '-'}, UI clarity ${m.ui || '-'}, fun ${m.fun || '-'}`, `Comment: ${m.comment || '-'}`].join('\n');
+  }
+  function buildSession() {
+    const r = st.report, m = st.metrics;
+    const resp = m.responseTicks.length ? (m.responseTicks.reduce((a, b) => a + b, 0) / m.responseTicks.length * 5).toFixed(1) : '-';
+    return { tester: testerId, n: sessions.length + 1, seed: st.seed, planSec: Math.round((m.openedAt - m.startedAt) / 1000), totalSec: Math.round(((m.endedAt || Date.now()) - m.startedAt) / 1000),
+      invalid: m.invalidActions, invalidReasons: Object.keys(m.invalidReasons).length ? '(' + Object.entries(m.invalidReasons).map(([k, v]) => k + ':' + v).join(', ') + ')' : '',
+      help: m.helpOpens, alerts: m.alertsTotal, resolved: m.alertsResolved, missed: m.alertsMissed, resp, stockouts: m.stockouts, lost: m.lostSales, fights: m.fights, fightsUnres: m.fightsUnresolved,
+      guests: r.guests, sat: r.avgSat, profit: r.profit, rep: r.repDelta, viol: r.violations, obj: r.objectivesDone,
+      dj: r.dj ? D.talent[r.dj].name : 'none', promos: r.promos.join('+') || 'none', sec: r.security, bart: r.bartenders, ceo: m.ceoCallUsed || 'none', clarity: ratings.clarity, ui: ratings.ui, fun: ratings.fun, comment };
+  }
+  function sessionTable() {
+    return `<section class="panel stack"><div class="row between"><span class="cap">Playtest log</span><button class="btn sm" data-a="copyall">Copy all sessions</button></div>
+      <div class="scroll-x"><table><thead><tr><th>#</th><th>Tester</th><th class="n">Plan</th><th class="n">Invalid</th><th class="n">Missed</th><th class="n">Stockouts</th><th class="n">Obj.</th><th class="n">Profit</th><th class="n">Rep</th><th class="n">Clarity</th><th class="n">UI</th><th class="n">Fun</th></tr></thead>
+      <tbody>${sessions.map(s => `<tr><td>${s.n}</td><td>${esc(s.tester)}</td><td class="n">${s.planSec}s</td><td class="n">${s.invalid}</td><td class="n">${s.missed}</td><td class="n">${s.stockouts}</td><td class="n">${s.obj}/4</td><td class="n">${fmt(s.profit)}</td><td class="n">${s.rep >= 0 ? '+' : ''}${s.rep}</td><td class="n">${s.clarity || '-'}</td><td class="n">${s.ui || '-'}</td><td class="n">${s.fun || '-'}</td></tr>`).join('')}</tbody></table></div></section>`;
+  }
+  function renderReport() {
+    const r = st.report;
+    const rows = [['Cover charge', r.cover, 1], ['Bar sales', r.bar, 1], ['Entertainment tax (40%)', -r.tax], ['Drinks used (cost of goods)', -r.cogs], ['Staff wages', -r.wages], ['Rent', -r.rent],
+      ['DJ fee', -r.spend.talent], ['Promotions', -r.spend.promo], ['Permits (1/30 daily share)', -r.permitShare], ['Supplier express premium', -r.spend.premium], ['Emergency restock premium', -r.emergency], ['Fines', -r.fines]].filter(x => x[1] !== 0 || x[2]);
+    const rate = (k, l) => `<div class="row between"><span>${l}</span><div class="rate" role="group" aria-label="${l}">${[1, 2, 3, 4, 5].map(n => `<button data-a="rate" data-k="${k}" data-v="${n}" aria-pressed="${ratings[k] === n}">${n}</button>`).join('')}</div></div>`;
+    $app.innerHTML = hud() + `
+    <section class="hero" style="min-height:200px"><canvas id="cv-hero" aria-hidden="true"></canvas><div class="fade"></div>
+      <div class="txt"><span class="eyebrow">Night Report · Day ${st.day}</span><h1>${r.objectivesDone === 4 ? 'What a night.' : r.profit >= 0 ? 'You survived.' : 'Rough night.'}</h1><p>${r.objectivesDone}/4 objectives · avg satisfaction ${r.avgSat}% · Reputation now ${r.rep}/100</p></div></section>
+    <div class="grid3">
+      <div class="panel stack" style="gap:4px"><span class="cap">Net profit tonight</span><span class="big" style="color:${r.profit >= 0 ? 'var(--fg)' : 'var(--bad)'}">${r.profit >= 0 ? '' : '−'}${fmt(Math.abs(r.profit))}</span><span class="muted">Coin</span></div>
+      <div class="panel stack" style="gap:4px"><span class="cap">Reputation</span><span class="big" style="color:${r.repDelta >= 0 ? 'var(--amber)' : 'var(--bad)'}">${r.repDelta >= 0 ? '+' : '−'}${Math.abs(r.repDelta)}</span><span class="muted">now ${r.rep}/100</span></div>
+      <div class="panel stack" style="gap:4px"><span class="cap">Guests</span><span class="big">${r.guests}</span><span class="muted">peak ${r.peakInside} · ${r.rejectedUnderage} underage turned away</span></div></div>
+    <div class="grid2">
+      <section class="panel stack"><span class="cap">Why it happened</span><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${r.explain.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+        <span class="cap" style="margin-top:6px">Objectives</span>${r.objectives.map(o => `<div class="obj ${o.done ? 'done' : ''}"><span class="box">${o.done ? '✓' : ''}</span><span>${o.text}</span></div>`).join('')}
+        ${r.inspection ? `<span class="cap" style="margin-top:6px">Inspection</span><p class="hint" style="margin:0">${r.inspection.length ? esc(r.inspection.join('; ')) : 'Passed. No violations found.'}</p>` : ''}</section>
+      <section class="panel"><span class="cap">Money</span><div class="scroll-x"><table style="margin-top:6px"><tbody>${rows.map(x => `<tr><td>${x[0]}</td><td class="n" style="color:${x[1] < 0 ? 'var(--muted)' : 'var(--good)'}">${x[1] < 0 ? '−' : '+'}${fmt(Math.abs(x[1]))}</td></tr>`).join('')}
+        <tr><td><b>Net profit</b></td><td class="n"><b>${fmt(r.profit)}</b></td></tr></tbody></table></div></section></div>
+    <section class="panel stack"><div class="row between"><span class="cap">Playtest questions</span><span class="muted" style="font-size:12px">1 = very unclear / boring · 5 = very clear / fun</span></div>
+      ${rate('clarity', 'How clear were the rules?')}${rate('ui', 'How easy was it to find what you needed?')}${rate('fun', 'How fun was the night?')}
+      <label for="cmt" class="cap">What confused you? (optional)</label><textarea id="cmt" rows="2">${esc(comment)}</textarea>
+      <div class="row"><button class="btn amber" data-a="save">Save session</button><button class="btn" data-a="again">Play again (new night)</button></div>
+      ${sessions.length && sessions[sessions.length - 1].seed === st.seed ? `<pre class="out" id="sumout">${esc(summaryText(sessions[sessions.length - 1]))}</pre><div class="row"><button class="btn sm" data-a="copy">Copy summary</button></div>` : ''}
+    </section>${sessions.length ? sessionTable() : ''}`;
+    loopScenes();
+  }
+
+  function render() {
+    if (screen === 'brief') return renderBrief();
+    if (st.phase === 'day') renderDay(); else if (st.phase === 'night') renderNight(); else renderReport();
+  }
+
+  // ---------- canvases ----------
+  let raf, t0 = performance.now();
+  function drawScenes(now) {
+    const t = reduce ? 0 : now - t0;
+    hits = [];
+    const brief = document.getElementById('cv-brief'), hero = document.getElementById('cv-hero'), cta = document.getElementById('cv-cta'), night = document.getElementById('cv-night');
+    const fakeGuests = n => Array.from({ length: n }, (_, i) => ({ id: 500 + i, seg: ['genz', 'urban', 'locals', 'premium', 'community'][i % 5], sat: 70, inside: Math.floor(t / 900) + i * 3 }));
+    if (brief) renderVenue(brief, { time: t, live: true, dj: 'rhea', djGenre: 'EDM', staff: { bartenders: 3, security: 3 }, guests: fakeGuests(60), labels: false, dx: brief.clientWidth * .16, zoom: 1.05 });
+    if (hero && st) renderVenue(hero, { time: t, live: st.phase === 'report', dj: st.booked, staff: { bartenders: st.bartenders, security: st.security }, zoom: 1.35, dy: -10 });
+    if (cta) renderVenue(cta, { time: t, live: true, dj: st && st.booked, staff: { bartenders: 2, security: 1 }, queue: 14, zoom: 2.2, dy: -140 });
+    if (night && st && st.night) {
+      const wantH = Math.round(night.clientWidth * .66) + 'px'; if (night.style.height !== wantH) night.style.height = wantH;
+      const N = st.night, dj = st.booked ? D.talent[st.booked] : null;
+      const pins = N.alerts.filter(a => !a.done && a.type !== 'fight').map(a => a.type === 'stock' ? { id: a.id, gx: 2.5, gy: 6.5, z: 2.2, color: '#f5b544' } : a.type === 'queue' ? { id: a.id, gx: 9.5, gy: 13.2, z: 2, color: '#f5b544' } : { id: a.id, gx: 1.9, gy: 1.4, z: 2.6, color: '#8c6dff' });
+      renderVenue(night, { time: t, live: true, dj: st.booked, djGenre: dj && dj.genre, staff: { bartenders: st.bartenders, security: st.security }, guests: N.guests, queue: N.queue.length, pins, labels: true, zoom: 1.12, dy: 8 });
+    }
+    if (brief || hero || cta || night) raf = requestAnimationFrame(drawScenes);
+  }
+  function loopScenes() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawScenes); }
+
+  // ---------- loop ----------
+  function loop() {
+    clearTimeout(timer);
+    if (!st || st.phase !== 'night') return;
+    if (!paused) {
+      S.tick(st);
+      if (st.phase === 'report') { st.metrics.endedAt = Date.now(); ratings = { clarity: 0, ui: 0, fun: 0 }; comment = ''; render(); return; }
+      renderNight();
+    }
+    timer = setTimeout(loop, SPEEDS[speed]);
+  }
+  function newGame() { st = S.createScenario(); tab = 'stock'; speed = 1; paused = false; order = { beer: 0, vodka: 0, whisky: 0, cocktail: 0, soft: 0 }; express = true; pos.clear(); screen = 'day'; render(); }
+  function showHelp() {
+    if (st) st.metrics.helpOpens++;
+    const was = paused; paused = true;
+    const o = document.getElementById('overlay');
+    o.innerHTML = `<div class="sheet stack" role="dialog" aria-label="Rules"><div class="row between"><h2 style="font-family:var(--font-display);font-weight:400;font-size:30px;letter-spacing:.02em">HOW TONIGHT WORKS</h2><button class="btn sm" data-a="closehelp">Close</button></div>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px">
+      <li><b>CEO Energy (5/day):</b> stock order, DJ booking, each promo and each permit cost 1. Staff is free.</li>
+      <li><b>Guests</b> come from Hype, Reputation and the day (Friday +30%). Each promo channel brings a crowd with its own music taste and drinks.</li>
+      <li><b>DJ match:</b> guests who like the DJ's genre gain satisfaction; others lose it slowly.</li>
+      <li><b>Stock</b> drops in real time. Running out costs sales and satisfaction. Emergency restock costs 2×.</li>
+      <li><b>Security:</b> 1 guard works the door (ID check), the rest patrol. Above 1 guard per 40 guests, fights are 3× more likely. Unhandled fights cost Safety and Reputation.</li>
+      <li><b>Inspection:</b> invalid liquor license, 150+ guests without a crowd permit, or underage guests = violation and fine.</li>
+      <li><b>Night Report:</b> 40% entertainment tax, then costs. Satisfaction decides Reputation.</li></ul></div>`;
+    o.hidden = false; o.dataset.was = was ? '1' : '0';
+  }
+  function closeHelp() { const o = document.getElementById('overlay'); o.hidden = true; paused = o.dataset.was === '1'; if (st && st.phase === 'night') renderNight(); }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); }
+    catch (e) { const el = document.getElementById('sumout'); if (el) { const rg = document.createRange(); rg.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } toast('Copy blocked. The text is selected; press Ctrl/Cmd+C.', true); }
+  }
+
+  // ---------- events ----------
+  document.addEventListener('input', e => {
+    if (e.target.id && e.target.id.startsWith('q-')) order[e.target.id.slice(2)] = Math.max(0, parseInt(e.target.value || '0', 10) || 0);
+    if (e.target.id === 'cmt') comment = e.target.value;
+    if (e.target.id === 'tester') testerId = e.target.value.trim() || 'P1';
+  });
+  document.addEventListener('change', e => { if (e.target.id && e.target.id.startsWith('q-')) renderDay(); });
+  document.addEventListener('click', e => {
+    if (e.target.id === 'cv-night' && st && st.phase === 'night') {
+      const rc = e.target.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+      const h = hits.find(z => Math.hypot(z.x - mx, z.y - my) <= z.r);
+      if (h) {
+        if (h.type === 'fight') { const a = st.night.alerts.find(z => !z.done && z.type === 'fight' && z.guestId === h.guestId); if (a) act(S.resolveAlert(st, a.id)); }
+        else { const a = st.night.alerts.find(z => z.id === h.alertId); if (a && a.type === 'stock') act(S.emergencyRestock(st, a.drink, a.id)); else if (a) act(S.resolveAlert(st, a.id)); }
+      }
+      return;
+    }
+    const b = e.target.closest('[data-a]');
+    if (!b) { if (e.target.id === 'overlay') closeHelp(); return; }
+    const a = b.dataset.a, v = b.dataset.v;
+    if (a === 'start') return newGame();
+    if (a === 'help') return showHelp();
+    if (a === 'closehelp') return closeHelp();
+    if (a === 'tab') { tab = v; return render(); }
+    if (a === 'express') { express = v === '1'; return render(); }
+    if (a === 'order') { const r = act(S.orderStock(st, order, express)); if (r.ok) { order = { beer: 0, vodka: 0, whisky: 0, cocktail: 0, soft: 0 }; render(); } return; }
+    if (a === 'book') return act(S.bookTalent(st, v));
+    if (a === 'promo') return act(S.runPromo(st, v));
+    if (a === 'permit') return act(S.renewPermit(st, v));
+    if (a === 'staff') { const k = b.dataset.k; return act(S.setStaff(st, k, st[k] + parseInt(v, 10))); }
+    if (a === 'open') { act(S.openClub(st)); paused = false; loop(); return; }
+    if (a === 'pause') { paused = !paused; renderNight(); return; }
+    if (a === 'speed') { speed = parseInt(v, 10); paused = false; renderNight(); loop(); return; }
+    if (a === 'resolve') return act(S.resolveAlert(st, parseInt(v, 10)));
+    if (a === 'restock') { const al = st.night.alerts.find(z => z.id === parseInt(v, 10)); return act(S.emergencyRestock(st, al.drink, al.id)); }
+    if (a === 'ceo') return act(S.ceoCall(st, v));
+    if (a === 'rate') { ratings[b.dataset.k] = parseInt(v, 10); return renderReport(); }
+    if (a === 'save') { const s = buildSession(); const i = sessions.findIndex(x => x.seed === s.seed); if (i >= 0) { s.n = sessions[i].n; sessions[i] = s; } else sessions.push(s); toast('Session saved'); return renderReport(); }
+    if (a === 'copy') return copy(summaryText(sessions[sessions.length - 1]));
+    if (a === 'copyall') return copy(sessions.map(summaryText).join('\n\n'));
+    if (a === 'again') { if (!sessions.some(x => x.seed === st.seed)) sessions.push(buildSession()); return newGame(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea')) return;
+    if (e.key === 'Escape') { const o = document.getElementById('overlay'); if (!o.hidden) closeHelp(); else if (st) showHelp(); return; }
+    if (!st || st.phase !== 'night') return;
+    if (e.code === 'Space') { e.preventDefault(); paused = !paused; renderNight(); }
+    if (['1', '2', '3'].includes(e.key)) { speed = +e.key; paused = false; renderNight(); loop(); }
+    if (e.key === 'q' || e.key === 'Q') act(S.ceoCall(st, 'happyhour'));
+  });
+  
+
+  window.__nyx = { get st() { return st; }, set st(v) { st = v; }, S, render, newGame: seed => { newGame(); if (seed != null) { st = S.createScenario(seed); render(); } }, pause: () => { paused = true; clearTimeout(timer); }, setScreen: s => { screen = s; }, setTab: t => { tab = t; render(); }, frame: () => drawScenes(performance.now()) };
+  render();
+})();
+</script>

@@ -1,0 +1,21 @@
+{
+  "note": "Walkthrough #1 dilakukan 20 Oktober 2026 oleh anggota kelompok (Tester P1) tanpa penjelasan aturan sebelumnya, satu sesi penuh (seed 148100962). Data dicatat otomatis oleh prototype. Keterbatasan: n = 1, tester internal, rating 1–5 tidak diisi. Walkthrough dengan pemain di luar kelompok tetap dijadwalkan sebelum revisi v1.1.",
+  "headers": ["Indikator", "Hasil P1", "Target", "Status"],
+  "rows": [
+    ["I1 Objective selesai", "2 dari 4", "≥ 3", "Belum tercapai"],
+    ["I2 Waktu menyusun rencana", "23 detik", "≤ 180 detik", "Tercapai (terlalu cepat)"],
+    ["I3 Aksi invalid", "1 (order kosong)", "≤ 2", "Tercapai"],
+    ["I4 Respons alert", "0 dari 12 alert ditangani; 1 fight terlewat", "0 fight terlewat", "Belum tercapai"],
+    ["I5 Kejelasan aturan", "Rules dibuka 1×; rating tidak diisi", "Rata-rata ≥ 4", "Tidak terukur"],
+    ["Hasil malam", "249 tamu, kepuasan 24%, profit +6.495, Rep −13, 1 pelanggaran, stok habis 5×, 350 lost sales", "—", "—"],
+    ["Rencana pemain", "5 Energy dipakai untuk 5 promo; tanpa DJ, tanpa order stok, izin tidak diperpanjang; CEO Call: Happy Hour", "—", "—"]
+  ],
+  "findings": [
+    ["P1", "Pemain menghabiskan seluruh Energy untuk promo dan mengabaikan peringatan izin, DJ, dan stok.", "5 promo, 0 DJ, 0 order, izin tidak diperpanjang; rencana selesai dalam 23 detik; 1 pelanggaran saat inspeksi.", "§5.1 peringatan, §2.2 M6"],
+    ["P2", "Alert malam tidak diperhatikan saat kecepatan tinggi.", "0 dari 12 alert ditangani; 1 fight terlewat; fase malam ±28 detik (main di 2×–3×).", "§5.4 HUD, §5.7 feedback, R9"],
+    ["P3", "Profit tetap positif meskipun permainan buruk (menguatkan temuan simulasi S1).", "Profit +6.495 dengan kepuasan 24%, Rep −13, 1 pelanggaran.", "§3.3 formula, §9.2 isu #3"],
+    ["P4", "Tanpa DJ dan dengan crowd campuran, kepuasan jatuh (mekanik M2 bekerja).", "Kepuasan rata-rata 24% dan stok habis 5× karena crowd dari 5 channel.", "§2.2 M2"],
+    ["P5", "Tombol order bisa diklik walau jumlah 0.", "1 aksi invalid: empty order.", "§5.5 Office"]
+  ],
+  "slide": "Walkthrough internal (n = 1): rencana 23 detik dengan 5 promo, tanpa DJ dan izin. 0/12 alert ditangani, kepuasan 24%, Rep −13, tetapi profit tetap +6.495. Ini menguatkan isu profit dan menambah 2 isu UX."
+}

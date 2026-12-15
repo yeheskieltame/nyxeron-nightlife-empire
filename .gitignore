@@ -1,0 +1,13 @@
+node_modules/
+dist/*.html
+.DS_Store
+__pycache__/
+dist/*.html
+game/dist/
+game/nyxeron-itch.zip
+game/node_modules/
+# lecturer briefs stay on Eclass
+/Petunjuk_*.pdf
+/Tugas_*.pdf
+docs/briefs/
+*.blend1

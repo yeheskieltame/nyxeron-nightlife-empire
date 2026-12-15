@@ -1,0 +1,363 @@
+<h1 id="devlog-update-04--publishing-strategy-canvas">Devlog Update 04 |
+Publishing Strategy Canvas</h1>
+<p>NYXERON: Nightlife Empire, build v0.5 (HTML5, 3D), Kelompok Empuy</p>
+<p>Devlog kali ini tidak membahas fitur baru. Kami menjelaskan bagaimana
+NYXERON akan dirilis: dari mana asal semua asetnya, bagaimana kami
+memperlakukan tema alkohol, data apa saja yang disimpan game, bagaimana
+game ini akan menghasilkan uang, dan kapan setiap versinya keluar.
+Semuanya kami rangkum dalam satu Publishing Strategy Canvas yang kami
+susun bersama di kelas.</p>
+<p><strong>Gambar 1.</strong> Publishing Strategy Canvas NYXERON.
+Sembilan blok, dari produk sampai risiko.</p>
+<h2 id="1-game-dan-pemain-yang-kami-tuju">1. Game dan pemain yang kami
+tuju</h2>
+<p>NYXERON adalah business simulation. Pemain menjadi pemilik nightclub
+di kota fiktif Veltra City dan harus bertahan selama satu minggu. Siang
+hari dipakai untuk merencanakan stok, DJ, promosi, dan izin. Malam hari
+pemain menjaga crowd tetap di zona groove, melayani tamu, dan
+mengandalkan security AI untuk menangani keributan.</p>
+<ul>
+<li><strong>Sesi:</strong> 15 sampai 30 menit untuk satu minggu,
+dimainkan langsung di browser.</li>
+<li><strong>Pemain target:</strong> usia 18 tahun ke atas yang suka game
+tycoon dan management.</li>
+<li><strong>Perangkat:</strong> desktop dan tablet (landscape). Bahasa
+game: Inggris.</li>
+</ul>
+<h2 id="2-legal-semua-aset-milik-kami-atau-berlisensi-jelas">2. Legal:
+semua aset milik kami atau berlisensi jelas</h2>
+<p>Sejak awal kami memutuskan tidak memakai gambar, musik, atau sound
+effect dari internet. Hasilnya, setiap bagian game punya asal yang bisa
+kami pertanggungjawabkan.</p>
+<table>
+<thead>
+<tr>
+<th>Bagian game</th>
+<th>Sumber</th>
+<th>Status hak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kode game (simulasi, AI, UI)</td>
+<td>Ditulis tim dalam TypeScript</td>
+<td>Milik tim</td>
+</tr>
+<tr>
+<td>Ruangan club 3D, lampu, lantai LED</td>
+<td>Dibangun dengan kode three.js</td>
+<td>Milik tim</td>
+</tr>
+<tr>
+<td>Karakter 3D (rig dan 9 animasi) dan 17 jenis furnitur</td>
+<td>Dibangun dengan script Blender buatan tim, preview dan potret
+dirender di Oyen Render</td>
+<td>Milik tim</td>
+</tr>
+<tr>
+<td>Ikon dan logo ngengat</td>
+<td>Digambar lewat kode SVG</td>
+<td>Milik tim</td>
+</tr>
+<tr>
+<td>Musik dan efek suara</td>
+<td>Disintesis langsung dengan Web Audio API</td>
+<td>Milik tim</td>
+</tr>
+<tr>
+<td>Font (Lilita One, Nunito, Big Shoulders Display, IBM Plex Mono)</td>
+<td>Dibundel lewat Fontsource</td>
+<td>SIL Open Font License 1.1, boleh dipakai di produk komersial</td>
+</tr>
+<tr>
+<td>Engine dan build tool</td>
+<td>three.js (MIT), Vite (MIT), TypeScript (Apache 2.0), Blender (GPL,
+tapi file buatan kami tetap milik kami)</td>
+<td>Lisensi open source</td>
+</tr>
+<tr>
+<td>Nama kota, club, dan DJ</td>
+<td>Dibuat tim (Veltra City, The Basement, DJ Mira, dan lain-lain)</td>
+<td>Fiktif</td>
+</tr>
+</tbody>
+</table>
+<p>Dua keputusan legal dari canvas ini:</p>
+<ul>
+<li><strong>Nama merek pihak ketiga.</strong> Sampai v0.3, menu promosi
+memakai nama Instagram, TikTok, dan X. Di build v0.4 ketiganya sudah
+kami ganti dengan nama fiktif, yaitu Lumo, Reelr, dan Buzzline, supaya
+game tidak terkesan bekerja sama dengan platform tersebut. Cara kerja
+promosinya tidak berubah.</li>
+<li><strong>Nama NYXERON.</strong> Sebelum ada versi berbayar, kami akan
+mengecek nama ini di Pangkalan Data Kekayaan Intelektual (PDKI) milik
+DJKI supaya tidak bentrok dengan merek terdaftar.</li>
+</ul>
+<p>Build v0.4 juga sudah punya layar <strong>Credits</strong> (tombol di
+layar judul). Isinya nama tim, asal setiap aset, daftar font beserta
+lisensi OFL-nya, lisensi tools, rating, dan catatan privasi.</p>
+<p>Soal alat bantu: kami memakai AI coding assistant untuk membantu
+menulis sebagian kode. Semua model 3D, gambar, dan musik di game
+dihasilkan oleh kode dan script Blender yang kami tulis dan periksa
+sendiri, bukan dari generator gambar, model 3D, atau musik AI, dan bukan
+aset unduhan. Hal ini juga kami cantumkan di kolom AI disclosure pada
+halaman itch.io.</p>
+<h2 id="3-etika-tema-dewasa-tanpa-menjebak-pemain">3. Etika: tema dewasa
+tanpa menjebak pemain</h2>
+<p><strong>Tema alkohol.</strong> Inti game adalah menjalankan bisnis
+nightclub, jadi menjual minuman beralkohol tidak bisa dihindari. Kami
+tidak menjadikannya sesuatu yang glamor tanpa risiko. Dalam aturan
+game:</p>
+<ul>
+<li>Tamu yang terlalu banyak minum menjadi rowdy, lalu bisa berkelahi.
+Safety dan Reputation turun kalau security terlambat.</li>
+<li>Club wajib punya Liquor License. Tiga pelanggaran berarti club
+ditutup.</li>
+<li>Soft drink selalu tersedia, dan tidak ada merek minuman asli di
+dalam game.</li>
+<li>Perkelahian hanya ditampilkan sebagai ikon dan peringatan, tanpa
+kekerasan grafis.</li>
+</ul>
+<p><strong>Rating usia.</strong> Kami memberi rating mandiri 18+ dengan
+mengacu pada Indonesia Game Rating System (Permenkominfo No. 2 Tahun
+2024), karena game ini menampilkan penjualan dan konsumsi minuman
+beralkohol. Di build v0.4, layar judul sudah menampilkan label 18+
+beserta ringkasan kontennya, dan halaman itch.io memuat peringatan
+konten yang sama.</p>
+<p><strong>Gambar 2.</strong> Layar judul v0.4 dengan label 18+ dan
+ringkasan konten di kiri bawah, plus tombol Credits.</p>
+<p><strong>Gambar 3.</strong> Layar Credits: tim, asal aset, lisensi
+font, rating, dan privasi.</p>
+<p><strong>Desain tanpa dark pattern.</strong> Tidak ada loot box,
+gacha, iklan, atau timer yang memaksa pemain kembali. CEO Energy adalah
+aturan harian di dalam cerita, selalu terisi ulang di hari berikutnya,
+dan tidak bisa dibeli dengan uang.</p>
+<p><strong>Representasi.</strong> Segmen tamu (Locals, Gen-Z, Urban 25+,
+Community, Premium) dibedakan oleh selera musik dan minuman, bukan oleh
+suku, agama, atau gender.</p>
+<h2 id="4-data-pemain-tidak-ada-yang-kami-kumpulkan">4. Data pemain:
+tidak ada yang kami kumpulkan</h2>
+<table>
+<thead>
+<tr>
+<th>Pertanyaan</th>
+<th>Jawaban</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perlu akun atau login?</td>
+<td>Tidak</td>
+</tr>
+<tr>
+<td>Ada analytics, iklan, atau cookie dari game?</td>
+<td>Tidak ada</td>
+</tr>
+<tr>
+<td>Data apa yang disimpan?</td>
+<td>Hanya save game (uang, reputasi, hari, nama club) di localStorage
+browser pemain</td>
+</tr>
+<tr>
+<td>Dikirim ke server?</td>
+<td>Tidak. Game tidak melakukan request jaringan sama sekali, font pun
+dibundel dan tidak diambil dari Google Fonts</td>
+</tr>
+<tr>
+<td>Bagaimana menghapusnya?</td>
+<td>Mulai minggu baru menimpa save lama, atau hapus data situs di
+pengaturan browser</td>
+</tr>
+</tbody>
+</table>
+<p>Halaman game dihosting oleh itch.io, yang punya kebijakan privasinya
+sendiri. Dari dashboard itch.io kami hanya melihat angka agregat seperti
+jumlah view, play, dan download, tanpa identitas pemain.</p>
+<p><strong>Data playtest.</strong> Untuk playtest, kami meminta
+persetujuan peserta sebelum mencatat apa pun. Setiap peserta diberi kode
+anonim (P1, P2, dan seterusnya). Spreadsheet yang dibagikan hanya berisi
+kode dan angka. Kami tidak memuat nama asli atau foto wajah di devlog,
+dan catatan nama peserta hanya disimpan oleh tim, lalu dihapus setelah
+semester selesai. Prinsip ini kami ambil dari UU No. 27 Tahun 2022
+tentang Pelindungan Data Pribadi.</p>
+<p>Kalau nanti kami menambah leaderboard atau analytics, fitur itu
+bersifat opt-in, tidak meminta data pribadi, dan akan kami umumkan lebih
+dulu lewat devlog.</p>
+<h2 id="5-model-bisnis">5. Model bisnis</h2>
+<table>
+<thead>
+<tr>
+<th>Tahap</th>
+<th>Harga</th>
+<th>Alasan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sekarang (prototype kuliah)</td>
+<td>Gratis</td>
+<td>Fokus mendapat pemain dan masukan</td>
+</tr>
+<tr>
+<td>v1.0 demo publik</td>
+<td>Gratis dengan opsi pay what you want</td>
+<td>Pemain yang suka bisa mendukung, tanpa paksaan</td>
+</tr>
+<tr>
+<td>Versi lengkap (kalau minat terbukti)</td>
+<td>Sekali bayar, sekitar US$2,99</td>
+<td>Harga wajar untuk game browser indie, demo tetap gratis</td>
+</tr>
+</tbody>
+</table>
+<p>Indikator "minat terbukti" yang kami pakai: dalam dua bulan setelah
+v1.0, halaman game mencapai minimal 500 play dan ada masukan aktif di
+kolom komentar. Kalau belum tercapai, game tetap gratis dan kami fokus
+memperbaiki demo.</p>
+<p>Biaya publikasi kami hampir nol. Upload ke itch.io gratis, dan dari
+setiap penjualan itch.io mengambil bagian yang bisa diatur kreator
+(bawaan 10%) ditambah biaya pemroses pembayaran. Biaya terbesar kami
+adalah waktu tim.</p>
+<p><strong>Yang tidak akan ada:</strong> iklan, pembelian dalam game,
+loot box, dan pay to win.</p>
+<p><strong>Soal Web3.</strong> Rencana awal kami (di GDD dan plan
+pengembangan) sempat memuat token $NYX dan Venue NFT. Setelah menyusun
+canvas ini, kami memutuskan fitur itu tidak masuk ke build publik. Aset
+kripto di Indonesia diawasi OJK dan tidak sah sebagai alat pembayaran,
+token yang punya nilai uang bisa mendorong pemain berspekulasi, dan
+fitur itu tidak menambah keseruan inti game. Web3 tetap menjadi bahan
+riset terpisah, di luar game yang kami rilis untuk publik.</p>
+<h2 id="6-platform-dan-distribusi">6. Platform dan distribusi</h2>
+<ul>
+<li><strong>itch.io (HTML5)</strong> adalah platform utama: tanpa biaya
+upload, bisa langsung dimainkan di browser, dan sudah kami pakai sejak
+Tugas 03.</li>
+<li><strong>Steam</strong> baru kami pertimbangkan setelah v1.0
+menunjukkan minat, karena butuh biaya Steam Direct US$100 per judul dan
+build desktop terpisah.</li>
+<li><strong>App store mobile</strong> belum kami tuju, karena tema 18+
+dan biaya akun developer.</li>
+</ul>
+<h2 id="7-pemasaran-dan-komunitas">7. Pemasaran dan komunitas</h2>
+<ul>
+<li>Devlog rutin di itch.io setiap ada perubahan besar.</li>
+<li>GIF pendek momen yang paling mudah dipahami: DROP tepat di beat dan
+security AI yang melerai keributan.</li>
+<li>Showcase di kampus dan di komunitas game developer Indonesia.</li>
+<li>Masukan pemain dikumpulkan lewat kolom komentar itch.io dan dijawab
+di devlog berikutnya.</li>
+</ul>
+<h2 id="8-rencana-rilis">8. Rencana rilis</h2>
+<table>
+<thead>
+<tr>
+<th>Versi</th>
+<th>Waktu</th>
+<th>Isi</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.3</td>
+<td>November 2026</td>
+<td>AI security dan balancing, playable di itch.io</td>
+<td>Sudah rilis</td>
+</tr>
+<tr>
+<td>v0.4</td>
+<td>Desember 2026 (Pertemuan 15)</td>
+<td>Layar Credits, label 18+, nama promo fiktif, tampilan UI baru</td>
+<td>Selesai</td>
+</tr>
+<tr>
+<td>v0.5</td>
+<td>Desember 2026</td>
+<td>Club 3D real-time, karakter dan furnitur dari script Blender</td>
+<td>Selesai</td>
+</tr>
+<tr>
+<td>v0.5</td>
+<td>Januari 2027 (UAS)</td>
+<td>Refinement lanjutan berdasarkan hasil playtest</td>
+<td>Rencana</td>
+</tr>
+<tr>
+<td>v1.0 demo</td>
+<td>Februari 2027</td>
+<td>Demo publik gratis dengan pay what you want</td>
+<td>Rencana</td>
+</tr>
+<tr>
+<td>Evaluasi</td>
+<td>Maret sampai April 2027</td>
+<td>Cek angka itch.io, putuskan versi lengkap</td>
+<td>Rencana</td>
+</tr>
+</tbody>
+</table>
+<p>Rencana ini kami buat realistis untuk tim tiga orang yang masih
+kuliah. Scope v1.0 dikunci: tiga club, satu minggu permainan, tanpa
+multiplayer dan tanpa Web3. Ide baru masuk daftar setelah v1.0, bukan
+sebelumnya.</p>
+<h2 id="bonus-dari-2d-ke-3d-di-v05">Bonus: dari 2D ke 3D di v0.5</h2>
+<p>Sambil mengerjakan poin-poin di atas, kami merombak tampilan. Di
+v0.4, UI berganti ke panel gelap transparan dengan satu warna aksen
+pink. Di v0.5, venue yang tadinya digambar 2D dengan karakter
+kotak-kotak kami ganti menjadi club 3D real-time (three.js) seluas 27 x
+21 meter. Karakternya manusia ber-rig dengan animasi jalan, dansa
+mengikuti beat, duduk, melayani di bar, DJ, berkelahi, dan menenangkan
+tamu. Furniturnya juga lengkap: bar dengan botol, sofa, meja marmer, DJ
+booth, speaker, dan lampu. Semua model dibangun dengan script Blender
+buatan kami, dan pratinjaunya dirender di layanan render Oyen. Pemain
+bisa zoom dan memutar kamera. Logika game tidak berubah, jadi semua tes
+simulasi tetap lolos.</p>
+<p><strong>Gambar 4.</strong> Club 3D v0.5 di malam hari: crowd berdansa
+di lantai LED, bar, lounge, dan moving head.</p>
+<p><strong>Gambar 5.</strong> Karakter dan furnitur hasil script
+Blender, dirender di Oyen Render.</p>
+<h2 id="9-risiko-dan-mitigasi">9. Risiko dan mitigasi</h2>
+<table>
+<thead>
+<tr>
+<th>Risiko</th>
+<th>Mitigasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tema alkohol dianggap mempromosikan minum</td>
+<td>Rating 18+, peringatan konten, dan konsekuensi jelas di
+gameplay</td>
+</tr>
+<tr>
+<td>Klaim merek dari nama platform atau nama game</td>
+<td>Nama promo fiktif, cek PDKI sebelum versi berbayar</td>
+</tr>
+<tr>
+<td>Jadwal molor karena tim kecil dan sambil kuliah</td>
+<td>Scope v1.0 dikunci, fitur baru ditunda</td>
+</tr>
+<tr>
+<td>Game sepi pemain</td>
+<td>Demo gratis lebih dulu, baru menjual kalau indikator tercapai</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checklist-sebelum-rilis-publik-v10">Checklist sebelum rilis
+publik v1.0</h2>
+<p>Sudah selesai di v0.4:</p>
+<ul>
+<li>Layar Credits berisi tim, asal aset, dan lisensi font</li>
+<li>Label 18+ dan ringkasan konten di layar judul</li>
+<li>Nama promo diganti nama fiktif (Lumo, Reelr, Buzzline)</li>
+<li>Peringatan konten dan catatan privasi di deskripsi halaman
+itch.io</li>
+</ul>
+<p>Masih harus dikerjakan sebelum v1.0:</p>
+<ul>
+<li>Cek nama NYXERON di PDKI</li>
+<li>Pricing itch.io diubah ke pay what you want</li>
+</ul>
+<p>Kelompok Empuy: Yeheskiel Yunus Tame, Gabriel Sachio Atmadjaja,
+Benedictus Karol Wojtyfa Putra Santoso</p>

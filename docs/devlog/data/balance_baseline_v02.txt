@@ -1,0 +1,9 @@
+┌──────────┬─────────┬──────────┬────────┬───────────┬────────┐
+│ (index)  │ victory │ survived │ defeat │ avgProfit │ avgRep │
+├──────────┼─────────┼──────────┼────────┼───────────┼────────┤
+│ smart    │ 200     │ 0        │ 0      │ 10121     │ 68     │
+│ mismatch │ 0       │ 200      │ 0      │ 10714     │ 53     │
+│ idle     │ 0       │ 41       │ 159    │ -3562     │ 0      │
+└──────────┴─────────┴──────────┴────────┴───────────┴────────┘
+✔ a full week ends with an outcome and 7 or fewer reports (14.588416ms)
+✔ same seed = same week (deterministic), and a JSON save resumes identically (15.588ms)

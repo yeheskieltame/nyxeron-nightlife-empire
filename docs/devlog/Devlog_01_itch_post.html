@@ -1,0 +1,62 @@
+<h2 id="1-identitas-proyek">1. Identitas proyek</h2>
+<ul>
+<li><strong>Nama game:</strong> NYXERON: Nightlife Empire</li>
+<li><strong>Genre:</strong> simulasi manajemen bisnis</li>
+<li><strong>Platform:</strong> browser (HTML5)</li>
+<li><strong>Engine:</strong> TypeScript + Vite (Canvas 2D)</li>
+<li><strong>Versi:</strong> v0.2 Functional Prototype</li>
+<li><strong>Kelompok Empuy:</strong> Yeheskiel Yunus Tame (71220903), Gabriel Sachio Atmadjaja (71231052), Benedictus Karol Wojtyfa Putra Santoso (71231054)</li>
+</ul>
+<h2 id="2-ringkasan-pengembangan">2. Ringkasan pengembangan</h2>
+<p>Tujuan sprint ini adalah membuat conceptual prototype UTS (satu malam saja) menjadi game yang bisa dimainkan dari awal sampai menang atau kalah. Perubahan utama dari GDD: game sekarang berjalan 7 hari sesuai challenge flow minggu pertama, ada mekanik melayani minuman langsung di bar, dan engine diganti dari Unity ke HTML5 supaya bisa langsung dimainkan di itch.io.</p>
+<h2 id="3-core-mechanics">3. Core mechanics</h2>
+<ul>
+<li><strong>Persiapan siang:</strong> pemain punya 5 energy untuk order stok, booking DJ, promosi, dan izin. Setiap aksi memakai 1 energy dan uang.</li>
+<li><strong>Crowd matching:</strong> setiap promo mendatangkan tamu dengan selera musik tertentu. Kalau genre DJ cocok, kepuasan tamu naik. Kalau tidak cocok, kepuasan turun.</li>
+<li><strong>Bar:</strong> tamu antre dengan balon minuman. Bartender melayani otomatis, dan pemain bisa klik balon untuk melayani sendiri (tip +15%). Stok berkurang setiap ada penjualan.</li>
+<li><strong>Fight dan inspeksi:</strong> fight harus ditangani dalam 15 menit game. Inspektur memeriksa izin, dan setiap pelanggaran memberi denda serta strike.</li>
+<li><strong>Kondisi akhir:</strong> menang kalau di akhir hari ke-7 Reputation ≥ 60 dan tanpa pelanggaran. Kalah kalau dapat 3 strike, Reputation 0, atau 3 hari berturut-turut berutang.</li>
+</ul>
+<h2 id="4-gameplay-loop">4. Gameplay loop</h2>
+<p>Siang di office (atur stok, DJ, promo, staf, izin), lalu buka club. Malam berjalan real-time (layani bar, tangani fight dan stok habis), lalu muncul Night Report. Siklus ini diulang 7 hari sampai muncul hasil Victory, Survived, atau Defeat.</p>
+<h2 id="5-uiux-dan-fitur">5. UI/UX dan fitur</h2>
+<p>Venue tampil penuh di layar dengan HUD di atasnya: resource di atas, checklist misi harian di kiri, dan dock tombol aksi di bawah. Menu office terbuka sebagai jendela popup. Saat malam ada notifikasi alert, panel stok, dan tombol kecepatan. Kontrol keyboard: Space untuk pause, 1/2/3 untuk kecepatan, Q untuk happy hour, M untuk musik.</p>
+<p>Batasan: baru Level 4 yang bisa dimainkan, dan tampilan dirancang untuk desktop.</p>
+<h2 id="6-evidence">6. Evidence</h2>
+<p><strong>Gambar 1.</strong> Siang hari: HUD, checklist misi, dan dock aksi.</p>
+<p><strong>Gambar 2.</strong> Memilih DJ beserta persentase kecocokan dengan crowd.</p>
+<p><strong>Gambar 3.</strong> Malam berjalan: tamu antre di bar dengan balon minuman.</p>
+<p><strong>Gambar 4.</strong> Night Report dengan bintang, skor, dan struk.</p>
+<p><strong>Gambar 5.</strong> Layar Victory di akhir minggu.</p>
+<h2 id="7-testing-awal">7. Testing awal</h2>
+<table>
+<thead>
+<tr>
+<th>Skenario</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main dengan strategi baik (DJ cocok dengan promo, izin diperpanjang, stok cukup)</td>
+<td>Menang di hari ke-7</td>
+</tr>
+<tr>
+<td>Promo dan genre DJ tidak cocok</td>
+<td>Tidak menang karena Reputation tidak sampai 60</td>
+</tr>
+<tr>
+<td>Pemain pasif (tanpa DJ, promo, dan izin)</td>
+<td>Kalah sebelum minggu selesai</td>
+</tr>
+</tbody>
+</table>
+<p>Pengujian dilakukan dengan bot yang memainkan 200 minggu per skenario, ditambah playthrough langsung di browser.</p>
+<p>Bug yang ditemukan dan sudah diperbaiki: antrean bar tidak pernah terlihat karena pesanan langsung dilayani, dan beberapa karakter tergambar di belakang meja bar. Kendala yang masih ada: game mungkin terlalu mudah untuk pemain berpengalaman, dan belum diuji dengan pemain di luar kelompok.</p>
+<h2 id="8-catatan-proses">8. Catatan proses</h2>
+<ul>
+<li><strong>Yeheskiel:</strong> sistem simulasi, build, dan publikasi itch.io.</li>
+<li><strong>Gabriel:</strong> UI/UX dan feedback visual.</li>
+<li><strong>Benedictus:</strong> challenge flow 7 hari, balancing, dan testing.</li>
+</ul>
+<p>Rencana berikutnya: playtest dengan pemain lain, menyeimbangkan tingkat kesulitan, dan menambah aturan venue disegel pada pelanggaran kedua.</p>

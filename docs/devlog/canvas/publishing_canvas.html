@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>NYXERON Publishing Strategy Canvas</title>
+<!-- Render: Chrome headless, 1920x1200 -> publishing_canvas.png (see itch_page_setup.md, Tugas 06) -->
+<style>
+/* Same look as the v0.4 game UI: near-black, hairlines, one pink accent, serif headings. */
+@font-face { font-family: Inter; src: url(../../../fonts/inter-latin-wght-normal.woff2); font-weight: 100 900; }
+@font-face { font-family: Serif; src: url(../../../fonts/instrument-serif-latin-400-normal.woff2); }
+@font-face { font-family: Serif; src: url(../../../fonts/instrument-serif-latin-400-italic.woff2); font-style: italic; }
+:root { --bg: #07070b; --ink: #f4f1ea; --dim: rgba(244,241,234,.64); --mute: rgba(244,241,234,.42); --line: rgba(255,255,255,.09); --accent: #f95a99; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1200px; background: var(--bg); color: var(--ink); font: 450 19.5px/1.42 Inter, sans-serif; letter-spacing: -.005em; padding: 0 64px 52px;
+  background-image: radial-gradient(1000px 520px at 88% -12%, rgba(249,90,153,.16), transparent 70%); -webkit-font-smoothing: antialiased; }
+.marquee { height: 40px; margin: 0 -64px 30px; display: flex; align-items: center; gap: 26px; padding: 0 64px; background: #0a0e1a; border-bottom: 1px solid var(--line); font: 550 13px/1 Inter; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.82); white-space: nowrap; overflow: hidden; }
+.marquee i { width: 7px; height: 7px; background: var(--accent); flex: none; }
+header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+h1 { font: 400 62px/.95 Serif, serif; letter-spacing: -.015em; }
+h1 em { font-style: italic; color: var(--accent); }
+.meta { font: 450 16px/1.6 Inter; color: var(--mute); text-align: right; }
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 0; height: 950px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.b { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 20px 26px; overflow: hidden; }
+.b h2 { display: flex; flex-direction: column-reverse; gap: 8px; font: 400 32px/1 Serif, serif; letter-spacing: -.01em; margin-bottom: 8px; }
+.b h2 i { font: 600 12px/1 Inter; font-style: normal; letter-spacing: .2em; color: var(--accent); }
+ul { list-style: none; padding: 0; } li { padding: 4px 0 4px 20px; position: relative; color: var(--dim); }
+li::before { content: ''; position: absolute; left: 0; top: 14px; width: 6px; height: 6px; background: var(--mute); }
+b { color: var(--ink); font-weight: 600; }
+.no { color: var(--ink); } .no::before { background: var(--accent); }
+.tl { display: grid; grid-template-columns: 120px 1fr; row-gap: 5px; color: var(--dim); }
+.tl span { font: 600 13px/2.1 Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.tl span:nth-of-type(2) { color: var(--accent); } .tl span:nth-of-type(2) + div { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="marquee">Veltra City<i></i>Rated 18+<i></i>No account, no ads, no tracking<i></i>Free on itch.io<i></i>Made by Kelompok Empuy<i></i>Veltra City<i></i>Rated 18+<i></i>No account, no ads, no tracking</div>
+<header>
+  <h1>NYXERON<br><em>Publishing Strategy Canvas</em></h1>
+  <div class="meta">Nightlife Empire, HTML5 di itch.io<br>Kelompok Empuy, Desain Game IT9063 UKDW<br>Desember 2026</div>
+</header>
+<div class="grid">
+  <div class="b" style="--c:var(--pink)"><h2>Produk &amp; Pemain <i>01</i></h2><ul>
+    <li>Business sim: kelola nightclub selama 1 minggu</li>
+    <li>Sesi 15 sampai 30 menit, main di browser</li>
+    <li>Pemain <b>18+</b> penggemar tycoon dan management</li>
+    <li>Desktop dan tablet, bahasa Inggris</li></ul></div>
+  <div class="b" style="--c:var(--cyan)"><h2>Legal &amp; Aset <i>02</i></h2><ul>
+    <li>Kode, model 3D (script Blender), musik: <b>buatan tim</b></li>
+    <li>Font: SIL Open Font License 1.1</li>
+    <li>three.js, Vite (MIT), TypeScript (Apache 2.0)</li>
+    <li>Kota, club, dan DJ fiktif</li>
+    <li>Promo pakai nama fiktif: Lumo, Reelr, Buzzline</li></ul></div>
+  <div class="b" style="--c:var(--yellow)"><h2>Etika &amp; Konten <i>03</i></h2><ul>
+    <li>Tema alkohol: mabuk berujung fight, Safety turun, izin wajib</li>
+    <li>Rating mandiri <b>18+</b> (IGRS), label di layar judul</li>
+    <li class="no">Tanpa loot box, gacha, iklan, timer FOMO</li>
+    <li>Energy reset harian, tidak bisa dibeli</li></ul></div>
+  <div class="b" style="--c:var(--green)"><h2>Data Pemain <i>04</i></h2><ul>
+    <li><b>Tanpa akun</b>, login, analytics, cookie dari game</li>
+    <li>Save hanya di localStorage browser pemain</li>
+    <li>Tidak ada data yang dikirim ke server kami</li>
+    <li>Playtest: persetujuan, kode P1, P2, dst., tanpa wajah</li>
+    <li>Acuan: UU No. 27 Tahun 2022 (PDP)</li></ul></div>
+  <div class="b" style="--c:var(--violet)"><h2>Model Bisnis <i>05</i></h2><ul>
+    <li>Sekarang: <b>gratis</b> (prototype kuliah)</li>
+    <li>v1.0 demo: gratis + pay what you want</li>
+    <li>Jika minat terbukti: versi lengkap premium sekali bayar (US$2,99)</li>
+    <li class="no">Token, NFT, wallet: tidak masuk build publik</li></ul></div>
+  <div class="b" style="--c:var(--cyan)"><h2>Platform <i>06</i></h2><ul>
+    <li><b>itch.io HTML5</b>: tanpa biaya upload, langsung main</li>
+    <li>Steam (US$100 per judul) setelah ada bukti minat</li>
+    <li>App store belum: tema 18+ dan biaya akun developer</li></ul></div>
+  <div class="b" style="--c:var(--pink)"><h2>Pemasaran <i>07</i></h2><ul>
+    <li>Devlog rutin di itch.io</li>
+    <li>GIF pendek DROP on beat dan security AI</li>
+    <li>Showcase kampus dan komunitas game dev Indonesia</li>
+    <li>Masukan lewat komentar itch.io</li></ul></div>
+  <div class="b" style="--c:var(--yellow)"><h2>Rencana Rilis <i>08</i></h2><div class="tl">
+    <span>Nov 2026</span><div>v0.3 AI &amp; balancing (rilis)</div>
+    <span>Des 2026</span><div>v0.4 + v0.5: credits, 18+, club 3D</div>
+    <span>Jan 2027</span><div>v0.5 build UAS, refinement playtest</div>
+    <span>Feb 2027</span><div>v1.0 demo publik gratis + PWYW</div>
+    <span>Mar 2027</span><div>Evaluasi angka itch, putuskan versi lengkap</div></div></div>
+  <div class="b" style="--c:var(--red)"><h2>Risiko &amp; Mitigasi <i>09</i></h2><ul>
+    <li>Tema alkohol disalahpahami: rating 18+, peringatan, konsekuensi di gameplay</li>
+    <li>Klaim merek: nama fiktif, cek PDKI sebelum versi berbayar</li>
+    <li>Tim 3 orang, sambil kuliah: scope v1.0 dikunci</li>
+    <li>Sepi pemain: demo gratis dulu, baru jual</li></ul></div>
+</div>
+</body>
+</html>

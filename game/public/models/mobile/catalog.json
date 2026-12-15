@@ -1,0 +1,721 @@
+{
+ "bodies": {
+  "female": {
+   "anims": [
+    "Idle",
+    "Dance1",
+    "Dance2",
+    "Walk",
+    "Bartend",
+    "Cheer"
+   ],
+   "height": 1.612,
+   "materials": 1,
+   "scene": "models/mobile/female/body.glb",
+   "tris": 14860,
+   "walk_speed": 1.091
+  },
+  "male": {
+   "anims": [
+    "Idle",
+    "Dance1",
+    "Dance2",
+    "Walk",
+    "Bartend",
+    "Cheer"
+   ],
+   "height": 1.812,
+   "materials": 1,
+   "scene": "models/mobile/male/body.glb",
+   "tris": 14856,
+   "walk_speed": 1.091
+  }
+ },
+ "items": {
+  "female": {
+   "bottom": {
+    "jeans": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/bottom_jeans.glb",
+     "source": "MakeHuman clothes/female_casualsuit01",
+     "tris": 1712
+    },
+    "mini_skirt": {
+     "full_body": false,
+     "hide": [
+      131072,
+      8
+     ],
+     "hide_names": [
+      "LeftUpperLeg0",
+      "RightUpperLeg0"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/bottom_mini_skirt.glb",
+     "source": "generated",
+     "tris": 704
+    },
+    "pencil_skirt": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/bottom_pencil_skirt.glb",
+     "source": "MakeHuman clothes/female_elegantsuit01",
+     "tris": 728
+    },
+    "trousers": {
+     "full_body": false,
+     "hide": [
+      3932160,
+      240
+     ],
+     "hide_names": [
+      "LeftUpperLeg1",
+      "LeftUpperLeg2",
+      "LeftLowerLeg0",
+      "LeftLowerLeg1",
+      "RightUpperLeg1",
+      "RightUpperLeg2",
+      "RightLowerLeg0",
+      "RightLowerLeg1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/bottom_trousers.glb",
+     "source": "generated",
+     "tris": 2860
+    }
+   },
+   "earrings": {
+    "hoops": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/earrings_hoops.glb",
+     "source": "generated",
+     "tris": 672
+    }
+   },
+   "glasses": {
+    "frames": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/glasses_frames.glb",
+     "source": "generated",
+     "tris": 1320
+    }
+   },
+   "hair": {
+    "bob": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scalp": 0.8,
+     "scene": "models/mobile/female/hair_bob.glb",
+     "source": "MakeHuman hair/bob02",
+     "tris": 2248
+    },
+    "braid": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scalp": 0.9,
+     "scene": "models/mobile/female/hair_braid.glb",
+     "source": "MakeHuman hair/braid01",
+     "tris": 5518
+    },
+    "long": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scalp": 0.7,
+     "scene": "models/mobile/female/hair_long.glb",
+     "source": "MakeHuman hair/long01",
+     "tris": 4108
+    },
+    "ponytail": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scalp": 0.9,
+     "scene": "models/mobile/female/hair_ponytail.glb",
+     "source": "MakeHuman hair/ponytail01",
+     "tris": 5352
+    }
+   },
+   "necklace": {
+    "chain": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/necklace_chain.glb",
+     "source": "generated",
+     "tris": 602
+    }
+   },
+   "shoes": {
+    "boots": {
+     "full_body": false,
+     "hide": [
+      58720256,
+      3584
+     ],
+     "hide_names": [
+      "LeftFoot0",
+      "LeftFoot1",
+      "LeftToes0",
+      "RightFoot0",
+      "RightFoot1",
+      "RightToes0"
+     ],
+     "lift": 0.0179,
+     "materials": 1,
+     "scene": "models/mobile/female/shoes_boots.glb",
+     "source": "MakeHuman clothes/shoes03",
+     "tris": 3624
+    },
+    "loafers": {
+     "full_body": false,
+     "hide": [
+      58720256,
+      3584
+     ],
+     "hide_names": [
+      "LeftFoot0",
+      "LeftFoot1",
+      "LeftToes0",
+      "RightFoot0",
+      "RightFoot1",
+      "RightToes0"
+     ],
+     "lift": 0.0029,
+     "materials": 1,
+     "scene": "models/mobile/female/shoes_loafers.glb",
+     "source": "MakeHuman clothes/shoes01",
+     "tris": 2816
+    },
+    "sneakers": {
+     "full_body": false,
+     "hide": [
+      58720256,
+      3584
+     ],
+     "hide_names": [
+      "LeftFoot0",
+      "LeftFoot1",
+      "LeftToes0",
+      "RightFoot0",
+      "RightFoot1",
+      "RightToes0"
+     ],
+     "lift": 0.0103,
+     "materials": 1,
+     "scene": "models/mobile/female/shoes_sneakers.glb",
+     "source": "MakeHuman clothes/shoes05",
+     "tris": 2560
+    }
+   },
+   "top": {
+    "blouse": {
+     "full_body": false,
+     "hide": [
+      1946187782,
+      1
+     ],
+     "hide_names": [
+      "Hips1",
+      "Spine0",
+      "LeftUpperArm1",
+      "LeftUpperArm2",
+      "LeftLowerArm0",
+      "LeftLowerArm1",
+      "RightShoulder0",
+      "RightUpperArm1",
+      "RightUpperArm2",
+      "RightLowerArm0",
+      "RightLowerArm1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/top_blouse.glb",
+     "source": "MakeHuman clothes/female_elegantsuit01",
+     "tris": 3464
+    },
+    "camisole": {
+     "full_body": false,
+     "hide": [
+      2,
+      0
+     ],
+     "hide_names": [
+      "Hips1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/top_camisole.glb",
+     "source": "generated",
+     "tris": 2284
+    },
+    "dress": {
+     "full_body": true,
+     "hide": [
+      917505,
+      56
+     ],
+     "hide_names": [
+      "Hips0",
+      "LeftUpperLeg0",
+      "LeftUpperLeg1",
+      "LeftUpperLeg2",
+      "RightUpperLeg0",
+      "RightUpperLeg1",
+      "RightUpperLeg2"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/top_dress.glb",
+     "source": "generated",
+     "tris": 3864
+    },
+    "shirt": {
+     "full_body": false,
+     "hide": [
+      1946187782,
+      1
+     ],
+     "hide_names": [
+      "Hips1",
+      "Spine0",
+      "LeftUpperArm1",
+      "LeftUpperArm2",
+      "LeftLowerArm0",
+      "LeftLowerArm1",
+      "RightShoulder0",
+      "RightUpperArm1",
+      "RightUpperArm2",
+      "RightLowerArm0",
+      "RightLowerArm1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/top_shirt.glb",
+     "source": "generated",
+     "tris": 4620
+    }
+   },
+   "watch": {
+    "gold": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/female/watch_gold.glb",
+     "source": "generated",
+     "tris": 376
+    }
+   }
+  },
+  "male": {
+   "bottom": {
+    "jeans": {
+     "full_body": false,
+     "hide": [
+      0,
+      128
+     ],
+     "hide_names": [
+      "RightLowerLeg1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/bottom_jeans.glb",
+     "source": "MakeHuman clothes/male_casualsuit06",
+     "tris": 1712
+    },
+    "suit_trousers": {
+     "full_body": false,
+     "hide": [
+      3932160,
+      176
+     ],
+     "hide_names": [
+      "LeftUpperLeg1",
+      "LeftUpperLeg2",
+      "LeftLowerLeg0",
+      "LeftLowerLeg1",
+      "RightUpperLeg1",
+      "RightUpperLeg2",
+      "RightLowerLeg1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/bottom_suit_trousers.glb",
+     "source": "MakeHuman clothes/male_elegantsuit01",
+     "tris": 2626
+    },
+    "trousers": {
+     "full_body": false,
+     "hide": [
+      3932160,
+      240
+     ],
+     "hide_names": [
+      "LeftUpperLeg1",
+      "LeftUpperLeg2",
+      "LeftLowerLeg0",
+      "LeftLowerLeg1",
+      "RightUpperLeg1",
+      "RightUpperLeg2",
+      "RightLowerLeg0",
+      "RightLowerLeg1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/bottom_trousers.glb",
+     "source": "generated",
+     "tris": 2864
+    }
+   },
+   "earrings": {
+    "studs": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/earrings_studs.glb",
+     "source": "generated",
+     "tris": 60
+    }
+   },
+   "glasses": {
+    "frames": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/glasses_frames.glb",
+     "source": "generated",
+     "tris": 1320
+    }
+   },
+   "hair": {
+    "afro": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scalp": 1.0,
+     "scene": "models/mobile/male/hair_afro.glb",
+     "source": "MakeHuman hair/afro01",
+     "tris": 2192
+    },
+    "crop": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scalp": 1.0,
+     "scene": "models/mobile/male/hair_crop.glb",
+     "source": "MakeHuman hair/short04",
+     "tris": 1050
+    },
+    "short": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scalp": 1.0,
+     "scene": "models/mobile/male/hair_short.glb",
+     "source": "MakeHuman hair/short02",
+     "tris": 3344
+    }
+   },
+   "necklace": {
+    "chain": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/necklace_chain.glb",
+     "source": "generated",
+     "tris": 602
+    }
+   },
+   "shoes": {
+    "boots": {
+     "full_body": false,
+     "hide": [
+      58720256,
+      3584
+     ],
+     "hide_names": [
+      "LeftFoot0",
+      "LeftFoot1",
+      "LeftToes0",
+      "RightFoot0",
+      "RightFoot1",
+      "RightToes0"
+     ],
+     "lift": 0.0261,
+     "materials": 1,
+     "scene": "models/mobile/male/shoes_boots.glb",
+     "source": "MakeHuman clothes/shoes03",
+     "tris": 3624
+    },
+    "loafers": {
+     "full_body": false,
+     "hide": [
+      58720256,
+      3584
+     ],
+     "hide_names": [
+      "LeftFoot0",
+      "LeftFoot1",
+      "LeftToes0",
+      "RightFoot0",
+      "RightFoot1",
+      "RightToes0"
+     ],
+     "lift": 0.0036,
+     "materials": 1,
+     "scene": "models/mobile/male/shoes_loafers.glb",
+     "source": "MakeHuman clothes/shoes04",
+     "tris": 2816
+    },
+    "sneakers": {
+     "full_body": false,
+     "hide": [
+      58720256,
+      3584
+     ],
+     "hide_names": [
+      "LeftFoot0",
+      "LeftFoot1",
+      "LeftToes0",
+      "RightFoot0",
+      "RightFoot1",
+      "RightToes0"
+     ],
+     "lift": 0.0176,
+     "materials": 1,
+     "scene": "models/mobile/male/shoes_sneakers.glb",
+     "source": "MakeHuman clothes/shoes05",
+     "tris": 2560
+    }
+   },
+   "top": {
+    "blazer": {
+     "full_body": false,
+     "hide": [
+      1677750814,
+      1
+     ],
+     "hide_names": [
+      "Hips1",
+      "Spine0",
+      "Chest0",
+      "UpperChest0",
+      "LeftShoulder0",
+      "LeftUpperArm2",
+      "LeftLowerArm0",
+      "LeftLowerArm1",
+      "RightShoulder0",
+      "RightUpperArm2",
+      "RightLowerArm0",
+      "RightLowerArm1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/top_blazer.glb",
+     "source": "MakeHuman clothes/male_elegantsuit01",
+     "tris": 8999
+    },
+    "shirt": {
+     "full_body": false,
+     "hide": [
+      1946188318,
+      1
+     ],
+     "hide_names": [
+      "Hips1",
+      "Spine0",
+      "Chest0",
+      "UpperChest0",
+      "LeftShoulder0",
+      "LeftUpperArm1",
+      "LeftUpperArm2",
+      "LeftLowerArm0",
+      "LeftLowerArm1",
+      "RightShoulder0",
+      "RightUpperArm1",
+      "RightUpperArm2",
+      "RightLowerArm0",
+      "RightLowerArm1"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/top_shirt.glb",
+     "source": "generated",
+     "tris": 4650
+    },
+    "tee": {
+     "full_body": false,
+     "hide": [
+      67109406,
+      0
+     ],
+     "hide_names": [
+      "Hips1",
+      "Spine0",
+      "Chest0",
+      "UpperChest0",
+      "LeftShoulder0",
+      "RightShoulder0"
+     ],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/top_tee.glb",
+     "source": "MakeHuman clothes/male_casualsuit06",
+     "tris": 5456
+    }
+   },
+   "watch": {
+    "gold": {
+     "full_body": false,
+     "hide": [
+      0,
+      0
+     ],
+     "hide_names": [],
+     "lift": 0.0,
+     "materials": 1,
+     "scene": "models/mobile/male/watch_gold.glb",
+     "source": "generated",
+     "tris": 376
+    }
+   }
+  }
+ },
+ "regions": [
+  "Hips0",
+  "Hips1",
+  "Spine0",
+  "Chest0",
+  "UpperChest0",
+  "UpperChest1",
+  "Neck0",
+  "Neck1",
+  "Head0",
+  "LeftShoulder0",
+  "LeftUpperArm0",
+  "LeftUpperArm1",
+  "LeftUpperArm2",
+  "LeftLowerArm0",
+  "LeftLowerArm1",
+  "LeftLowerArm2",
+  "LeftHand0",
+  "LeftUpperLeg0",
+  "LeftUpperLeg1",
+  "LeftUpperLeg2",
+  "LeftLowerLeg0",
+  "LeftLowerLeg1",
+  "LeftLowerLeg2",
+  "LeftFoot0",
+  "LeftFoot1",
+  "LeftToes0",
+  "RightShoulder0",
+  "RightUpperArm0",
+  "RightUpperArm1",
+  "RightUpperArm2",
+  "RightLowerArm0",
+  "RightLowerArm1",
+  "RightLowerArm2",
+  "RightHand0",
+  "RightUpperLeg0",
+  "RightUpperLeg1",
+  "RightUpperLeg2",
+  "RightLowerLeg0",
+  "RightLowerLeg1",
+  "RightLowerLeg2",
+  "RightFoot0",
+  "RightFoot1",
+  "RightToes0"
+ ]
+}
