@@ -253,8 +253,6 @@ h1, h2, h3, p { margin: 0; }
 .nowplay b { display: block; font: 600 13px/1.2 var(--ui); } .nowplay small { color: var(--mute); font-size: 11px; }
 .banner-alert { position: fixed; top: 84px; left: 50%; transform: translateX(-50%); padding: 10px 16px; display: flex; gap: 10px; align-items: center; border-radius: 12px; background: rgba(246,198,107,.12); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid rgba(246,198,107,.45); color: var(--yellow); font: 600 13px/1.2 var(--ui); }
 .banner-alert svg { width: 16px; height: 16px; }
-.stagetip { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); display: flex; gap: 16px; font-size: 11px; color: var(--dim); pointer-events: none; text-shadow: 0 1px 8px #000; }
-.stagetip span { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ---------- results screen ---------- */
 .results { position: fixed; inset: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; gap: 20px; padding: 84px 14px 24px; background: rgba(4,4,8,.45); flex-wrap: wrap; }
@@ -363,7 +361,7 @@ h1, h2, h3, p { margin: 0; }
 .pulsew .heart svg { width: 26px; height: 26px; fill: currentColor; stroke: none; }
 .pulsew .pv b { font: 400 30px/1 var(--display); color: var(--ink); }
 .pulsew .pv small { display: block; font-size: 10px; color: var(--mute); white-space: nowrap; margin-top: 2px; } .pulsew .pv small span { color: var(--z); font-weight: 600; }
-.zbar { position: relative; display: block; width: 110px; height: 3px; margin-top: 7px; border-radius: 2px; background: linear-gradient(90deg, var(--blue) 0 40%, var(--green) 40% 72%, var(--red) 72%); opacity: .85; }
+.zbar { position: relative; display: block; width: 110px; height: 3px; margin-top: 7px; border-radius: 2px; background: linear-gradient(90deg, var(--blue) 0 40%, var(--green) 40% 80%, var(--red) 80%); opacity: .85; }
 .zbar i { position: absolute; top: -4px; width: 2px; height: 11px; margin-left: -1px; border-radius: 1px; background: #fff; box-shadow: 0 0 6px #fff; transition: left .5s var(--ease); }
 .dropbtn { position: relative; width: 66px; height: 66px; border-radius: 50%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   background: var(--accent); color: #fff; box-shadow: 0 0 34px -4px rgba(249,90,153,.75); transition: transform .1s var(--ease), background .15s; touch-action: manipulation; }
@@ -387,7 +385,7 @@ h1, h2, h3, p { margin: 0; }
   .opengo { bottom: 86px; right: 8px; } .opengo .btn.xl { height: 46px; font-size: 14px; padding: 0 18px; }
   .modal { padding: 8px 6px 90px; } .suppliers, .staff, .tiles { grid-template-columns: 1fr; } .djs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .drink { grid-template-columns: 40px 1fr auto; } .drink .gauge { grid-column: 1 / -1; grid-row: 2; } .drink .qty { grid-column: 3; grid-row: 1; } .drink .unit { display: none; }
-  .alertstack { top: auto; bottom: 96px; width: auto; right: 8px; max-height: 30vh; } .monitors { display: none; } .stagetip { display: none; }
+  .alertstack { top: auto; bottom: 96px; width: auto; right: 8px; max-height: 30vh; } .monitors { display: none; }
   .results { padding-top: 120px; } .receipt { transform: none; }
   .title { align-items: flex-end; background: linear-gradient(0deg, rgba(7,7,11,.96) 45%, rgba(7,7,11,.4) 80%, transparent); }
 }
@@ -498,3 +496,10 @@ h1, h2, h3, p { margin: 0; }
 .doors ul { margin: 4px 0 6px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); }
 /* AI-P4: the Order button was below the fold; the cart now sticks to the bottom of the Stock window */
 .window .body > .cart { position: sticky; bottom: -20px; z-index: 2; background: rgba(16,16,23,.97); box-shadow: 0 -12px 24px -8px rgba(0,0,0,.6); }
+.beatdots { display: grid; grid-template-columns: repeat(2, 6px); gap: 4px; }
+.beatdots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.16); }
+.beatdots i.on { background: #fff; box-shadow: 0 0 8px #fff; }
+.wardrobe .seg { align-self: flex-start; }
+.wardrobe .foot .btn.xl { flex: 1 0 100%; }
+.toast.low { top: auto; bottom: 200px; animation: toastlow .3s var(--ease); }
+@keyframes toastlow { from { transform: translate(-50%, 8px); opacity: 0; } }

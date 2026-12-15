@@ -14,6 +14,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DATA } from './sim.ts';
 import type { BarOrder, ClubId, DrinkId, Guard, Guest, Sale, SegId, TalentId } from './sim.ts';
@@ -42,7 +43,7 @@ export const DRINKCOL: Record<DrinkId, string> = { beer: '#ffc24b', vodka: '#bfe
 export const GENRE: Record<string, string> = { 'Hip-hop': '#ff7a45', House: '#4cc9f0', EDM: '#f25cc1', Techno: '#9b7bff' };
 const lk = (body: CharLook['body'], hair: string, hairColor: string, top: string, topTint: string, bottom: string, shoes: string, acc: string[] = []): CharLook => ({ body, hair, hairColor, top, topTint, bottom, shoes, acc });
 export const DJLOOK: Record<TalentId, { skin: string; hair: string; shirt: string; look: CharLook }> = {
-  kalu: { skin: '#8d5a3b', hair: '#1c1c1c', shirt: GENRE['Hip-hop'], look: lk('male', 'afro', '#1c1c1c', 'tee', GENRE['Hip-hop'], 'jeans', 'sneakers', ['necklace_chain', 'watch_gold']) },
+  kalu: { skin: '#8d5a3b', hair: '#1c1c1c', shirt: GENRE['Hip-hop'], look: lk('male', 'afro', '#1c1c1c', 'tee', '#1d1d22', 'jeans', 'sneakers', ['necklace_chain', 'watch_gold']) },
   mira: { skin: '#e2b48f', hair: '#2b1a12', shirt: GENRE.House, look: lk('female', 'ponytail', '#2b1a12', 'camisole', GENRE.House, 'jeans', 'boots', ['earrings_hoops']) },
   rhea: { skin: '#f0c7a5', hair: '#f25cc1', shirt: GENRE.EDM, look: lk('female', 'long', '#f25cc1', 'dress', '#1d1d22', '', 'boots', ['glasses_frames']) },
   orion: { skin: '#c58c63', hair: '#111', shirt: GENRE.Techno, look: lk('male', 'crop', '#111111', 'shirt', '#1d1d22', 'trousers', 'boots', ['glasses_frames', 'watch_gold']) },
@@ -95,7 +96,7 @@ const BARTEND: Spot[] = [sp(8.87, 9.8, -90), sp(13.43, 12.9, 90), sp(10.2, 7.62,
 const CEO_SPOT: Partial<Record<ZoneId, Spot>> = { bar: sp(11.8, 7.62, 0), door: sp(14.6, 2.3, 30) };
 const DJ_SPOT = sp(11.9, 35.25, 0); DJ_SPOT.p.y = 1.4;
 const DOOR_GUARD = sp(17.3, 2.1, -20);
-const FOCUS_SPOT = sp(15.4, 35.4, 0); FOCUS_SPOT.p.y = 1.4; // on the stage, beside the DJ, under the stage lights
+const FOCUS_SPOT = sp(11.9, 32.4, 0); FOCUS_SPOT.p.y = .03; // on the LED floor facing south: DJ booth and stage glow behind
 /** Zone rectangles (Blender x0, y0, x1, y1) for clicks, labels and the locked darkening. */
 const ZRECT: Record<ZoneId, [number, number, number, number][]> = {
   dance: [[5.4, 29.9, 18.6, 40.5]],
@@ -135,19 +136,21 @@ const inRect = (p: THREE.Vector3, r: number[]) => p.x >= r[0] && p.x <= r[2] && 
 let R: THREE.WebGLRenderer | null = null;
 let scene: THREE.Scene, camera: THREE.PerspectiveCamera, composer: EffectComposer, bloom: UnrealBloomPass;
 let ov: HTMLCanvasElement, ox: CanvasRenderingContext2D, canvasEl: HTMLCanvasElement;
-let hemi: THREE.HemisphereLight, key: THREE.DirectionalLight, barLamp: THREE.PointLight, stageWash: THREE.PointLight;
+let hemi: THREE.HemisphereLight, key: THREE.DirectionalLight, rim: THREE.DirectionalLight, dof: BokehPass, barLamp: THREE.PointLight, stageWash: THREE.PointLight;
 const spots: THREE.SpotLight[] = [];
 let venue: THREE.Group | null = null, ledFloor: THREE.ShaderMaterial | null = null;
 const beams: { m: THREE.Mesh; u: Record<string, THREE.IUniform> }[] = [];
 const accent: { mat: THREE.Material; base: THREE.Color; kind: 'neon' | 'pal0' | 'pal1' | 'keep' }[] = [];
 let signMesh: THREE.Mesh | null = null, signKey = '', hazeMat: THREE.MeshBasicMaterial;
+const hazes: THREE.Mesh[] = [];
 let ropes: Record<'lounge' | 'vip', THREE.Group> | null = null;
 let blobs: THREE.InstancedMesh;
 let lastT = 0, frame = 0, warmUntil = 0;
 /** Shared uniforms of every venue material. */
 const VU = {
   uLight: { value: 1 }, uAdd: { value: 0 }, uEmiK: { value: 1 }, uCut: { value: 99 },
-  uLock: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, -1, -1)) }, uLockK: { value: [0, 0, 0, 0, 0] },
+  uLock: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, -1, -1)) }, uLockK: { value: [0, 0, 0, 0, 0] }, uMute: { value: 0 },
+  uClipA: { value: new THREE.Vector3() }, uClipB: { value: new THREE.Vector3() }, uClipR: { value: 0 },
 };
 
 export let hits: Hit[] = [];
@@ -214,12 +217,24 @@ function bodyMat(src: THREE.MeshStandardMaterial, lo: number, hi: number, hair: 
   }
   return m;
 }
-function itemMat(src: THREE.MeshStandardMaterial, tint: string) {
-  if (!tint) return src;
-  const k = `${src.uuid}|${tint}`; let m = itemMats.get(k);
-  if (!m) { const c = src.clone(); c.color.set(tint); itemMats.set(k, m = c); }
+/** Wardrobe material, optionally tinted. Tops are pushed out along their normals so the bust never pokes through. */
+function itemMat(src: THREE.MeshStandardMaterial, tint: string, push = 0) {
+  if (!tint && !push) return src;
+  const k = `${src.uuid}|${tint}|${push}`; let m = itemMats.get(k);
+  if (!m) {
+    const c = src.clone(); if (tint) c.color.set(tint);
+    if (push) { c.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normal * ${push.toFixed(4)};`); }; c.customProgramCacheKey = () => 'nyx-push' + push; }
+    itemMats.set(k, m = c);
+  }
   return m;
 }
+/** Crowd shirt tints never in the skin hue band, or a tee reads as a bare torso from the iso camera. */
+function fabric(hex: string) {
+  const c = new THREE.Color(hex), hsl = { h: 0, s: 0, l: 0 }, S = THREE.SRGBColorSpace; c.getHSL(hsl, S);
+  if ((hsl.h < .13 || hsl.h > .97) && hsl.l > .3) c.setHSL(hsl.h < .5 ? .01 : hsl.h, Math.max(.8, hsl.s), .32, S); // skin-like oranges -> deep brick red
+  return '#' + c.getHexString();
+}
+const PUSH = { female: .006, male: .004 };
 const ARMBAND = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb547').multiplyScalar(2.2) });
 const ARMBAND_GEO = new THREE.CylinderGeometry(.068, .068, .07, 14, 1, true);
 /** Body + wardrobe items skinned to one skeleton. Null until every file has loaded. */
@@ -238,8 +253,8 @@ function dress(l: CharLook, armband = false): Char | null {
     const e = entry(l.body, f)!; lo |= e.hide?.[0] ?? 0; hi |= e.hide?.[1] ?? 0; lift = Math.max(lift, e.lift || 0); if (f.startsWith('hair_')) scalp = e.scalp ?? 0;
     items[i]!.scene.traverse(o => {
       const src = o as THREE.SkinnedMesh; if (!src.isSkinnedMesh) return;
-      const sm = src.material as THREE.MeshStandardMaterial, tint = f.startsWith('hair_') ? l.hairColor : f.startsWith('top_') ? l.topTint : '';
-      const m = new THREE.SkinnedMesh(src.geometry, itemMat(sm, tint));
+      const sm = src.material as THREE.MeshStandardMaterial, top = f.startsWith('top_'), tint = f.startsWith('hair_') ? l.hairColor : top ? l.topTint : '';
+      const m = new THREE.SkinnedMesh(src.geometry, itemMat(sm, tint, top ? PUSH[l.body] : 0));
       m.bind(bodyMesh.skeleton, src.bindMatrix); m.boundingSphere = SPHERE; bodyMesh.parent!.add(m);
     });
   });
@@ -306,6 +321,17 @@ function goTo(m: Mover, to: THREE.Vector3, face: number, instant = false) {
 /** Each walker keeps its own lane (up to 0.45 m off the aisle line) so a group never walks inside one another. */
 function lane(m: Mover, pts: THREE.Vector3[]) { for (let i = 0; i < pts.length - 1; i++) { pts[i].x += (hash(m.idx * 7 + 1) - .5) * .7; pts[i].z += (hash(m.idx * 13 + 5) - .5) * .7; } return pts; }
 /** Walk along the path, turn, and pick the clip. */
+/** Push a mover away along (ux, uz); a walker only steps aside, never backward, so a queue cannot jam. */
+function nudge(m: Mover, ux: number, uz: number, k: number) {
+  if (!k) return;
+  if (m.moving && m.path.length) {
+    const tx = m.path[0].x - m.pos.x, tz = m.path[0].z - m.pos.z, tl = Math.hypot(tx, tz) || 1, fx = tx / tl, fz = tz / tl, along = ux * fx + uz * fz;
+    ux -= along * fx; uz -= along * fz; let l = Math.hypot(ux, uz);
+    if (l < .3) { const sgn = m.idx % 2 ? 1 : -1; ux = -fz * sgn; uz = fx * sgn; l = 1; }
+    ux /= l; uz /= l;
+  }
+  m.pos.x += ux * k; m.pos.z += uz * k;
+}
 function step(m: Mover, dt: number) {
   m.moving = false;
   while (m.path.length) {
@@ -329,13 +355,21 @@ function init(cv: HTMLCanvasElement) {
   const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .25;
   camera = new THREE.PerspectiveCamera(30, 1, .3, 220);
   composer = new EffectComposer(R); composer.addPass(new RenderPass(scene, camera));
+  dof = new BokehPass(scene, camera, { focus: 4.5, aperture: .0035, maxblur: .012 }); dof.enabled = false;
+  const dofRender = dof.render.bind(dof); // beams and haze are see-through: keep them out of the depth map
+  dof.render = (...a: Parameters<BokehPass['render']>) => { const v = [...beams.map(b => b.m), ...hazes].map(m => [m, m.visible] as const); v.forEach(([m]) => m.visible = false); dofRender(...a); v.forEach(([m, on]) => m.visible = on); };
+  composer.addPass(dof);
   bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .7, .5, .9); composer.addPass(bloom); composer.addPass(new OutputPass());
   ov = document.createElement('canvas'); Object.assign(ov.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
   cv.after(ov); ox = ov.getContext('2d')!; bindControls(cv);
+  (dbg as Record<string, unknown>).scene = scene; (dbg as Record<string, unknown>).camera = camera;
+  // QA: material name under a screen point
+  (dbg as Record<string, unknown>).pick = (x: number, y: number) => { ray.setFromCamera(new THREE.Vector2(x / W * 2 - 1, -(y / H) * 2 + 1), camera); return ray.intersectObject(scene, true).filter(h => ((h.object as THREE.Mesh).material as THREE.Material)?.name).slice(0, 3).map(h => `${(h.object as THREE.Mesh).material && ((h.object as THREE.Mesh).material as THREE.Material).name}@${h.point.toArray().map(v => v.toFixed(2))}`); };
 
   // lights touch only the people (the venue is unlit); fixed count so materials never recompile
   hemi = new THREE.HemisphereLight('#b9a6ff', '#2a1a24', 1.1); scene.add(hemi);
   key = new THREE.DirectionalLight('#fff1e6', 1.2); scene.add(key, key.target);
+  rim = new THREE.DirectionalLight('#ff6fc8', 0); scene.add(rim, rim.target); // back light, focus view only
   barLamp = new THREE.PointLight('#ffc993', 40, 14, 1.5); barLamp.position.copy(B(11.15, 11.6, 3.6)); scene.add(barLamp);
   stageWash = new THREE.PointLight('#ff4fb4', 30, 16, 1.5); stageWash.position.copy(B(11.9, 36.5, 4)); scene.add(stageWash);
   for (const [x, y, h] of [[12.1, 32.2, 8.3], [9.7, 35.8, 6.9]]) { const s = new THREE.SpotLight('#ffffff', 0, 16, .42, .6, 1.2); s.position.copy(B(x, y, h)); s.target.position.copy(B(x, y)); scene.add(s, s.target); spots.push(s); }
@@ -359,13 +393,19 @@ function venueHook(s: THREE.WebGLProgramParametersWithUniforms, u: Uni) {
   Object.assign(s.uniforms, VU, u);
   s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWp;\nvoid main() {')
     .replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
-  s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vWp; uniform vec3 uEmi; uniform float uLight, uAdd, uEmiK, uCut; uniform vec4 uLock[5]; uniform float uLockK[5];
-void main() { if (vWp.y > uCut) discard;`)
+  s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vWp; uniform vec3 uEmi; uniform float uLight, uAdd, uEmiK, uCut, uMute, uClipR; uniform vec3 uClipA, uClipB; uniform vec4 uLock[5]; uniform float uLockK[5];
+void main() { if (vWp.y > uCut) discard;
+  if (uClipR > 0. && vWp.y > .06) { // focus view: nothing stands between the camera and the avatar (the floor stays)
+    vec2 ab = uClipB.xz - uClipA.xz, ap = vWp.xz - uClipA.xz; float k = clamp(dot(ap, ab) / dot(ab, ab), 0., 1.);
+    if (k < .88 && length(ap - ab * k) < uClipR) discard;
+  }`)
     .replace('#include <color_fragment>', '#ifdef USE_COLOR\n diffuseColor.rgb *= vColor.rgb * 4. * uLight + uAdd;\n#endif')
     .replace('#include <opaque_fragment>', `outgoingLight += uEmi * uEmiK;
       float dark = 1.;
       for (int i = 0; i < 5; i++) { vec4 r = uLock[i]; if (vWp.x > r.x && vWp.x < r.z && -vWp.z > r.y && -vWp.z < r.w) dark = min(dark, 1. - uLockK[i]); }
       outgoingLight *= dark;
+      // speaker stack LED rings (west x 6.3..7.2, east 16.9..17.5, front at y 37.6): off in the focus view
+      if (uMute > .5 && -vWp.z > 37.3 && -vWp.z < 37.9 && vWp.y > 1.45 && ((vWp.x > 6. && vWp.x < 7.5) || (vWp.x > 16.6 && vWp.x < 17.8))) outgoingLight *= .04;
       #include <opaque_fragment>`);
 }
 const EMI_MAT = /^(Led|Screen|Tube|Neon|SignWarm|BulbWarm|AcrylicGlow|PosScreen|CoveAmber|AmberGlow|LampShade|BarPanel)/;
@@ -416,7 +456,7 @@ function buildVenue(g: GLTF) {
   }
   // haze: two soft sheets over the dance floor, drifting
   const ht = hazeTexture(); hazeMat = new THREE.MeshBasicMaterial({ map: ht, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .0, color: '#ffffff' });
-  for (const [h, s] of [[2.3, 1], [4.2, 1.4]] as const) { const p = new THREE.Mesh(new THREE.PlaneGeometry(16, 11), hazeMat); p.rotation.x = -Math.PI / 2; p.position.copy(B(11.9, 33.5, h)); p.scale.setScalar(s); p.renderOrder = 3; scene.add(p); }
+  for (const [h, s] of [[2.3, 1], [4.2, 1.4]] as const) { const p = new THREE.Mesh(new THREE.PlaneGeometry(16, 11), hazeMat); p.rotation.x = -Math.PI / 2; p.position.copy(B(11.9, 33.5, h)); p.scale.setScalar(s); p.renderOrder = 3; scene.add(p); hazes.push(p); }
   ropes = { lounge: ropeGroup(ROPES.lounge), vip: ropeGroup(ROPES.vip) };
 }
 function hazeTexture() {
@@ -506,8 +546,12 @@ function placeCamera(o: VenueOpts, t: number, dt: number, ceo: Mover | undefined
   camera.aspect = W / H;
   const P = new THREE.Vector3(), L = new THREE.Vector3(); let fov = 30;
   if (mode === 'focus' && ceo) {
-    const yaw = Math.sin(t / 7000) * .5 + view.orbit, d = 3.2 / view.zoom * Math.max(1, .9 / camera.aspect), up = Math.min(1, Math.max(0, (view.zoom - 1) / 1.1));
-    L.copy(ceo.pos).setY(ceo.pos.y + .95 + up * .6); P.set(L.x + Math.sin(yaw) * d, ceo.pos.y + 1.3 + up * .35, L.z + Math.cos(yaw) * d); fov = 34;
+    // frame head to toe with headroom for either body (1.61 / 1.81 m); zoom in walks the frame up to the face
+    const h = ceo.look.body === 'male' ? 1.86 : 1.66, span = h * 1.25 / view.zoom, half = Math.tan(fov / 2 * Math.PI / 180);
+    const d = span / 2 / half * Math.max(1, .8 / camera.aspect), yaw = Math.sin(t / 7000) * .35 + view.orbit;
+    L.set(ceo.pos.x, ceo.pos.y + Math.max(span / 2 - .08, h - span * .3), ceo.pos.z); P.set(L.x + Math.sin(yaw) * d, L.y + .25, L.z + Math.cos(yaw) * d);
+    const du = dof.uniforms as Record<string, THREE.IUniform>; du.focus.value = d; du.aspect.value = camera.aspect;
+    VU.uClipA.value.copy(camPos); VU.uClipB.value.copy(ceo.pos); VU.uClipR.value = 1.1;
   } else if (mode === 'iso') {
     const zoom = (o.zoom || 1) * view.zoom, d = 68 / zoom * Math.max(1, 1.45 / camera.aspect);
     L.set(11 + view.panX, 0, -19.5 + view.panZ);
@@ -522,6 +566,11 @@ function placeCamera(o: VenueOpts, t: number, dt: number, ceo: Mover | undefined
   camera.fov += (fov - camera.fov) * k; camera.position.copy(camPos); camera.lookAt(camLook);
   camera.setViewOffset(W, H, -(o.dx || 0), -(o.dy || 0), W, H); camera.updateProjectionMatrix();
   key.position.copy(camPos).add(new THREE.Vector3(-6, 10, 2)); key.target.position.copy(camLook);
+  if (mode === 'focus') { // warm key from the front-left, coloured rim from behind
+    V.subVectors(camPos, camLook).setY(0).normalize();
+    key.position.copy(camLook).addScaledVector(V, 4).add(new THREE.Vector3(-V.z * 2.5, 3, V.x * 2.5));
+    rim.position.copy(camLook).addScaledVector(V, -4).add(new THREE.Vector3(V.z * 1.5, 2.6, -V.x * 1.5)); rim.target.position.copy(camLook);
+  }
 }
 const V = new THREE.Vector3();
 const scr = (v: THREE.Vector3): [number, number] => { V.copy(v).project(camera); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H]; };
@@ -545,10 +594,11 @@ export function shout(text: string, color: string, time: number) { floaters.push
 function guestLook(id: number, seg: SegId | null): CharLook {
   const body = hash(id * 3 + 1) > .5 ? 'female' : 'male', Wd = WARDROBE[body], r = (k: number) => hash(id * 31 + k * 977);
   const top = pick(Wd.top, r(1)), tinted = seg && seg !== 'premium' && r(7) < .7;
-  const tint = tinted ? '#' + new THREE.Color(SEGCOL[seg!]).lerp(new THREE.Color('#9a94a6'), .28).getHexString() : '';
+  const tint = tinted ? fabric('#' + new THREE.Color(SEGCOL[seg!]).lerp(new THREE.Color('#9a94a6'), .28).getHexString()) : '';
   return { body, hair: pick(Wd.hair, r(2)), hairColor: pick(HAIR_COLORS.slice(0, 6), r(3)), top, topTint: tint, bottom: pick(Wd.bottom, r(4)), shoes: pick(Wd.shoes, r(5)),
     acc: Wd.acc.filter((_, i) => r(10 + i) < .22) };
 }
+(dbg as Record<string, unknown>).guestLook = guestLook; // QA: close-ups of crowd looks
 function guardLook(id: number): CharLook {
   return id % 3 === 2 ? lk('female', 'ponytail', '#1b1512', 'shirt', '#1d1d22', 'trousers', 'boots') : lk('male', id % 2 ? 'short' : 'crop', '#1b1512', 'blazer', '#2a2a30', 'suit_trousers', 'boots');
 }
@@ -570,7 +620,8 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
   const t = o.time, dt = Math.min(.1, Math.max(0, (t - lastT) / 1000)) || 1 / 60; lastT = t;
   if (collectHits) hits = [];
   const club = o.club || { id: 'basement' as ClubId, name: 'NYXERON', neon: '#ff4fb4' };
-  mode = o.focus === 'ceo' && o.ceo ? 'focus' : o.labels ? 'iso' : 'title';
+  const was = mode; mode = o.focus === 'ceo' && o.ceo ? 'focus' : o.labels ? 'iso' : 'title';
+  if (mode !== was) { view.zoom = 1; view.orbit = 0; dof.enabled = mode === 'focus'; }
   const night = !o.labels || !!o.guards || !!o.guests, live = o.live !== false, party = night && live && !!o.dj;
   const up: Upgrades = o.upgrades || { lounge: true, vip: true, lights: true };
   const e = (o.energy ?? (party ? 55 : 15)) / 100;
@@ -580,7 +631,7 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
 
   // ---- venue look: house lights by day, club lights at night
   VU.uLight.value = night ? 1 : 1.55; VU.uAdd.value = night ? 0 : .025; VU.uEmiK.value = night ? 1 : .7;
-  VU.uCut.value = mode === 'iso' ? 5.4 : 99;
+  VU.uCut.value = mode === 'iso' ? 5.4 : 99; VU.uMute.value = mode === 'focus' ? 1 : 0; VU.uClipR.value = 0;
   const lockRects = [...(up.lounge ? [] : ZRECT.lounge), ...(up.vip ? [] : ZRECT.vip)];
   for (let i = 0; i < 5; i++) {
     const r = lockRects[i]; VU.uLock.value[i].set(r ? r[0] : 0, r ? r[1] : 0, r ? r[2] : -1, r ? r[3] : -1);
@@ -611,11 +662,13 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
     const b = beams[i ? 8 : 3]; s.intensity = show ? 70 + 90 * kick : night ? 25 : 0; s.color.copy(i ? c1 : c0);
     if (b) { V.set(0, -1, 0).applyEuler(b.m.rotation); s.target.position.copy(s.position).addScaledVector(V, s.position.y / Math.max(.3, -V.y)); }
   });
-  if (hazeMat) { hazeMat.opacity = mode === 'iso' ? 0 : show ? .35 + .35 * e : party ? .2 : 0; hazeMat.color.copy(c0).lerp(c1, .5 + .5 * Math.sin(t / 3000)); hazeMat.map!.offset.set(t / 90000, t / 140000); }
+  if (hazeMat) { hazeMat.opacity = mode !== 'title' ? 0 : show ? .35 + .35 * e : party ? .2 : 0; hazeMat.color.copy(c0).lerp(c1, .5 + .5 * Math.sin(t / 3000)); hazeMat.map!.offset.set(t / 90000, t / 140000); }
   hemi.intensity = night ? 1.0 : 1.9; hemi.color.set(night ? '#b9a6ff' : '#fff4ea');
-  key.intensity = mode === 'focus' ? 1.6 : night ? 1.1 : 1.8;
+  key.intensity = mode === 'focus' ? 3.2 : night ? 1.1 : 1.8; key.color.set(mode === 'focus' ? '#ffcf9e' : '#fff1e6');
+  rim.intensity = mode === 'focus' ? 6 : 0; rim.color.copy(cn).lerp(new THREE.Color('#ffffff'), .25);
+  if (mode === 'focus') { hemi.intensity = .55; hemi.color.set('#c9b8ff'); }
   barLamp.intensity = night ? 45 : 30; stageWash.color.copy(party ? c0 : cn); stageWash.intensity = party ? 14 + 26 * kick : night ? 10 : 6;
-  bloom.strength = night ? .55 + .2 * kick : .3; bloom.threshold = night ? .85 : 1;
+  bloom.strength = mode === 'focus' ? .3 : night ? .55 + .2 * kick : .3; bloom.threshold = mode === 'focus' ? .95 : night ? .85 : 1; bloom.radius = mode === 'focus' ? .2 : .5;
   R!.toneMappingExposure = night ? 1.15 : 1.25;
 
   // ---- club sign: the club name in neon on the west wall, facing the room
@@ -657,10 +710,12 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
       if (!m.zone) { want = ordered || st === 'bar' || hash(g.id * 5 + 3) < .35 ? 'bar' : home; mm.barUntil = t + (instant ? 40000 : 12000) + hash(g.id * 11) * (instant ? 90000 : 20000); }
       else if (st === 'fight' || st === 'rowdy') want = m.zone;
       else if (m.zone === 'bar') { if (ordered) mm.barUntil = Math.max(mm.barUntil ?? 0, t + 4000); if (t > (mm.barUntil ?? 0)) want = home; }
-      else if (home !== m.zone && t - m.since > 20000 && !m.path.length && (m.zone === 'bar' || hash(g.id * 17) < .5)) want = home; // half the floor ignores a lounge break
+      else if (home !== m.zone && t - m.since > 20000 && !m.path.length && (m.zone === 'bar' || hash(g.id * 17) < .4)) want = home; // most of the floor ignores a lounge break
       if (want !== m.zone) {
-        const s = claim(m, want, hash(g.id * 7 + want.length)) || claim(m, 'dance', hash(g.id));
-        if (s) { goTo(m, s.p, s.face, instant && !m.zone); m.zone = s === SPOTS.dance.find(x => x === s) ? 'dance' : want; m.since = t; }
+        let s = claim(m, want, hash(g.id * 7 + want.length));
+        if (!s && !m.zone) { s = claim(m, 'dance', hash(g.id)) || claim(m, 'bar', hash(g.id)); want = m.spot.replace(/\d+$/, ''); }
+        if (s) { goTo(m, s.p, s.face, instant && !m.zone); m.zone = want; }
+        m.since = t; // full: stay put and try again later
       }
       const matched = !!o.djGenre && DATA.segments[g.seg]?.genre === o.djGenre, rowdy = st === 'rowdy';
       moods.push({ m, id: g.id, mood: g.sat < 35 ? 'sad' : rowdy ? 'rowdy' : matched && party ? 'happy' : null, fight: !!g.fighting, order: orders.get(g.id) });
@@ -704,8 +759,8 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
   for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
     const a = ms[i], b = ms[j], ga = a.moving || a.key.startsWith('guard'), gb = b.moving || b.key.startsWith('guard'); if (!ga && !gb) continue;
     const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz); if (d > .6 || d < 1e-4) continue;
-    const k = (.6 - d) * Math.min(1, dt * 6) / d, ka = ga ? (gb ? .5 : 1) : 0, kb = gb ? (ga ? .5 : 1) : 0;
-    a.pos.x -= dx * k * ka; a.pos.z -= dz * k * ka; b.pos.x += dx * k * kb; b.pos.z += dz * k * kb;
+    const k = (.6 - d) * Math.min(1, dt * 6), ka = ga ? (gb ? .5 : 1) : 0, kb = gb ? (ga ? .5 : 1) : 0;
+    nudge(a, -dx / d, -dz / d, k * ka); nudge(b, dx / d, dz / d, k * kb);
   }
   // leave, walk, animate
   let nb = 0; const m4 = new THREE.Matrix4(), camP = camera.position;
@@ -779,7 +834,7 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
     if (o.ai && (md.mood === 'rowdy' || md.fight)) { const [lx, ly] = scr(V.set(p.x, p.y + .02, p.z)); text(md.fight ? 'FIGHT' : 'ROWDY', lx, ly + 14, 9, md.fight ? '#ff5f6d' : '#f6c66b', 700, 1); }
   }
   // the player: pink ring on the floor and a name tag
-  if (ceo?.ch && mode !== 'focus') {
+  if (ceo?.ch && mode === 'iso') {
     const p = ceo.pos; ox.strokeStyle = PINK; ox.lineWidth = 2.2; ox.beginPath();
     for (let k = 0; k <= 36; k++) { const [x, y] = scr(V.set(p.x + Math.cos(k / 36 * 6.283) * .55, p.y + .02, p.z + Math.sin(k / 36 * 6.283) * .55)); k ? ox.lineTo(x, y) : ox.moveTo(x, y); }
     ox.stroke();

@@ -142,7 +142,7 @@ const ZONE_ICON: Record<ZoneId, string> = { door: 'door', bar: 'glass', dance: '
 let toastT = 0;
 function toast(msg: string, err = false) {
   const el = document.getElementById('toast')!;
-  el.innerHTML = `${svg(err ? 'alert' : 'check')}<span>${esc(msg)}</span>`; el.className = 'toast' + (err ? ' err' : ''); el.hidden = false;
+  el.innerHTML = `${svg(err ? 'alert' : 'check')}<span>${esc(msg)}</span>`; el.className = 'toast' + (err ? ' err' : '') + (st?.phase === 'night' && screen === 'game' ? ' low' : ''); el.hidden = false; // at night the top centre belongs to the fight/inspector banners
   clearTimeout(toastT); toastT = window.setTimeout(() => { el.hidden = true; }, 2400);
 }
 function act(res: Result) { toast(res.msg, !res.ok); render(); return res; }
@@ -313,9 +313,9 @@ function nextStep(s: State): { text: string; why: string; tab: Tab | null } {
   const tomorrow = S.WEEK[s.day], energy = s.energy > 0;
   if (energy && !S.permitValid(s, 'liquorOnPremise')) return { text: 'Renew the liquor license', why: `Serving without it is a ${fmt(D.venue.liquorFine)} fine and a strike.`, tab: 'permits' };
   if (energy && expG > D.venue.crowdPermitThreshold && !S.permitValid(s, 'crowd')) return { text: 'Get a crowd permit', why: `~${expG} guests expected. Over ${D.venue.crowdPermitThreshold} without it is a strike.`, tab: 'permits' };
-  if (energy && shortN > 0 && !s.metrics.stockUnits) return { text: 'Order stock: tap Recommended order', why: `~${fmt(shortN)} drinks would be missing tonight. Empty taps make guests leave.`, tab: 'stock' };
   if (!s.booked && (energy || s.coin)) { const b = D.talent[bestDj(s)]; return { text: `Book ${b.name} (${b.genre})`, why: `${Math.round((mix[b.genre] || 0) * 100)}% of tonight's crowd wants ${b.genre}. No DJ = satisfaction drops all night.`, tab: 'talent' }; }
   if (energy && !s.promos.length) { const g = D.talent[s.booked!].genre; return { text: 'Post one promo', why: `Hype brings guests. Pick a channel whose crowd wants ${g}.`, tab: 'promo' }; }
+  if (energy && shortN > 0 && (!plan0(s).noExpress || !s.metrics.stockUnits)) return { text: 'Order stock: tap Recommended order', why: `~${fmt(shortN)} drinks would be missing tonight. Empty taps make guests leave.`, tab: 'stock' };
   if (energy && s.permits.liquorOnPremise.expires === s.day + 1) return { text: 'Renew the liquor license today', why: 'It expires tomorrow, and tomorrow has less energy to spare.', tab: 'permits' };
   if (energy && tomorrow?.noExpress && !s.incoming.length) return { text: 'Order Standard stock for tomorrow', why: `${tomorrow.weekday}: Express is sold out. Standard arrives tomorrow at normal price.`, tab: 'stock' };
   const up = S.UPGRADE_IDS.find(u => !s.upgrades[u] && s.coin - D.upgrades[u].cost >= 6000);
@@ -332,6 +332,7 @@ function readiness(s: State): { text: string; tab: Tab }[] {
   if (s.security < 2) out.push({ text: 'No guard on the floor: nobody can stop a fight.', tab: 'staff' });
   return out;
 }
+const plan0 = S.plan;
 const upFx = (u: UpgradeId) => ({
   lounge: `+${D.upgrades.lounge.capacity} capacity, seated guests happier, opens the Lounge zone`,
   lights: `Crowd pulse +${D.upgrades.lights.pulse}, DROP ×${D.upgrades.lights.drop}, +${D.upgrades.lights.hype} hype every morning`,
@@ -404,8 +405,8 @@ function staffView(s: State) {
       ${lines.map(([a, b], i) => `<div class="kv"><span>${a}</span><b class="${i === 0 ? (s[k] < rec[k] ? 'gold' : 'good') : ''}">${b}</b></div>`).join('')}</div></div>`;
   };
   return `<div class="staff">
-    ${card('security', 'Security', SECURITY, 'var(--house)', [['Wages tonight', fmt(S.securityWages(s.security))], ['On the floor', patrol ? `1 per ${Math.round(S.capacity(s) / patrol)} guests` : 'nobody']])}
-    ${card('bartenders', 'Bartenders', BARTENDER, 'var(--yellow)', [['Wages tonight', fmt(s.bartenders * D.venue.bartenderWage)], ['Drinks per 5 min', String(s.bartenders * D.venue.barPerBartender)]])}
+    ${card('security', 'Security', SECURITY, 'var(--house)', [['Wage per guard', `${fmt(D.venue.securityWage)} (door guard free)`], ['Wages tonight', fmt(S.securityWages(s.security))], ['On the floor', patrol ? `1 per ${Math.round(S.capacity(s) / patrol)} guests` : 'nobody']])}
+    ${card('bartenders', 'Bartenders', BARTENDER, 'var(--yellow)', [['Wage per bartender', fmt(D.venue.bartenderWage)], ['Wages tonight', fmt(s.bartenders * D.venue.bartenderWage)], ['Drinks per 5 min', String(s.bartenders * D.venue.barPerBartender)]])}
   </div><p class="dim" style="font-size:12.5px">Hiring is free and costs no energy. Total wages tonight: <b class="gold">${fmt(S.wagesFor(s))}</b>.</p>`;
 }
 function permitsView(s: State) {
@@ -453,7 +454,7 @@ function renderDay(s: State) {
       <div class="taste">${GENRES.filter(g => mix[g]).map(g => `<i class="${dj?.genre === g ? 'mine' : ''}" style="--c:${GENRE[g]};width:${mix[g] * 100}%"></i>`).join('')}</div>
       <div class="legend">${GENRES.filter(g => mix[g]).map(g => `<span><i class="dot" style="--c:${GENRE[g]}"></i>${g} ${Math.round(mix[g] * 100)}%</span>`).join('')}</div>
       ${s.log.length ? `<p class="dim" style="font-size:11.5px;margin-top:4px">${s.log.slice(-2).map(esc).join(' ')}</p>` : ''}</aside>
-    <button class="nexthint frame" data-a="hint" data-v="${nx.tab || 'open'}"><span class="cap">Next</span><b>${esc(nx.text)}</b><span class="why">${esc(nx.why)}</span></button>
+    ${tutOn && s.day === 1 ? '' : `<button class="nexthint frame" data-a="hint" data-v="${nx.tab || 'open'}"><span class="cap">Next</span><b>${esc(nx.text)}</b><span class="why">${esc(nx.why)}</span></button>`}
     <nav class="dock frame" aria-label="Office">${keys(TABS).map(k => `<button class="dockbtn" style="--c:${TABS[k].c}" data-a="tab" data-v="${k}" data-tab="${k}" aria-label="${TABS[k].name}">${svg(TABS[k].icon)}${TABS[k].name}${badge(s, k)}</button>`).join('')}</nav>
     <div class="opengo"><small>Doors at 22:00</small><button class="btn xl yellow ${nx.tab ? '' : 'pulse'}" data-a="open">${svg('door')}Open club</button></div>
     ${win ? windowView(s) : ''}`;
@@ -510,7 +511,7 @@ function renderNight(s: State) {
     ${zoneBar(s)}
     ${doorsCard ? doorsView(s) : ''}
     <nav class="dock frame" aria-label="Night controls">
-      <div class="speed"><button class="btn ${paused ? 'yellow' : 'dark'} round" data-a="pause" aria-label="${paused ? 'Resume' : 'Pause'}" title="Pause (Space)">${svg(paused ? 'play' : 'pause')}</button>${[1, 2, 3].map(n => `<button class="btn sm ${!paused && speed === n ? 'blue' : 'dark'}" data-a="speed" data-v="${n}" title="Speed ${n}× (${n})">${n}×</button>`).join('')}</div>
+      <div class="speed"><button class="btn ${paused && !doorsCard ? 'yellow' : 'dark'} round" data-a="pause" aria-label="${paused ? 'Resume' : 'Pause'}" title="Pause (Space)">${svg(paused ? 'play' : 'pause')}</button>${[1, 2, 3].map(n => `<button class="btn sm ${!paused && speed === n ? 'blue' : 'dark'}" data-a="speed" data-v="${n}" title="Speed ${n}× (${n})">${n}×</button>`).join('')}</div>
       <span class="sep"></span>
       <div class="ability"><button class="btn ${used ? '' : 'purple'}" data-a="ceo" data-v="happyhour" ${used ? `disabled title="One CEO Call per night: ${used === 'happyhour' ? 'Happy hour' : 'Close door'} used"` : 'title="Happy hour: drinks −30% for 30 min (Q)"'} aria-label="Happy hour">${svg('cocktail')}</button><span class="key">Q</span>${used === 'happyhour' ? 'Used' : 'Happy hour'}</div>
       <div class="ability"><button class="btn ${used ? '' : 'red'}" data-a="ceo" data-v="closedoor" ${used ? 'disabled title="One CEO Call per night"' : 'title="Close the door for 30 min"'} aria-label="Close the door">${svg('doorx')}</button>${used === 'closedoor' ? 'Used' : 'Close door'}</div>
@@ -530,12 +531,13 @@ function doorsView(s: State) {
     <ul><li>Tap the drink bubbles over the bar to serve.</li><li>Walk where you are needed: ${k('Z')} Door ${k('X')} Bar ${k('C')} Floor${s.upgrades.lounge ? ` ${k('V')} Lounge` : ''}${s.upgrades.vip ? ` ${k('B')} VIP` : ''}, or tap the floor.</li><li>${k('F')} DROP when the ring closes on the beat. ${k('S')} sends security to a fight.</li></ul>
     <div class="row"><button class="btn xl yellow" data-a="startnight">${svg('play')}Start the night</button><span class="mute" style="font-size:12px">or press Space · the night lasts about a minute at 1×</span></div></div>`;
 }
-const ZONE_TXT = { chill: 'Cooling down', groove: 'In the groove', hot: 'Overheated' } as const;
+const ZONE_TXT = { chill: 'Crowd cooling off', groove: 'In the groove', hot: 'Overheated' } as const;
 function pulseWidget(s: State) {
   const N = s.night!, z = S.pulseZone(N.energy), cd = Math.max(0, N.lastDrop + D.pulse.cooldown - s.tick), noDj = !s.booked;
-  const call = !noDj && !cd && z === 'chill'; // playtest AI-P5 never pressed DROP: it now pulses when the crowd cools
+  const call = !noDj && !cd && z === 'chill' && !paused; // playtest AI-P5 never pressed DROP: it now pulses when the crowd cools
   return `<div class="pulsew z-${z}" id="pulse">
     <span class="heart" id="heart">${svg('heart')}</span>
+    <span class="beatdots" id="beatdots" title="The beat: DROP lands on a lit dot">${'<i></i>'.repeat(4)}</span>
     <div class="pv"><b id="bpm">${S.heartBpm(N.energy)}</b><small>crowd BPM<br><span>${ZONE_TXT[z]}</span></small>
       <span class="zbar"><i style="left:${N.energy}%"></i></span></div>
     <button class="dropbtn ${cd || noDj ? 'cool' : ''} ${call ? 'call' : ''}" data-a="drop" aria-label="Drop the beat (F)" ${noDj ? 'title="No DJ booked tonight"' : cd ? `title="DJ is building up: ${cd * 5} min"` : 'title="Tap when the ring closes on the beat (F)"'}><span class="ring" id="ring"></span><b>DROP</b><small>${noDj ? 'no DJ' : cd ? `${cd * 5} min` : call ? 'now!' : 'on the beat'}</small><span class="key">F</span></button>
@@ -576,7 +578,7 @@ function renderReport(s: State) {
       <div class="tiles" style="margin-top:10px">
         <div class="slot"><small>Crowd pulse</small><b>${r.avgPulse}</b><small>avg BPM · groove ${r.groovePct}% · ${r.drops.perfect + r.drops.good} drops</small></div>
         <div class="slot"><small>Security</small><b>${r.calms}</b><small>calmed · ${r.avgResponse ? `${r.avgResponse}m to a fight` : 'no fights reached'}</small></div>
-        <div class="slot"><small>You</small><b>${tz ? esc(S.ZONES[tz].name) : '—'}</b><small>${tz ? `${r.zoneTicks[tz] * 5} min there · ${r.ceoServed + r.ceoAuto} drinks by you` : 'you stayed put'}</small></div>
+        <div class="slot"><small>You</small><b>${tz ? esc(S.ZONES[tz].name) : '—'}</b><small>${tz ? `${r.zoneTicks[tz] * 5} min there · ${r.ceoServed + r.ceoAuto} drink${r.ceoServed + r.ceoAuto === 1 ? '' : 's'} by you` : 'you stayed put'}</small></div>
       </div>
       <div class="sec"><h3>Goals</h3><ul class="objs">${r.objectives.map(x => `<li class="${x.done ? 'done' : ''}"><span class="box">${x.done ? svg('check') : ''}</span>${x.text}</li>`).join('')}</ul></div>
       <div class="sec"><h3>Why it went this way</h3><ul class="why">${r.explain.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
@@ -639,8 +641,7 @@ function drawWorld(now: number) {
   const staff = st ? { bartenders: st.bartenders, security: st.security } : { bartenders: 3, security: 3 };
   const club = screen === 'title' || screen === 'clubs' || screen === 'look' || !st ? { id: pick, name: (screen !== 'title' && clubName) || S.CLUBS[pick].name, neon: clubNeon || S.CLUBS[pick].neon } : st.club;
   const base = { time: t, club, beat, touch: TOUCH };
-  // TODO render contract: ceo / focus / upgrades / zones / pins.at are the v1.0 VenueOpts fields (src/look.ts); cast until render.ts exports them
-  const draw = (o: Record<string, unknown>, hits = false) => (R.renderVenue as (c: HTMLCanvasElement, o: unknown, h?: boolean) => void)($world, { ...base, ...o }, hits);
+  const draw = (o: Omit<R.VenueOpts, keyof typeof base>, hits = false) => R.renderVenue($world, { ...base, ...o }, hits);
   if (screen === 'look') draw({ live: true, dj: 'mira', djGenre: 'House', energy: 45, staff, guests: [], upgrades: ALL_UP, ceo: { look, zone: 'dance', name: 'You' }, focus: 'ceo', zoom: 1, dx: narrow ? 0 : -W * .14 });
   else if (screen === 'title' || screen === 'clubs' || !st) draw({ live: true, dj: 'rhea', djGenre: 'EDM', energy: 70, staff, guests: crowd(70, t), upgrades: ALL_UP, ceo: { look, zone: 'bar', name: 'You' }, zoom: narrow ? 1.3 : 1.05, dx: narrow || screen === 'clubs' ? 0 : W * .2 });
   else if (st.phase === 'night' && st.night) {
@@ -652,6 +653,8 @@ function drawWorld(now: number) {
     const f = beat.pos % 1, heart = document.getElementById('heart'), ring = document.getElementById('ring');
     if (heart) heart.style.transform = `scale(${1 + Math.exp(-f * 6) * .28})`;
     if (ring) { ring.style.transform = `scale(${1 + (1 - f) * .45})`; ring.style.opacity = String(.25 + f * .75); }
+    const bd = document.getElementById('beatdots'); // visible beat (AI-P2): one dot per kick, the lit one is now
+    if (bd) { const n = Math.floor(beat.pos) % 4; bd.querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', beat.on && i === n && f < .5)); }
   } else if (st.phase === 'day') draw({ live: !!dj, dj, djGenre: g, energy: 30, staff, labels: true, upgrades: st.upgrades, ceo: { look: st.look, zone: 'bar', name: 'You' }, zoom: narrow ? 1.25 : .98, dy: 4 });
   else draw({ live: true, dj, djGenre: g, energy: 60, staff, guests: crowd(50, t), upgrades: st.upgrades, ceo: { look: st.look, zone: 'dance', name: 'You' }, zoom: 1 });
   coach(false);
@@ -663,12 +666,12 @@ interface Step { phase: 'day' | 'night'; text: string; done: (s: State) => boole
 const winOn = (t: Tab) => win && tab === t;
 const tabTarget = (t: Tab) => (win ? `.window .tabs [data-v=${t}]` : `.dockbtn[data-tab=${t}]`);
 const STEPS: Step[] = [
-  { phase: 'day', text: 'Stock first. Open Stock, tap Recommended order, then Order.', done: s => s.metrics.stockUnits > 0,
-    target: () => !winOn('stock') ? tabTarget('stock') : keys(order).some(d => order[d]) ? '[data-a=order]' : '[data-a=recommend]' },
   { phase: 'day', text: 'Book a DJ. The green % is how much of tonight’s crowd likes the music.', done: s => !!s.booked,
-    target: s => !winOn('talent') ? tabTarget('talent') : `[data-a=book][data-v=${bestDj(s)}]` },
+    target: s => !winOn('talent') ? tabTarget('talent') : `.dj:has([data-a=book][data-v=${bestDj(s)}])` },
   { phase: 'day', text: 'Post one promo for a crowd that likes your DJ’s music.', done: s => s.promos.length > 0,
-    target: s => { if (!winOn('promo')) return tabTarget('promo'); const g = s.booked ? D.talent[s.booked].genre : null; const c = keys(D.channels).find(c => D.segments[D.channels[c].seg].genre === g && s.coin >= D.channels[c].cost); return c ? `[data-a=promo][data-v=${c}]` : '[data-a=promo]'; } },
+    target: s => { if (!winOn('promo')) return tabTarget('promo'); const g = s.booked ? D.talent[s.booked].genre : null; const c = keys(D.channels).find(c => D.segments[D.channels[c].seg].genre === g && s.coin >= D.channels[c].cost); return c ? `.card:has([data-a=promo][data-v=${c}])` : '[data-a=promo]'; } },
+  { phase: 'day', text: 'Now stock the bar for that crowd: open Stock, tap Recommended order, then Order.', done: s => s.metrics.stockUnits > 0,
+    target: () => !winOn('stock') ? tabTarget('stock') : keys(order).some(d => order[d]) ? '[data-a=order]' : '[data-a=recommend]' },
   { phase: 'day', text: 'Ready. Open the club.', done: s => s.phase !== 'day', target: () => (win ? '.window [data-a=closewin]' : '[data-a=open]') },
   { phase: 'night', text: 'Guests want drinks. Tap a drink bubble over the bar to serve it (+15% tip).', done: s => s.metrics.ceoServed > 0,
     target: () => { const h = R.hits.find(z => z.type === 'serve'); return h ? { x: h.x - h.r, y: h.y - h.r, w: h.r * 2, h: h.r * 2 } : null; } },
@@ -695,8 +698,8 @@ function coach(force: boolean) {
   const el = document.getElementById('coach')!, i = tutStep();
   if (i < 0) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; coachKey = ''; } return; }
   const s = st!, step = STEPS[i];
-  if (step === STEPS[7] && !tutFight && s.night && s.night.guests.length > 25) { tutFight = true; S.provokeFight(s); renderNight(s); }
-  if (step === STEPS[7] && !tutFight) return; // wait for a crowd before the tutorial fight
+  if (step === STEPS[7] && !tutFight && s.night && s.night.guests.length > 12) { tutFight = true; S.provokeFight(s, 3); renderNight(s); }
+  if (step === STEPS[7] && !tutFight) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; coachKey = ''; } return; } // wait for a crowd before the tutorial fight
   const tg = step.target(s);
   let r: { x: number; y: number; w: number; h: number } | null = null;
   if (typeof tg === 'string') { const t = document.querySelector(tg); if (t) { const b = t.getBoundingClientRect(); if (b.width) r = { x: b.left, y: b.top, w: b.width, h: b.height }; } } else r = tg;
@@ -862,7 +865,7 @@ let pointerDown = false, pendingRender = false;
 document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
 document.addEventListener('pointerup', () => { pointerDown = false; if (pendingRender) setTimeout(() => { if (pendingRender) { pendingRender = false; render(); } }, 0); }, true);
 document.addEventListener('change', e => { if ((e.target as HTMLElement).id?.startsWith('q-')) { if (pointerDown) pendingRender = true; else render(); } });
-const pickZoneAt = (x: number, y: number): ZoneId | null => { const f = (R as unknown as { pickZone?: (x: number, y: number) => ZoneId | null }).pickZone; return typeof f === 'function' ? f(x, y) : null; }; // TODO render contract
+const pickZoneAt = R.pickZone;
 $world.addEventListener('mousemove', e => {
   if (st?.phase !== 'night') { $world.style.cursor = 'default'; return; }
   $world.style.cursor = R.hits.some(z => Math.hypot(z.x - e.clientX, z.y - e.clientY) <= z.r) || pickZoneAt(e.clientX, e.clientY) ? 'pointer' : 'default';

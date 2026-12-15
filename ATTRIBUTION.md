@@ -27,7 +27,19 @@ Older v0.5 models (`game/public/models/human_*.glb`, `furniture.glb`, `game/tool
 DJ and staff portraits (`game/public/portraits/`): rendered from our own Blender scenes. Screenshots: captured from the game.
 
 ## Music and sound
-All club music and effects are synthesised live in the browser with the Web Audio API (`game/src/audio.ts`): own work, no samples.
+Club music (`game/public/music/`, full details in `game/public/music/CREDITS.md`). Human-made tracks from OpenGameArt.org, each cut to a beat-exact loop and loudness normalised by us:
+
+| Genre | Title | Artist | Source | Licence |
+|---|---|---|---|---|
+| Hip-hop | Gang$tazz | Alexandr Zhelanov | https://opengameart.org/content/gangtazz | CC-BY 4.0 |
+| House | Starting Over | Tricks & Traps | https://opengameart.org/content/free-rhythm-game-music-pack-1 | CC0 |
+| EDM | Flying Temple | Tricks & Traps | https://opengameart.org/content/free-rhythm-game-music-pack-1 | CC0 |
+| Techno | Ascend | Tricks & Traps | https://opengameart.org/content/free-rhythm-game-music-pack-1 | CC0 |
+| Daytime lounge | Coffee House Bump | OatCog | https://opengameart.org/content/coffee-house-bump | CC0 |
+
+Required credit: "Gang$tazz" by Alexandr Zhelanov (https://soundcloud.com/alexandr-zhelanov), https://opengameart.org/content/gangtazz, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Shortened to a loop and loudness normalised.
+
+Sound effects (button tick, serve blip, drop horn) and the backup music used when a track cannot load are synthesised live in the browser with the Web Audio API (`game/src/audio.ts`): own work, no samples.
 
 ## Fonts (SIL Open Font License 1.1)
 Inter, Instrument Serif, Big Shoulders Display, IBM Plex Mono (in the game, via @fontsource); IBM Plex Sans, Anton, Nunito, Plus Jakarta Sans, JetBrains Mono (documents only, `fonts/`).

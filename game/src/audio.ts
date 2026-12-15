@@ -1,9 +1,10 @@
-/* Club music synthesized with Web Audio: our own tracks, no audio files, no copyright claims.
-   Tempo follows the DJ's genre (sim BPM). Each genre has its own drums, bassline, chord pad and lead; a 32-bar
-   arrangement (groove -> full -> breakdown + riser -> drop) loops all night. The crowd's energy opens a low-pass
-   filter on the whole mix, so a cold floor sounds muffled and a hot floor sounds bright.
-   The beat clock (beat()) is what the DROP button is judged against.
-   ponytail: hand-made voices + 16-step scheduler; swap for recorded loops if the project gets an audio budget. */
+/* Club music: real human-made tracks (game/public/music, licences in public/music/CREDITS.md), one per genre plus a
+   daytime lounge track. Each file is cut to a whole number of bars, so an AudioBufferSourceNode loops it on the beat
+   and the beat clock (beat()) is computed from the track's own playback position, BPM and first-beat offset. That
+   clock is what the DROP button is judged against, so a tap lines up with the kick you hear.
+   The crowd's energy drives a low-pass filter and a little volume: a cold floor sounds muffled, a hot floor full.
+   Fallback: if a file cannot load or decode, the old Web Audio synth below plays that genre, so the game never goes
+   silent. Sound effects (click, blip, dropFx) stay synthesised. */
 import { BPM } from './sim.ts';
 
 type G = keyof typeof BPM | 'Lounge';
@@ -19,7 +20,7 @@ const A1 = 55, hz = (semi: number, base = A1) => base * Math.pow(2, semi / 12);
 
 let ctx: AudioContext | null = null, master: GainNode | null = null, bus: GainNode | null = null, lp: BiquadFilterNode | null = null, duck: GainNode | null = null;
 let noise: AudioBuffer | null = null, timer = 0, nextT = 0, step = 0, bar = 0, origin = 0;
-let genre: G = 'Lounge', bpm = 100, energy = 30, running = false;
+let genre: G = 'Lounge', bpm = 100, energy = 30;
 let muted = (() => { try { return localStorage.getItem('nyx-muted') === '1'; } catch { return false; } })();
 const VOL = 0.5;
 
@@ -67,7 +68,7 @@ function riser(t: number, dur: number) {
 }
 
 /** One 16th step. section: 0 groove, 1 full, 2 breakdown (no kick, riser at the end), 3 drop. */
-function play(i: number, t: number) {
+function playStep(i: number, t: number) {
   const s16 = 60 / bpm / 4, beat = s16 * 4, sec = Math.floor(bar / 8) % 4, inBar = bar % 8;
   const chord = PROG[genre][bar % 4], root = chord[0], hot = energy > 55 || sec === 3;
   const breakdown = sec === 2 && inBar < 7, kickOn = sec !== 2 || inBar === 7 && i < 8;
@@ -112,33 +113,128 @@ function play(i: number, t: number) {
 function schedule() {
   const c = ctx!;
   while (nextT < c.currentTime + 0.12) {
-    play(step, nextT); nextT += 60 / bpm / 4; step = (step + 1) % 16; if (step === 0) bar++;
+    playStep(step, nextT); nextT += 60 / bpm / 4; step = (step + 1) % 16; if (step === 0) bar++;
   }
+}
+
+let synthOn = false;
+function synthStart(g: G) {
+  const c = init();
+  if (synthOn && g === genre) return;
+  clearInterval(timer);
+  genre = g; bpm = g === 'Lounge' ? 100 : BPM[g]; nextT = c.currentTime + 0.06; origin = nextT; step = 0; bar = 0; synthOn = true;
+  timer = window.setInterval(schedule, 25);
+}
+function synthStop() { clearInterval(timer); timer = 0; synthOn = false; }
+
+/* ---------- recorded tracks ---------- */
+type Track = { file: string; bpm: number; offset: number; loopStart: number; loopEnd: number };
+// offset = time of the first beat in the file; loopStart..loopEnd = exactly N bars (measured, see CREDITS.md)
+const TRACKS: Record<G, Track> = {
+  'Hip-hop': { file: 'hiphop', bpm: 90, offset: 0.1, loopStart: 0.1, loopEnd: 48.1 },
+  House: { file: 'house', bpm: 124, offset: 0.09, loopStart: 0.1, loopEnd: 62.035488 },
+  EDM: { file: 'edm', bpm: 128, offset: 0.09, loopStart: 0.1, loopEnd: 60.1 },
+  Techno: { file: 'techno', bpm: 130, offset: 0.09, loopStart: 0.1, loopEnd: 59.176916 },
+  Lounge: { file: 'lounge', bpm: 100, offset: 0.15, loopStart: 0.1, loopEnd: 38.5 },
+};
+const XFADE = 1, TRACK_VOL = 1.1;
+let tbus: GainNode | null = null, tlp: BiquadFilterNode | null = null;
+let want: G | null = null; // genre the game asked for
+let cur: { g: G; src: AudioBufferSourceNode; gain: GainNode; t0: number; tr: Track } | null = null; // t0 = ctx time of the first beat
+const bufs = new Map<G, Promise<AudioBuffer | null>>();
+const ext = (() => { try { return new Audio().canPlayType('audio/ogg; codecs="opus"') ? ['ogg', 'mp3'] : ['mp3']; } catch { return ['mp3']; } })();
+
+function trackBus() {
+  const c = init();
+  if (!tbus) {
+    tlp = c.createBiquadFilter(); tlp.type = 'lowpass'; tlp.Q.value = 0.7; tlp.frequency.value = energyHz(energy);
+    tbus = c.createGain(); tbus.gain.value = energyGain(energy);
+    tbus.connect(tlp).connect(master!); // own path: the synth's compressor would squash a mastered track
+  }
+  return tbus;
+}
+const energyHz = (e: number) => 700 + Math.pow(Math.max(0, Math.min(100, e)) / 100, 1.4) * 15000;
+const energyGain = (e: number) => TRACK_VOL * (0.72 + 0.28 * Math.max(0, Math.min(100, e)) / 100);
+
+/** Fetch + decode lazily, once per genre. Tries Ogg Opus first where supported, then MP3; null = use the synth. */
+function load(g: G): Promise<AudioBuffer | null> {
+  let p = bufs.get(g);
+  if (!p) {
+    const c = init();
+    p = (async () => {
+      for (const e of ext) {
+        try {
+          const r = await fetch(`music/${TRACKS[g].file}.${e}`);
+          if (!r.ok) continue;
+          return await c.decodeAudioData(await r.arrayBuffer());
+        } catch { /* try the next format */ }
+      }
+      return null;
+    })();
+    bufs.set(g, p);
+  }
+  return p;
+}
+function fadeOut(x: NonNullable<typeof cur>, t: number) {
+  x.gain.gain.cancelScheduledValues(t); x.gain.gain.setValueAtTime(x.gain.gain.value, t); x.gain.gain.linearRampToValueAtTime(0, t + XFADE);
+  try { x.src.stop(t + XFADE + 0.05); } catch { /* already stopped */ }
+}
+function play(g: G, buf: AudioBuffer) {
+  const c = init(), t = c.currentTime + 0.05, tr = TRACKS[g];
+  const src = c.createBufferSource(), gain = c.createGain();
+  src.buffer = buf; src.loop = true; src.loopStart = tr.loopStart; src.loopEnd = Math.min(tr.loopEnd, buf.duration);
+  gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(1, t + (cur || synthOn ? XFADE : 0.05));
+  src.connect(gain).connect(trackBus());
+  const startAt = tr.loopStart; // the loop starts on a downbeat
+  src.start(t, startAt);
+  if (cur) fadeOut(cur, t);
+  if (synthOn) synthStop(); // notes already scheduled ring out under the fade-in
+  cur = { g, src, gain, t0: t - (startAt - tr.offset), tr };
+}
+function fallbackSynth(g: G) {
+  if (cur) { fadeOut(cur, init().currentTime); cur = null; }
+  synthStart(g);
+}
+/** Preload the club tracks in the background after the first one is in, one at a time. */
+let preloaded = false;
+function preloadAll() {
+  if (preloaded) return; preloaded = true;
+  const order: G[] = ['Lounge', 'Hip-hop', 'House', 'EDM', 'Techno'];
+  order.reduce((p, g) => p.then(() => load(g)).then(() => undefined), Promise.resolve());
 }
 
 export const music = {
   get muted() { return muted; },
-  /** Must be called from a user gesture (browser autoplay rules). genre null = lounge playlist (daytime, no DJ). */
+  /** Must be called from a user gesture (browser autoplay rules). genre null = lounge track (daytime, no DJ). */
   start(g: keyof typeof BPM | null) {
     const c = init(); void c.resume();
-    const ng: G = g || 'Lounge', nb = g ? BPM[g] : 100;
-    if (running && ng === genre) return;
-    clearInterval(timer);
-    genre = ng; bpm = nb; nextT = c.currentTime + 0.06; origin = nextT; step = 0; bar = 0; running = true;
-    timer = window.setInterval(schedule, 25);
+    const ng: G = g || 'Lounge';
+    if (want === ng && (cur?.g === ng || synthOn || bufs.has(ng))) return;
+    want = ng;
+    void load(ng).then(buf => {
+      if (want !== ng) return; // the game moved on while this was loading
+      if (buf) { if (cur?.g !== ng) play(ng, buf); } else fallbackSynth(ng);
+      preloadAll();
+    });
   },
-  stop() { clearInterval(timer); timer = 0; running = false; },
+  stop() {
+    want = null; synthStop();
+    if (cur && ctx) { fadeOut(cur, ctx.currentTime); cur = null; }
+  },
   pause(p: boolean) { if (ctx) void (p ? ctx.suspend() : ctx.resume()); },
-  /** Crowd energy 0..100 opens the filter: cold floor = muffled, hot floor = bright. */
+  /** Crowd energy 0..100: cold floor = muffled and a bit quieter, hot floor = bright and full. */
   setEnergy(e: number) {
-    energy = e; if (!ctx || !lp) return;
-    lp.frequency.setTargetAtTime(500 + Math.pow(e / 100, 1.4) * 11000, ctx.currentTime, 0.4);
+    energy = e; if (!ctx) return;
+    if (lp) lp.frequency.setTargetAtTime(500 + Math.pow(e / 100, 1.4) * 11000, ctx.currentTime, 0.4);
+    if (tlp && tbus) { tlp.frequency.setTargetAtTime(energyHz(e), ctx.currentTime, 0.4); tbus.gain.setTargetAtTime(energyGain(e), ctx.currentTime, 0.4); }
   },
-  /** Beat clock. pos = beats since the track started (fraction = where we are inside the beat). */
+  /** Beat clock. pos = beats since the track started (fraction = where we are inside the beat). Follows the real
+   *  playback position of the track (whole-bar loops keep the grid continuous), minus the output latency. */
   beat() {
-    if (!ctx || !running || ctx.state !== 'running') return { on: false, bpm, pos: performance.now() / (60000 / bpm), bar };
-    const lat = (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0;
-    return { on: true, bpm, pos: Math.max(0, (ctx.currentTime - lat - origin) / (60 / bpm)), bar };
+    if (!ctx || ctx.state !== 'running' || (!cur && !synthOn)) { const b = cur?.tr.bpm ?? bpm; return { on: false, bpm: b, pos: performance.now() / (60000 / b), bar: 0 }; }
+    const lat = (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0, now = ctx.currentTime - lat;
+    if (cur) { const b = cur.tr.bpm, pos = Math.max(0, (now - cur.t0) / (60 / b)); return { on: true, bpm: b, pos, bar: Math.floor(pos / 4) }; }
+    return { on: true, bpm, pos: Math.max(0, (now - origin) / (60 / bpm)), bar };
   },
   /** How far (ms) a tap is from the nearest kick, judged on the audio clock. */
   judge(wide = false): { ms: number; q: 'perfect' | 'good' | 'miss' } {
@@ -168,6 +264,10 @@ export const music = {
   dropFx(q: 'perfect' | 'good' | 'miss') {
     if (!ctx || muted) return;
     const t = ctx.currentTime;
+    if (tlp && cur) { // the track itself reacts: a good drop opens the filter wide, a miss chokes it for a moment
+      const f = tlp.frequency; f.cancelScheduledValues(t); f.setValueAtTime(f.value, t);
+      f.linearRampToValueAtTime(q === 'miss' ? 450 : 18000, t + 0.04); f.setTargetAtTime(energyHz(energy), t + (q === 'miss' ? 0.35 : 0.6), 0.5);
+    }
     if (q === 'miss') { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(400, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.35); env(g, t, 0.12, 0.4); o.connect(g).connect(master!); o.start(t); o.stop(t + 0.42); return; }
     for (const f of [466, 470, 587]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.setValueAtTime(f * 0.94, t + 0.2); env(g, t, q === 'perfect' ? 0.07 : 0.045, 0.5, 0.01); o.connect(g).connect(master!); o.start(t); o.stop(t + 0.55); }
     hiss(t, 0.3, 0.9, 'highpass', 2500, master!);

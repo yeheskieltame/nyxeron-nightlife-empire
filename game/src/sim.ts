@@ -50,7 +50,7 @@ const talent: Record<TalentId, { name: string; genre: Genre; fee: number; fan: n
   orion: { name: 'DJ Orion', genre: 'Techno', fee: 9000, fan: 92, minLevel: 5 },
 };
 /** Track tempo per genre. The synth plays at this BPM and the Crowd Pulse leans toward faster music. */
-export const BPM: Record<Genre, number> = { 'Hip-hop': 92, House: 124, EDM: 128, Techno: 132 };
+export const BPM: Record<Genre, number> = { 'Hip-hop': 90, House: 124, EDM: 128, Techno: 130 }; // v1.0: tempos of the real CC0/CC-BY tracks in audio.ts
 /** Multi-club (revisi Pak Dida): each location has its own size, rent, walk-in crowd and sign style. */
 export const CLUBS: Record<ClubId, { name: string; area: string; blurb: string; capacity: number; baseDemand: number; cover: number; rent: number; local: SegId; neon: string; sign: 'neon' | 'wave' | 'marquee' }> = {
   basement: { name: 'The Basement', area: 'Old Town', blurb: 'Brick cellar under a noodle shop. Cheap rent, loyal locals who love hip-hop.', capacity: 190, baseDemand: 150, cover: 75, rent: 2500, local: 'locals', neon: '#ff4fb4', sign: 'neon' },
@@ -78,28 +78,28 @@ export const DATA = {
   /** Security FSM tuning (Devlog 02). Distances in floor tiles, speed in tiles per 5-minute tick. */
   ai: { guardSpeed: 2.6, detectRadius: 3.2, rowdyDrunk: 65, fightDrunk: 80, calmDrunk: 30, reach: 0.7 },
   /** Crowd Pulse tuning (Devlog 02): energy 0..100, heart BPM = 70 + energy * 0.9. */
-  pulse: { follow: 0.15, base: 25, match: 45, noDj: 15, chill: 40, hot: 72, cooldown: 4, fanSat: 1.0, offSat: -0.5, noDjSat: -0.8, perfect: 16, good: 9, miss: -6, hotFights: 2.5, grooveSat: 0.25, chillSat: -0.4, hotSat: -0.2 },
+  pulse: { follow: 0.15, base: 25, match: 45, noDj: 15, chill: 40, hot: 76, /* v1.0: was 72; a matched EDM crowd (target 73) sat in 'hot' all night */ cooldown: 4, fanSat: 1.0, offSat: -0.5, noDjSat: -0.8, perfect: 16, good: 9, miss: -6, hotFights: 2.5, grooveSat: 0.25, chillSat: -0.4, hotSat: -0.2 },
   supplier: { safety: 1.15, expressMult: 1.4, emergencyMult: 2.0, emergencyQty: 40, emergencyDelay: 2 },
   energyPerDay: 5,
   start: { coin: 30000, rep: 40, hype: 25, safety: 80 },
   goal: { rep: 65, violations: 0 },
-  /** Night rep gain when avg satisfaction >= 70: round((sat - pivot) / per), capped. v0.5 was pivot 52, per 6. */
-  repGain: { pivot: 60, per: 4, max: 8 },
+  /** Night rep gain when avg satisfaction >= 70: round((sat - pivot) / per), capped. v0.5 was pivot 52, per 6 (planners found Standard too easy). */
+  repGain: { pivot: 63, per: 4, max: 8 },
   /** v1.0 CEO presence: where the player stands at night. One zone at a time; walking between zones takes ticks. */
   ceo: {
     speed: 5, start: 'door' as ZoneId,  // floor tiles per 5-min tick; the night starts at the door
     barAuto: 4,                          // Bar: the CEO pours 4 orders per tick by itself (+15% tip each)
     doorAdmit: 6, doorPatience: 3,       // Door: +6 guests through per tick, the line waits 3 ticks longer, every ID checked
-    danceDecay: 0.5, danceDrop: 1.5, danceSat: 0.3, // Dance floor: pulse falls at half speed, DROP x1.5, fans +0.3 sat/tick
-    loungeSat: 1.5, loungeSpend: 1.3,    // Lounge: seated guests +1.5 sat/tick and order 30% more
-    vipSat: 1.5, vipBottle: 2.5,         // VIP: premium guests +1.5 sat/tick, bottle service x2.5
+    danceDecay: 0.5, danceDrop: 1.5, danceSat: 0.6, // Dance floor: pulse falls at half speed, DROP x1.5, fans +0.6 sat/tick
+    loungeSat: 2.5, loungeSpend: 1.3,    // Lounge: seated guests +2.5 sat/tick and order 30% more
+    vipSat: 2.5, vipBottle: 2.5,         // VIP: premium guests +2.5 sat/tick, bottle service x2.5
   },
   /** Door guard rushes when the line is long: some fake IDs slip through unless the CEO stands at the door. */
   door: { rushQueue: 15, rushCatch: 0.75 },
   /** v1.0 club upgrades: bought in the day (Coin + 1 energy), kept all week. best = the day the brief suggests it. */
   upgrades: {
     lounge: { name: 'Lounge', cost: 12000, best: 3, capacity: 30, sat: 2.0, blurb: 'Sofas and low tables along the wall.' },
-    lights: { name: 'Light Rig', cost: 9000, best: 4, pulse: 6, drop: 1.25, hype: 4, blurb: 'Moving heads and lasers over the floor.' },
+    lights: { name: 'Light Rig', cost: 9000, best: 4, pulse: 5, drop: 1.25, hype: 4, blurb: 'Moving heads and lasers over the floor.' },
     vip: { name: 'VIP Room', cost: 15000, best: 5, weight: 15, bottleChance: 0.004, bottlePrice: 450, bottleCost: 110, blurb: 'Roped booth with bottle service.' },
   },
   difficulty: {
@@ -137,7 +137,7 @@ export interface DayPlan {
 }
 export const WEEK: DayPlan[] = [
   { weekday: 'Monday', bonus: .85, stage: 'Introduce', title: 'Opening Night', brief: 'Book your first DJ and match the crowd. No inspectors tonight.', noInspection: true },
-  { weekday: 'Tuesday', bonus: .9, stage: 'Introduce', title: 'Rowdy Tuesday', brief: 'A fight WILL break out tonight. Keep guards on the floor. Tomorrow Express is sold out: order Standard today.', forceFight: true },
+  { weekday: 'Tuesday', bonus: .9, stage: 'Introduce', title: 'Rowdy Tuesday', brief: 'A fight WILL break out tonight. Keep guards on the floor. Express is sold out on Wednesday: order Standard stock today.', forceFight: true },
   { weekday: 'Wednesday', bonus: 1.15, stage: 'Practice', title: 'Midweek Rush', brief: '+15% guests and Express is sold out. A Lounge adds 30 spots for the rush.', noExpress: true },
   { weekday: 'Thursday', bonus: 1.0, stage: 'Practice', title: 'Paperwork Day', brief: 'Tonight is the liquor license’s last valid night. Renew it today or tomorrow before doors open.' },
   { weekday: 'Friday', bonus: 1.3, stage: 'Escalate', title: 'Friday Heat', brief: '+30% guests and inspectors are likely. Check the liquor license before you open.' },
@@ -637,10 +637,12 @@ function fightStarts(s: State, g: Guest) {
   addAlert(s, { type: 'fight', guestId: g.id, title: 'Fight on the dance floor', detail: `A guard must reach it within ${fightTimer(s) * 5} min or Safety and Reputation drop.`, timed: true, expires: s.tick + fightTimer(s) });
 }
 /** Tutorial: start a fight now (on the drunkest guest) so the first night teaches Send security. */
-export function provokeFight(s: State): Result {
+export function provokeFight(s: State, extraTicks = 0): Result {
   const N = s.night; if (!N || !N.guests.length) return { ok: false, msg: 'Nobody inside yet.' };
   if (N.alerts.some(a => a.type === 'fight' && !a.done)) return { ok: false, msg: 'A fight is already on.' };
   fightStarts(s, N.guests.filter(g => !g.fighting).reduce((a, b) => (b.drunk > a.drunk ? b : a)));
+  const a = N.alerts[N.alerts.length - 1]; // the tutorial fight gets extra time so a first-timer can win it
+  if (extraTicks && a.expires !== undefined) { a.expires += extraTicks; a.detail = `A guard must reach it within ${(a.expires - s.tick) * 5} min or Safety and Reputation drop.`; }
   return { ok: true, msg: 'Fight!' };
 }
 
@@ -773,14 +775,14 @@ function explain(s: State, avgSat: number, profit: number): string[] {
   out.push(dj ? `${dj.name} played ${dj.genre}. Guests whose taste matched gained satisfaction; others lost it.` : 'No DJ was booked, so satisfaction slowly dropped all night.');
   if (s.metrics.stockouts) out.push(`Stock ran out ${s.metrics.stockouts} time(s), causing ${s.metrics.lostSales} lost sales.`);
   if (N.barWalkouts > 15) out.push(`${N.barWalkouts} guests gave up waiting at the bar. More bartenders or serving by hand would help.`);
-  if (s.metrics.ceoServed) out.push(`You served ${s.metrics.ceoServed} drinks by hand (+15% tip each).`);
+  if (s.metrics.ceoServed) out.push(`You served ${s.metrics.ceoServed} drink${s.metrics.ceoServed > 1 ? 's' : ''} by hand (+15% tip each).`);
   const zt = s.metrics.zoneTicks, top = ZONE_IDS.reduce((a, b) => (zt[b] > zt[a] ? b : a));
   if (zt[top] > 0) out.push(`You spent most of the night at the ${ZONES[top].name} (${zt[top] * 5} min)${top === 'bar' && s.metrics.ceoAuto ? `, pouring ${s.metrics.ceoAuto} drinks` : ''}${N.idSweep ? `. ID sweep removed ${N.idSweep} underage guest(s)` : ''}.`);
   if (N.bottles) out.push(`VIP bottle service: ${N.bottles} bottle(s), +${N.vip} Coin.`);
   if (s.metrics.fightsUnresolved) out.push(`${s.metrics.fightsUnresolved} fight(s) were not reached in time (−5 Reputation each). More guards = shorter walks.`);
   if (s.metrics.calms) out.push(`Security calmed ${s.metrics.calms} rowdy guest(s) before they started a fight.`);
   const gp = Math.round(N.grooveTicks / DATA.venue.ticks * 100), hp = Math.round(N.hotTicks / DATA.venue.ticks * 100);
-  out.push(hp > 25 ? `The floor overheated ${hp}% of the night: fights get ${DATA.pulse.hotFights}× likelier above 135 BPM.` : gp >= 50 ? `The crowd was in the groove ${gp}% of the night (more drinks, happier guests).` : `The crowd was only in the groove ${gp}% of the night. Match the DJ to the crowd and drop on the beat.`);
+  out.push(hp > 25 ? `The floor overheated ${hp}% of the night: fights get ${DATA.pulse.hotFights}× likelier above ${heartBpm(DATA.pulse.hot)} BPM. Fewer drops, or step off the dance floor.` : gp >= 50 ? `The crowd was in the groove ${gp}% of the night (more drinks, happier guests).` : `The crowd was only in the groove ${gp}% of the night. Match the DJ to the crowd and drop on the beat.`);
   if (N.inspection?.issues?.length) out.push(`Inspection found: ${N.inspection.issues.join('; ')}.`);
   if (N.leftUnhappy > 15) out.push(`${N.leftUnhappy} people left unhappy (long queue or poor experience).`);
   out.push(`Satisfaction averaged ${Math.round(avgSat)}%. Reputation = tomorrow's guests.`);
