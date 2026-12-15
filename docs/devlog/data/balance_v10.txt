@@ -1,0 +1,46 @@
+NYXERON v1.0 balance table
+Command: cd game && BALANCE=1 npm test   (200 simulated weeks per strategy, seeds 1000..1199, deterministic)
+Date: 2026-12-15. Difficulty Standard unless the name says @relaxed. Club The Basement unless the name says @pier or @skyline.
+
+Key numbers: start rep 40, goal rep 65 and 0 strikes by Sunday, repGain pivot 62 / per 4 / max 8,
+pulse hot 76, fightChance 0.010 (Relaxed x0.6), upgrades Lounge 12000, Light Rig 9000, VIP Room 15000.
+
+Strategies (src/bots.ts)
+  smart          Planner. Each morning: promo, book the matching DJ, permits, Recommended stock order
+                 (Standard for Wednesday on Tuesday), builds one affordable upgrade keeping a 9000 reserve,
+                 recommended staff. Night: walks to the zone that needs it (door for inspector or long line,
+                 bar when backed up, dance floor when the crowd cools, VIP/Lounge otherwise), DROPs on the beat,
+                 sends security to every fight.
+  noUpgrades     smart, but never opens the Club tab (a first-time player who misses upgrades).
+  noZones        smart, but never moves from the door at night.
+  barOnly        smart, but stands at the bar all night.
+  mismatch       smart, plus a Buzzline promo that pulls a crowd wanting other music.
+  spamDrop       smart, plus a DROP every time the cooldown ends: the floor overheats.
+  noDrop         smart, but never presses DROP.
+  idle           does nothing, day or night.
+  idle@relaxed   idle on Relaxed.
+  smart@relaxed  smart on Relaxed.
+  smart@pier     smart at Neon Pier (EDM crowd, bigger room).
+  smart@skyline  smart at Skyline 88 (house crowd, small and pricey).
+
+Columns: victory / survived / defeat out of 200 weeks; avgProfit per night; avgRep at the end;
+fights and unresolved per week; groove = % of night ticks in the groove; upgrades owned at the end;
+upgDay = day of the first build; ceoAuto = drinks the CEO poured per week; bottles = VIP bottles per week;
+violations = strikes per week.
+
+┌───────────────┬─────────┬──────────┬────────┬───────────┬────────┬────────┬────────────┬────────┬──────────┬────────┬─────────┬─────────┬────────────┐
+│ (index)       │ victory │ survived │ defeat │ avgProfit │ avgRep │ fights │ unresolved │ groove │ upgrades │ upgDay │ ceoAuto │ bottles │ violations │
+├───────────────┼─────────┼──────────┼────────┼───────────┼────────┼────────┼────────────┼────────┼──────────┼────────┼─────────┼─────────┼────────────┤
+│ smart         │ 175     │ 25       │ 0      │ 19347.4   │ 68.5   │ 14.4   │ 0.4        │ 96.3   │ 3        │ 3.6    │ 99      │ 18.4    │ 0          │
+│ noUpgrades    │ 51      │ 149      │ 0      │ 17214.6   │ 63.7   │ 15.8   │ 0          │ 96.5   │ 0        │ 0      │ 57.6    │ 0       │ 0          │
+│ noZones       │ 157     │ 43       │ 0      │ 18651.3   │ 67     │ 12.9   │ 0.3        │ 96.1   │ 3        │ 3.6    │ 0       │ 13.1    │ 0          │
+│ barOnly       │ 147     │ 53       │ 0      │ 19037.2   │ 67.1   │ 15.3   │ 0.4        │ 96.2   │ 3        │ 3.6    │ 166.6   │ 13      │ 0.1        │
+│ mismatch      │ 5       │ 195      │ 0      │ 19747.6   │ 58.4   │ 14.6   │ 0.4        │ 96.3   │ 3        │ 3.8    │ 141.8   │ 15      │ 0          │
+│ spamDrop      │ 113     │ 87       │ 0      │ 20040.8   │ 64.2   │ 35.9   │ 0.9        │ 43.2   │ 3        │ 3.4    │ 150.7   │ 18.4    │ 0          │
+│ noDrop        │ 163     │ 37       │ 0      │ 18877.2   │ 67     │ 13.5   │ 0.3        │ 90.9   │ 3        │ 3.7    │ 90.5    │ 17.8    │ 0          │
+│ idle          │ 0       │ 19       │ 181    │ -3638.4   │ 0.2    │ 1      │ 0.6        │ 0      │ 0        │ 0      │ 0       │ 0       │ 1.9        │
+│ idle@relaxed  │ 0       │ 30       │ 170    │ -3905.9   │ 0.3    │ 1      │ 0.3        │ 0      │ 0        │ 0      │ 0       │ 0       │ 2.1        │
+│ smart@relaxed │ 200     │ 0        │ 0      │ 20872.1   │ 73.4   │ 10.1   │ 0          │ 95.9   │ 3        │ 1      │ 121.4   │ 20.8    │ 0          │
+│ smart@pier    │ 157     │ 43       │ 0      │ 22387.2   │ 67.1   │ 20     │ 0.6        │ 96.3   │ 3        │ 3.4    │ 202.6   │ 20.4    │ 0          │
+│ smart@skyline │ 199     │ 1        │ 0      │ 24527.1   │ 83.9   │ 48.7   │ 1.3        │ 50.3   │ 3        │ 3.2    │ 107.1   │ 17.8    │ 0          │
+└───────────────┴─────────┴──────────┴────────┴───────────┴────────┴────────┴────────────┴────────┴──────────┴────────┴─────────┴─────────┴────────────┘

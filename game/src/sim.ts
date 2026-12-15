@@ -73,7 +73,7 @@ export const DATA = {
     fine: 5000, liquorFine: 15000, // GDD 9.2 #2: liquor violations cost more
     inspectionBase: 0.15, inspectionExpired: 0.45, // 60% when the liquor license is dead
     barPatience: 3, ceoServesPerTick: 3, ceoTip: 1.15, drinksPerGuest: 5.5, // v1.0: measured 5.5 drinks per guest in bot weeks (was 4: stock ran out every night)
-    fightChance: 0.008, fightTimer: 4, // Devlog 02 tuning: 3 -> 4 ticks, guards now have to walk there
+    fightChance: 0.010, fightTimer: 4, // Devlog 02 tuning: 3 -> 4 ticks, guards now have to walk there. v1.0: 0.008 -> 0.010 (Standard was too easy; Relaxed scales it by 0.6)
   },
   /** Security FSM tuning (Devlog 02). Distances in floor tiles, speed in tiles per 5-minute tick. */
   ai: { guardSpeed: 2.6, detectRadius: 3.2, rowdyDrunk: 65, fightDrunk: 80, calmDrunk: 30, reach: 0.7 },
@@ -84,7 +84,7 @@ export const DATA = {
   start: { coin: 30000, rep: 40, hype: 25, safety: 80 },
   goal: { rep: 65, violations: 0 },
   /** Night rep gain when avg satisfaction >= 70: round((sat - pivot) / per), capped. v0.5 was pivot 52, per 6 (planners found Standard too easy). */
-  repGain: { pivot: 63, per: 4, max: 8 },
+  repGain: { pivot: 62, per: 4, max: 8 },
   /** v1.0 CEO presence: where the player stands at night. One zone at a time; walking between zones takes ticks. */
   ceo: {
     speed: 5, start: 'door' as ZoneId,  // floor tiles per 5-min tick; the night starts at the door
@@ -137,7 +137,7 @@ export interface DayPlan {
 }
 export const WEEK: DayPlan[] = [
   { weekday: 'Monday', bonus: .85, stage: 'Introduce', title: 'Opening Night', brief: 'Book your first DJ and match the crowd. No inspectors tonight.', noInspection: true },
-  { weekday: 'Tuesday', bonus: .9, stage: 'Introduce', title: 'Rowdy Tuesday', brief: 'A fight WILL break out tonight. Keep guards on the floor. Express is sold out on Wednesday: order Standard stock today.', forceFight: true },
+  { weekday: 'Tuesday', bonus: .9, stage: 'Introduce', title: 'Rowdy Tuesday', brief: 'A fight WILL break out: keep guards on the floor. Express is sold out Wednesday, so order Standard today. Club tab: build the Lounge for +30 guests.', forceFight: true },
   { weekday: 'Wednesday', bonus: 1.15, stage: 'Practice', title: 'Midweek Rush', brief: '+15% guests and Express is sold out. A Lounge adds 30 spots for the rush.', noExpress: true },
   { weekday: 'Thursday', bonus: 1.0, stage: 'Practice', title: 'Paperwork Day', brief: 'Tonight is the liquor license’s last valid night. Renew it today or tomorrow before doors open.' },
   { weekday: 'Friday', bonus: 1.3, stage: 'Escalate', title: 'Friday Heat', brief: '+30% guests and inspectors are likely. Check the liquor license before you open.' },

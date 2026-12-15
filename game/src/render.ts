@@ -32,6 +32,8 @@ export interface VenueOpts {
   ceo?: { look: CharLook; zone: ZoneId | null; name?: string };
   /** 'ceo': character-creator camera, close orbit around the avatar (drag rotates). */
   focus?: 'ceo';
+  /** Game speed multiplier (1, 2, 3). Guests walk faster with it; the CEO always arrives in about 1.5-2.5 s. Default 1. */
+  pace?: number;
   /** Locked areas render dark behind a velvet rope; lights=false keeps only dim static beams. */
   upgrades?: Upgrades;
   /** Night: subtle floor labels so the player knows where to click. */
@@ -93,7 +95,8 @@ for (let j = 0; j < 4; j++) for (let i = 0; i < 12; i++) {
 }
 /** Behind the island bar, facing out to the guests. */
 const BARTEND: Spot[] = [sp(8.87, 9.8, -90), sp(13.43, 12.9, 90), sp(10.2, 7.62, 0), sp(12.2, 16.0, 180), sp(8.87, 13.6, -90), sp(13.43, 9.6, 90)];
-const CEO_SPOT: Partial<Record<ZoneId, Spot>> = { bar: sp(11.8, 7.62, 0), door: sp(14.6, 2.3, 30) };
+/** The CEO's own place in every zone, never claimed by guests (a full zone must not send the avatar elsewhere). */
+const CEO_SPOT: Record<ZoneId, Spot> = { bar: sp(11.8, 7.62, 0), door: sp(14.6, 2.3, 30), dance: sp(11.9, 30.35, 180), lounge: sp(11.1, 22.9, 0), vip: sp(4.4, 22.8, -90) };
 const DJ_SPOT = sp(11.9, 35.25, 0); DJ_SPOT.p.y = 1.4;
 const DOOR_GUARD = sp(17.3, 2.1, -20);
 const FOCUS_SPOT = sp(11.9, 32.4, 0); FOCUS_SPOT.p.y = .03; // on the LED floor facing south: DJ booth and stage glow behind
@@ -745,12 +748,15 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
   // the CEO avatar
   let ceo: Mover | undefined;
   if (o.ceo) {
-    ceo = mover('ceo', o.ceo.look, NV.se); ceo.speed = 2.3;
+    ceo = mover('ceo', o.ceo.look, NV.se);
     const z = mode === 'focus' ? 'focus' : o.ceo.zone || 'aisle', mm = ceo as Mover & { cz?: string };
     if (mm.cz !== z) {
       mm.cz = z; freeSpot(ceo);
-      const s = z === 'focus' ? FOCUS_SPOT : z === 'aisle' ? sp(16.4, 7.2, 180) : CEO_SPOT[z as ZoneId] || claim(ceo, z, .5) || FOCUS_SPOT;
+      const s = z === 'focus' ? FOCUS_SPOT : CEO_SPOT[z as ZoneId] || sp(16.4, 7.2, 180);
       goTo(ceo, s.p, s.face, z === 'focus' || frame < warmUntil);
+      // the sim walks the hall in 1-3 ticks (0.7-2.5 s): arrive in about 2.4 s at 1x, 1.5 s at 3x, whatever the distance
+      let len = 0, a = ceo.pos; for (const q of ceo.path) { len += a.distanceTo(q); a = q; }
+      ceo.speed = Math.max(2.3, len / Math.min(2.4, Math.max(1.5, 2.4 / (o.pace || 1))));
     }
     ceo.zone = z === 'bar' && night ? 'Bartend' : z === 'dance' && party ? 'Dance1' : 'Idle';
   }
@@ -770,7 +776,8 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
       if (k.startsWith('g') && night && !instant) { m.leaving = true; m.path = route(m.pos, NV.door); lane(m, m.path); m.speed = 1.8; }
       else { dropChar(m.ch); movers.delete(k); continue; }
     }
-    step(m, dt);
+    const pace = k.startsWith('g') ? Math.max(1, o.pace || 1) : 1; // guests keep up with the game speed
+    step(m, dt * pace);
     if (m.leaving && !m.path.length) { dropChar(m.ch); movers.delete(k); continue; }
     const c = m.ch; if (!c) continue;
     c.root.position.copy(m.pos); c.root.rotation.y = m.yaw;
@@ -779,7 +786,7 @@ export function renderVenue(cv: HTMLCanvasElement, o: VenueOpts, collectHits = f
     let clip = m.moving ? 'Walk' : isG ? (st === 'fight' ? 'Cheer' : m.zone === 'dance' && party ? (hash(m.idx) > .5 ? 'Dance2' : 'Dance1') : st === 'rowdy' ? 'Dance2' : 'Idle') : k.startsWith('guard') ? 'Idle' : m.zone || 'Idle';
     if (isG && clip === 'Dance1' && e > .75 && (barI + m.idx) % 8 === 0) clip = 'Cheer';
     const sync = clip === 'Walk' ? null : party && clip !== 'Idle' && clip !== 'Bartend' && st !== 'fight' ? bp : null;
-    play(c, clip, clip === 'Walk' ? m.speed / 1.091 : st === 'fight' ? 1.7 : 1, sync, hash(m.idx * 3) * .5);
+    play(c, clip, clip === 'Walk' ? Math.min(4.5, m.speed * pace / 1.091) : st === 'fight' ? 1.7 : 1, sync, hash(m.idx * 3) * .5);
     c.root.rotation.z = st === 'rowdy' || st === 'fight' ? Math.sin(t / 200 + m.idx) * .06 : 0;
     // far people animate every 2nd / 3rd frame (club.gd does the same on phones)
     c.acc += dt; const dist = camP.distanceTo(m.pos), every = mode !== 'iso' || dist < 26 ? 1 : dist < 45 ? 2 : 3;

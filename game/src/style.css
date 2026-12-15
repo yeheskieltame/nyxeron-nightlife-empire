@@ -394,6 +394,7 @@ h1, h2, h3, p { margin: 0; }
   body { -webkit-tap-highlight-color: transparent; } button, .dockbtn, li[data-a] { touch-action: manipulation; }
   .btn { height: 44px; } .btn.sm { height: 38px; } .btn.round { width: 44px; } .btn.sm.round { width: 38px; }
   .dropbtn { width: 80px; height: 80px; }
+  .zonebar { bottom: 114px; } .ticker { bottom: 198px; } /* the touch dock is taller (iPad check: chips sat 6px on it) */
 }
 @media (max-width: 1366px) and (pointer: coarse), (max-width: 1100px) {
   .dock { gap: 3px; } .nowplay > div { display: none; } .zbar { width: 84px; }

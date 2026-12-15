@@ -55,6 +55,7 @@ function load(): State | null {
     const s = JSON.parse(ls.get(SAVE) || 'null') as State | null;
     // v4 only: older saves (v0.5 and before) are ignored cleanly, the title then offers a new week
     if (!(s && s.version === 4 && !s.outcome && s.phase !== 'night' && (!s.booked || s.booked in D.talent))) return null;
+    if (!s.club.name?.trim()) s.club.name = S.CLUBS[s.club.id].name; // the venue sign must never be blank
     S.useClub(s); return s;
   } catch { return null; }
 }
@@ -304,7 +305,9 @@ function badge(s: State, k: Tab) {
   const t = todos(s).filter(x => x.tab === k && x.level !== 'ok');
   if (t.length) return `<span class="badge">!</span>`;
   if (k === 'promo' && s.promos.length) return `<span class="badge ok">${s.promos.length}</span>`;
-  if (k === 'club') { const n = S.UPGRADE_IDS.filter(u => s.upgrades[u]).length; return n ? `<span class="badge ok">${n}</span>` : ''; }
+  if (k === 'club') { // a first-timer may never open this tab: flag it as soon as an upgrade is affordable
+    if (s.day >= 2 && s.energy > 0 && S.UPGRADE_IDS.some(u => !s.upgrades[u] && s.coin >= D.upgrades[u].cost)) return `<span class="badge" title="You can afford a club upgrade">!</span>`;
+    const n = S.UPGRADE_IDS.filter(u => s.upgrades[u]).length; return n ? `<span class="badge ok">${n}</span>` : ''; }
   return '';
 }
 /** The one thing to do next and why. Always visible above the dock in the day (playtest: players opened with nothing booked). */
@@ -319,9 +322,10 @@ function nextStep(s: State): { text: string; why: string; tab: Tab | null } {
   if (energy && s.permits.liquorOnPremise.expires === s.day + 1) return { text: 'Renew the liquor license today', why: 'It expires tomorrow, and tomorrow has less energy to spare.', tab: 'permits' };
   if (energy && tomorrow?.noExpress && !s.incoming.length) return { text: 'Order Standard stock for tomorrow', why: `${tomorrow.weekday}: Express is sold out. Standard arrives tomorrow at normal price.`, tab: 'stock' };
   const up = S.UPGRADE_IDS.find(u => !s.upgrades[u] && s.coin - D.upgrades[u].cost >= 6000);
-  if (energy && up) return { text: `Build the ${D.upgrades[up].name}`, why: `${upFx(up)}. You can afford it and it lasts all week.`, tab: 'club' };
+  if (energy && up) return { text: UP_PITCH[up], why: `${upFx(up)}. You can afford it and it lasts all week.`, tab: 'club' };
   return { text: 'Open the club', why: 'Doors at 22:00. At night walk to the zone that needs you and hit DROP on the beat.', tab: null };
 }
+const UP_PITCH: Record<S.UpgradeId, string> = { lounge: 'Build the Lounge: +30 guests, happier crowd', lights: 'Build the Light Rig: a hotter floor, bigger DROPs', vip: 'Build the VIP Room: bottle service for big spenders' };
 /** Missing items before opening (playtest AI-P5: opened Day 1 and 2 with no DJ and no stock). */
 function readiness(s: State): { text: string; tab: Tab }[] {
   const out: { text: string; tab: Tab }[] = [], sf = S.shortfall(s), short = keys(sf).filter(d => sf[d] > 0);
@@ -522,6 +526,9 @@ function renderNight(s: State) {
       <span class="sep"></span>
       <div class="cash"><b>${fmt(N.cover + N.bar + N.vip)}</b><small>takings tonight</small></div>
     </nav>`;
+  // the dock height changes with screen and touch sizing: stack the zone chips right above it (iPad check: they overlapped by 6px)
+  const dk = $app.querySelector<HTMLElement>('nav.dock'), zb = $app.querySelector<HTMLElement>('.zonebar');
+  if (dk && zb) zb.style.bottom = `${innerHeight - dk.getBoundingClientRect().top + 8}px`;
 }
 
 /** Every night starts paused on this card (AI-P3/P4: the night ran out before they had read the HUD). */
@@ -639,7 +646,7 @@ function drawWorld(now: number) {
   const t = reduce ? 0 : now - t0, W = innerWidth, narrow = W < 760, beat = music.beat();
   const dj = st?.booked ?? null, g = dj ? D.talent[dj].genre : null;
   const staff = st ? { bartenders: st.bartenders, security: st.security } : { bartenders: 3, security: 3 };
-  const club = screen === 'title' || screen === 'clubs' || screen === 'look' || !st ? { id: pick, name: (screen !== 'title' && clubName) || S.CLUBS[pick].name, neon: clubNeon || S.CLUBS[pick].neon } : st.club;
+  const club = screen === 'title' || screen === 'clubs' || screen === 'look' || !st ? { id: pick, name: (screen !== 'title' && clubName.trim()) || S.CLUBS[pick].name, neon: clubNeon || S.CLUBS[pick].neon } : st.club;
   const base = { time: t, club, beat, touch: TOUCH };
   const draw = (o: Omit<R.VenueOpts, keyof typeof base>, hits = false) => R.renderVenue($world, { ...base, ...o }, hits);
   if (screen === 'look') draw({ live: true, dj: 'mira', djGenre: 'House', energy: 45, staff, guests: [], upgrades: ALL_UP, ceo: { look, zone: 'dance', name: 'You' }, focus: 'ceo', zoom: 1, dx: narrow ? 0 : -W * .14 });
@@ -647,7 +654,7 @@ function drawWorld(now: number) {
   else if (st.phase === 'night' && st.night) {
     const N = st.night;
     const pins = N.alerts.filter(a => !a.done && a.type !== 'fight').map(a => { const k = a.type as keyof typeof PIN_AT; return { id: a.id, at: PIN_AT[k], gx: PIN_OLD[k][0], gy: PIN_OLD[k][1], z: PIN_OLD[k][2], color: a.type === 'inspection' ? '#8f6bff' : '#ffcc33' }; });
-    draw({ live: !paused, dj, djGenre: g, staff, guests: N.guests, guards: N.guards, energy: N.energy, ai: aiView, queue: N.queue.length, pins, bar: N.barQueue, sales: N.sales, labels: true, zones: true, upgrades: st.upgrades, ceo: { look: st.look, zone: N.ceo.to, name: 'You' }, happy: st.tick < N.happyHourUntil, zoom: narrow ? 1.25 : .98, dy: narrow ? -20 : 4 }, true);
+    draw({ live: !paused, dj, djGenre: g, staff, guests: N.guests, guards: N.guards, energy: N.energy, ai: aiView, queue: N.queue.length, pins, bar: N.barQueue, sales: N.sales, labels: true, zones: true, upgrades: st.upgrades, ceo: { look: st.look, zone: N.ceo.to, name: 'You' }, happy: st.tick < N.happyHourUntil, pace: speed, zoom: narrow ? 1.25 : .98, dy: narrow ? -20 : 4 }, true);
     if (Math.abs(N.energy - lastEnergy) > 1) { lastEnergy = N.energy; music.setEnergy(N.energy); }
     // heart beats with the music; the ring closes in on every kick so the player can time the DROP
     const f = beat.pos % 1, heart = document.getElementById('heart'), ring = document.getElementById('ring');
@@ -662,7 +669,7 @@ function drawWorld(now: number) {
 }
 
 // ---------- Day 1 tutorial: coach marks on the real controls. Skippable, never blocks, remembered. ----------
-interface Step { phase: 'day' | 'night'; text: string; done: (s: State) => boolean; target: (s: State) => string | { x: number; y: number; w: number; h: number } | null }
+interface Step { phase: 'day' | 'night'; text: string; done: (s: State) => boolean; target: (s: State) => string | { x: number; y: number; w: number; h: number } | null; hide?: () => boolean }
 const winOn = (t: Tab) => win && tab === t;
 const tabTarget = (t: Tab) => (win ? `.window .tabs [data-v=${t}]` : `.dockbtn[data-tab=${t}]`);
 const STEPS: Step[] = [
@@ -672,7 +679,7 @@ const STEPS: Step[] = [
     target: s => { if (!winOn('promo')) return tabTarget('promo'); const g = s.booked ? D.talent[s.booked].genre : null; const c = keys(D.channels).find(c => D.segments[D.channels[c].seg].genre === g && s.coin >= D.channels[c].cost); return c ? `.card:has([data-a=promo][data-v=${c}])` : '[data-a=promo]'; } },
   { phase: 'day', text: 'Now stock the bar for that crowd: open Stock, tap Recommended order, then Order.', done: s => s.metrics.stockUnits > 0,
     target: () => !winOn('stock') ? tabTarget('stock') : keys(order).some(d => order[d]) ? '[data-a=order]' : '[data-a=recommend]' },
-  { phase: 'day', text: 'Ready. Open the club.', done: s => s.phase !== 'day', target: () => (win ? '.window [data-a=closewin]' : '[data-a=open]') },
+  { phase: 'day', text: 'Ready. Open the club.', done: s => s.phase !== 'day', target: () => '[data-a=open]', hide: () => win }, // shows once the window is closed
   { phase: 'night', text: 'Guests want drinks. Tap a drink bubble over the bar to serve it (+15% tip).', done: s => s.metrics.ceoServed > 0,
     target: () => { const h = R.hits.find(z => z.type === 'serve'); return h ? { x: h.x - h.r, y: h.y - h.r, w: h.r * 2, h: h.r * 2 } : null; } },
   { phase: 'night', text: 'You stand in one zone at a time. Walk to the Bar (X) and you pour drinks yourself.', done: s => s.metrics.zoneMoves > 0, target: () => '.zchip[data-zone=bar]' },
@@ -699,7 +706,7 @@ function coach(force: boolean) {
   if (i < 0) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; coachKey = ''; } return; }
   const s = st!, step = STEPS[i];
   if (step === STEPS[7] && !tutFight && s.night && s.night.guests.length > 12) { tutFight = true; S.provokeFight(s, 3); renderNight(s); }
-  if (step === STEPS[7] && !tutFight) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; coachKey = ''; } return; } // wait for a crowd before the tutorial fight
+  if ((step === STEPS[7] && !tutFight) || step.hide?.()) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; coachKey = ''; } return; } // wait for a crowd before the tutorial fight
   const tg = step.target(s);
   let r: { x: number; y: number; w: number; h: number } | null = null;
   if (typeof tg === 'string') { const t = document.querySelector(tg); if (t) { const b = t.getBoundingClientRect(); if (b.width) r = { x: b.left, y: b.top, w: b.width, h: b.height }; } } else r = tg;
@@ -713,10 +720,18 @@ function coach(force: boolean) {
   const ring = el.querySelector<HTMLElement>('.coachring')!, tip = el.querySelector<HTMLElement>('.coachtip')!;
   ring.hidden = !r;
   if (r) { const p = 6; Object.assign(ring.style, { left: `${r.x - p}px`, top: `${r.y - p}px`, width: `${r.w + p * 2}px`, height: `${r.h + p * 2}px` }); }
-  const tw = Math.min(300, innerWidth - 24), cx = r ? r.x + r.w / 2 : innerWidth / 2;
-  tip.style.width = `${tw}px`; tip.style.left = `${Math.max(12, Math.min(innerWidth - tw - 12, cx - tw / 2))}px`;
-  const above = r ? r.y + r.h / 2 > innerHeight / 2 : false;
-  tip.style.top = above ? '' : `${r ? r.y + r.h + 16 : 150}px`; tip.style.bottom = above ? `${innerHeight - r!.y + 16}px` : '';
+  const tw = Math.min(300, innerWidth - 24); tip.style.width = `${tw}px`; tip.style.bottom = '';
+  const th = tip.offsetHeight, g = 16, W = innerWidth, H = innerHeight;
+  if (!r) { tip.style.left = `${(W - tw) / 2}px`; tip.style.top = '150px'; return; }
+  // try below / above / right / left of the target; keep the spot that covers the least HUD data (playtest: the card hid the forecast)
+  const cx = r.x + r.w / 2 - tw / 2, cy = r.y + r.h / 2 - th / 2;
+  const spots = [[cx, r.y + r.h + g], [cx, r.y - g - th], [r.x + r.w + g, cy], [r.x - g - tw, cy]].map(([x, y]) => [Math.max(12, Math.min(W - tw - 12, x)), Math.max(12, Math.min(H - th - 12, y))]);
+  const tgt = typeof tg === 'string' ? document.querySelector(tg) : null;
+  const avoid = [...document.querySelectorAll<HTMLElement>('.frame, .ticker')].filter(e => !el.contains(e) && e.getClientRects().length && !e.closest('[hidden]')).map(e => ({ b: e.getBoundingClientRect(), w: tgt && e.contains(tgt) ? 0.3 : 1 }));
+  avoid.push({ b: new DOMRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12), w: 10 });
+  const cover = ([x, y]: number[]) => avoid.reduce((a, { b, w }) => a + w * Math.max(0, Math.min(x + tw, b.right) - Math.max(x, b.left)) * Math.max(0, Math.min(y + th, b.bottom) - Math.max(y, b.top)), 0);
+  const best = spots.reduce((a, b) => (cover(b) < cover(a) ? b : a));
+  tip.style.left = `${best[0]}px`; tip.style.top = `${best[1]}px`;
 }
 
 // ---------- playtest logger: anonymous, local only (localStorage + a manual JSON download) ----------
