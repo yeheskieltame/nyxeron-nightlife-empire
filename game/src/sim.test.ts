@@ -2,86 +2,40 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from './sim.ts';
-import type { State, TalentId, ChannelId } from './sim.ts';
+import type { State } from './sim.ts';
 
-type Bot = (s: State) => void;
-const smartDay: Bot = s => {
-  // promo + DJ that match each other (House: Lumo promo + Mira), permits when needed, stock from the forecast
-  S.runPromo(s, 'instagram'); S.bookTalent(s, 'mira' as TalentId);
-  if (s.permits.liquorOnPremise.expires <= s.day + 1) S.renewPermit(s, 'liquorOnPremise');
-  if (S.expectedGuests(s) > 150 && !S.permitValid(s, 'crowd')) S.renewPermit(s, 'crowd');
-  S.setStaff(s, 'security', 4); S.setStaff(s, 'bartenders', 4);
-  const f = S.forecastDrinks(s), q: Partial<Record<S.DrinkId, number>> = {};
-  for (const d of S.keys(f)) q[d] = Math.max(0, Math.ceil((f[d] * 1.1 - s.stock[d]) / 10) * 10);
-  if (s.energy > 0) S.orderStock(s, q, !S.plan(s).noExpress);
-};
-// Same as smart, but promotes a Techno crowd under a House DJ: crowd matching (R4) should punish it.
-const mismatchDay: Bot = s => { smartDay(s); if (s.energy > 0) S.runPromo(s, 'x' as ChannelId); };
-const smartNight: Bot = s => {
-  const N = s.night!;
-  for (const a of N.alerts) if (!a.done) a.type === 'stock' && a.drink ? S.emergencyRestock(s, a.drink, a.id) : S.resolveAlert(s, a.id);
-  for (const o of N.barQueue.slice(0, 3)) S.serveDrink(s, o.guestId);
-  // drop on the beat only while the floor is not already hot (a human hits ~70% perfect)
-  if (S.pulseZone(N.energy) !== 'hot' && N.energy < 60 && s.tick - N.lastDrop >= S.DATA.pulse.cooldown) S.drop(s, s.tick % 10 < 7 ? 'perfect' : 'good');
-};
-// Spams the DROP button every time it is ready: the pulse should overheat and cause more fights.
-const spamNight: Bot = s => { smartNight(s); if (s.tick - s.night!.lastDrop >= S.DATA.pulse.cooldown) S.drop(s, 'perfect'); };
-const idle: Bot = () => {};
-
-function playWeek(seed: number, day: Bot, night: Bot, club: S.ClubId = 'basement'): State {
-  const s = S.newGame(seed, club);
-  for (;;) {
-    day(s); S.openClub(s);
-    while (s.phase === 'night') { night(s); S.tick(s); }
-    if (s.outcome) return s;
-    S.nextDay(s);
-  }
-}
+import { STRATEGIES, playWeek, balanceRow, smartDay, smartNight } from './bots.ts';
 
 test('a full week ends with an outcome and 7 or fewer reports', () => {
-  const s = playWeek(1, smartDay, smartNight);
+  const s = playWeek(1, STRATEGIES.smart);
   assert.ok(s.outcome);
   assert.ok(s.history.length >= 1 && s.history.length <= 7);
 });
 
 test('same seed = same week (deterministic), and a JSON save resumes identically', () => {
-  const a = playWeek(42, smartDay, smartNight), b = playWeek(42, smartDay, smartNight);
+  const a = playWeek(42, STRATEGIES.smart), b = playWeek(42, STRATEGIES.smart);
   assert.deepEqual(a.history, b.history);
-  const s = S.newGame(7); smartDay(s); S.openClub(s); for (let i = 0; i < 30; i++) S.tick(s);
+  const s = S.newGame(7); smartDay()(s); S.openClub(s); for (let i = 0; i < 30; i++) { smartNight(s); S.tick(s); }
   const copy: State = JSON.parse(JSON.stringify(s));
   while (s.phase === 'night') S.tick(s);
   while (copy.phase === 'night') S.tick(copy);
   assert.deepEqual(copy.report, s.report);
 });
 
-test('skill matters: smart bot wins far more often than an idle bot', () => {
-  const N = 200, row = () => ({ victory: 0, survived: 0, defeat: 0, avgProfit: 0, avgRep: 0, fights: 0, unresolved: 0, calms: 0, response: 0, groove: 0 });
-  const res = { smart: row(), mismatch: row(), spamDrop: row(), noDrop: row(), idle: row(), 'smart@pier': row(), 'smart@skyline': row() };
-  const noDrop: Bot = s => { const N = s.night!; for (const a of N.alerts) if (!a.done) a.type === 'stock' && a.drink ? S.emergencyRestock(s, a.drink, a.id) : S.resolveAlert(s, a.id); for (const o of N.barQueue.slice(0, 3)) S.serveDrink(s, o.guestId); };
-  const bots: Record<keyof typeof res, [Bot, Bot, S.ClubId?]> = { smart: [smartDay, smartNight], mismatch: [mismatchDay, smartNight], spamDrop: [smartDay, spamNight], noDrop: [smartDay, noDrop], idle: [idle, idle], 'smart@pier': [smartDay, smartNight, 'pier'], 'smart@skyline': [smartDay, smartNight, 'skyline'] };
-  for (const k of S.keys(res)) for (let i = 0; i < N; i++) {
-    const [d, n, club] = bots[k], r = res[k];
-    let fights = 0, unresolved = 0, calms = 0, resp = 0, respN = 0, groove = 0;
-    const s = S.newGame(1000 + i, club || 'basement');
-    for (;;) {
-      d(s); S.openClub(s);
-      while (s.phase === 'night') { n(s); S.tick(s); }
-      fights += s.metrics.fights; unresolved += s.metrics.fightsUnresolved; calms += s.metrics.calms; resp += s.metrics.responseTicks; respN += s.metrics.responses; groove += s.report!.groovePct;
-      if (s.outcome) break; S.nextDay(s);
-    }
-    r[s.outcome!.type]++; r.avgRep += s.rep / N;
-    r.avgProfit += s.history.reduce((a, h) => a + h.profit, 0) / s.history.length / N;
-    r.fights += fights / N; r.unresolved += unresolved / N; r.calms += calms / N; r.response += (respN ? resp / respN * 5 : 0) / N; r.groove += groove / s.history.length / N;
-  }
-  for (const r of Object.values(res)) for (const k of S.keys(r)) if (!['victory', 'survived', 'defeat'].includes(k)) r[k] = Math.round(r[k] * 10) / 10;
-  S.useClub(S.newGame(1)); // back to The Basement for the other tests
+test('skill matters: strategies compared over 60 weeks each (BALANCE=1: 200 weeks + table)', () => {
+  const N = process.env.BALANCE ? 200 : 60, res: Record<string, ReturnType<typeof balanceRow>> = {};
+  for (const k of Object.keys(STRATEGIES)) res[k] = balanceRow(STRATEGIES[k], N);
   if (process.env.BALANCE) console.table(res);
   assert.ok(res.smart.victory / N >= 0.5, `smart victory rate too low: ${res.smart.victory}/${N}`);
+  assert.ok(res.smart.victory / N <= 0.95, `smart bot should not win every week: ${res.smart.victory}/${N}`);
   assert.ok(res.mismatch.victory < res.smart.victory, 'crowd mismatch should hurt');
   assert.ok(res.idle.victory / N <= 0.05, `idle bot should not win: ${res.idle.victory}/${N}`);
-  assert.ok(res.smart.victory / N <= 0.95, `smart bot should not win every week: ${res.smart.victory}/${N}`);
   assert.ok(res.spamDrop.fights > res.smart.fights, 'spamming drops should overheat the floor and cause more fights');
   assert.ok(res.noDrop.groove < res.smart.groove, 'drops on the beat should keep the crowd in the groove longer');
+  assert.ok(res.noZones.victory < res.smart.victory, 'walking the CEO to the right zone should beat standing at the door');
+  assert.ok(res.noUpgrades.victory < res.smart.victory, 'club upgrades should pay off over the week');
+  assert.ok(res.smart.upgrades >= 1 && res.smart.upgDay <= 4, `a decent player affords an upgrade by midweek (got ${res.smart.upgrades} by day ${res.smart.upgDay})`);
+  assert.ok(res['smart@relaxed'].victory >= res.smart.victory, 'Relaxed should be at least as easy as Standard');
 });
 
 // ---------- Game AI behaviour tests (Devlog 02) ----------
@@ -180,4 +134,103 @@ test('rules: express sold out on Wednesday, liquor license expires Friday, CEO s
   assert.equal(c.coin, coin); assert.equal(c.energy, S.DATA.energyPerDay); assert.equal(c.booked, null);
   assert.equal(s.stock[o.drink], stock0 - 1);
   assert.equal(s.night!.bar - bar0, Math.round(S.DATA.drinks[o.drink].price * S.DATA.venue.ceoTip));
+});
+
+// ---------- v1.0: CEO presence, upgrades, difficulty ----------
+function night(seed = 9, prep?: (s: State) => void) {
+  const s = S.newGame(seed); S.runPromo(s, 'instagram'); S.bookTalent(s, 'mira'); prep?.(s); S.openClub(s);
+  return s;
+}
+const until = (s: State, ok: () => boolean, max = 72) => { for (let i = 0; i < max && s.phase === 'night' && !ok(); i++) S.tick(s); };
+
+test('CEO: walking takes ticks by distance, no bonus on the way, locked zones refuse', () => {
+  const s = night();
+  assert.equal(S.ceoZone(s), 'door');
+  assert.equal(S.moveCeo(s, 'vip').ok, false, 'VIP is locked until built');
+  assert.equal(S.moveCeo(s, 'bar').ok, true);
+  assert.equal(S.ceoZone(s), null, 'walking');
+  const t = S.travelTicks('door', 'bar');
+  assert.ok(t >= 1);
+  for (let i = 0; i < t; i++) S.tick(s);
+  assert.equal(S.ceoZone(s), 'bar');
+  assert.ok(S.travelTicks('bar', 'lounge') > S.travelTicks('dance', 'lounge'), 'far zones take longer');
+  assert.ok(s.metrics.walkTicks >= 1 && s.metrics.zoneMoves === 1);
+});
+
+test('CEO at the bar pours drinks by itself; at the door the line moves faster', () => {
+  const run = (z: S.ZoneId) => { const s = night(11, x => S.setStaff(x, 'bartenders', 1)); S.moveCeo(s, z); until(s, () => false, 40); return s; };
+  const bar = run('bar'), dance = run('dance');
+  assert.ok(bar.metrics.ceoAuto > 20, `CEO poured ${bar.metrics.ceoAuto}`);
+  assert.equal(dance.metrics.ceoAuto, 0);
+  assert.ok(bar.night!.ordersServed > dance.night!.ordersServed, 'the bar serves more drinks with the CEO behind it');
+  const rush = (x: State) => { x.day = 7; x.hype = 100; x.rep = 80; }; // Sunday rush: a long line at the door
+  const door = night(12, rush), away = night(12, rush);
+  S.moveCeo(away, 'bar');
+  until(door, () => false, 36); until(away, () => false, 36);
+  assert.ok(door.night!.admitted > away.night!.admitted, `door ${door.night!.admitted} vs away ${away.night!.admitted}`);
+});
+
+test('CEO on the dance floor: pulse falls slower and DROP hits harder', () => {
+  const a = night(13), b = night(13);
+  S.moveCeo(a, 'dance'); until(a, () => S.ceoZone(a) === 'dance'); until(b, () => b.tick >= a.tick);
+  a.night!.energy = b.night!.energy = 95; S.tick(a); S.tick(b);
+  assert.ok(a.night!.energy > b.night!.energy, 'pulse decays slower with the CEO dancing');
+  a.night!.energy = b.night!.energy = 40; a.night!.lastDrop = b.night!.lastDrop = -99;
+  S.drop(a, 'perfect'); S.drop(b, 'perfect');
+  assert.ok(a.night!.energy - 40 > b.night!.energy - 40);
+});
+
+test('CEO at the door during an inspection sweeps out underage guests', () => {
+  const s = night(14);
+  until(s, () => s.night!.guests.length > 40);
+  s.night!.guests[3].underage = true; s.night!.guests[7].underage = true;
+  s.night!.inspection = { tick: s.tick, state: 'pending' };
+  S.tick(s); // inspector arrives, CEO already at the door
+  S.tick(s);
+  assert.equal(s.night!.guests.filter(g => g.underage).length, 0);
+  assert.ok(s.night!.idSweep >= 2);
+});
+
+test('upgrades: cost coin + energy, persist all week, change the club', () => {
+  const s = S.newGame(15), coin = s.coin, cap = S.capacity(s);
+  assert.equal(S.moveCeo(s, 'bar').ok, false, 'no walking during the day');
+  assert.equal(S.buildUpgrade(s, 'lounge').ok, true);
+  assert.equal(s.coin, coin - S.DATA.upgrades.lounge.cost); assert.equal(s.energy, S.DATA.energyPerDay - 1);
+  assert.equal(S.capacity(s), cap + S.DATA.upgrades.lounge.capacity);
+  assert.equal(S.buildUpgrade(s, 'lounge').ok, false, 'only once');
+  S.buildUpgrade(s, 'vip');
+  assert.ok((S.segmentWeights(s).premium || 0) >= S.DATA.upgrades.vip.weight, 'VIP brings premium walk-ins');
+  S.openClub(s); while (s.phase === 'night') S.tick(s);
+  assert.ok(s.report!.bottles > 0 && s.report!.vip > 0, 'bottle service sells');
+  assert.ok(s.report!.profit > -1e9 && !s.report!.explain.some(e => e.includes('NaN')));
+  S.nextDay(s);
+  assert.deepEqual(s.upgrades, { lounge: true, vip: true, lights: false });
+  const poor = S.newGame(16); poor.coin = 100;
+  assert.equal(S.buildUpgrade(poor, 'vip').ok, false);
+  assert.equal(poor.metrics.invalidActions, 1);
+});
+
+test('upgrades: Light Rig raises the pulse and adds hype every morning', () => {
+  const a = night(17, x => S.buildUpgrade(x, 'lights')), b = night(17);
+  until(a, () => a.tick >= 30); until(b, () => b.tick >= 30);
+  assert.ok(a.night!.energy > b.night!.energy);
+  const c = S.newGame(18), d = S.newGame(18); S.buildUpgrade(c, 'lights');
+  for (const x of [c, d]) { S.openClub(x); while (x.phase === 'night') S.tick(x); S.nextDay(x); }
+  assert.ok(c.hype > d.hype);
+});
+
+test('difficulty: Relaxed gives more coin, slower fights and announced inspections', () => {
+  const r = S.newGame(19, 'basement', undefined, undefined, 'relaxed'), st = S.newGame(19);
+  assert.ok(r.coin > st.coin);
+  assert.equal(S.fightTimer(r), S.DATA.venue.fightTimer + S.DATA.difficulty.relaxed.fightTimerAdd);
+  let announced = 0, surprise = 0;
+  for (let i = 0; i < 60; i++) {
+    const s = S.newGame(500 + i, 'basement', undefined, undefined, 'relaxed');
+    s.day = 4; s.phase = 'report'; S.nextDay(s); // Friday morning roll (liquor license expired: high chance)
+    const said = s.inspectTonight; S.openClub(s);
+    if (said) announced++; if (!!s.night!.inspection !== said) surprise++;
+  }
+  assert.ok(announced > 0, 'some inspections are announced');
+  assert.equal(surprise, 0, 'Relaxed never inspects without the morning warning');
+  assert.equal(st.difficulty, 'standard'); assert.equal(st.version, 4);
 });

@@ -1,7 +1,14 @@
-/* NYXERON prototype v0.3: simulation core.
+/* NYXERON v1.0: simulation core.
    Week 1 Challenge (GDD 6.4) at one of three clubs: 7 days, each = Day (office) -> Night (real time) -> Report.
    Game AI lives here too (Devlog 02): Guest FSM, Security FSM (patrol / detect / respond / calm / return), Crowd Pulse.
+   v1.0 adds CEO presence (the player's avatar stands in one zone at a time, each zone changes the night),
+   club upgrades (Lounge, VIP Room, Light Rig) and two difficulties.
    Pure logic, no DOM, deterministic per seed (RNG state lives in the state, so saves resume identically). */
+import { DEFAULT_LOOK } from './look.ts';
+import type { CharLook, ZoneId, Upgrades } from './look.ts';
+export type { CharLook, ZoneId, Upgrades };
+export type UpgradeId = keyof Upgrades;
+export type Difficulty = 'relaxed' | 'standard';
 
 export type DrinkId = 'beer' | 'vodka' | 'whisky' | 'cocktail' | 'soft';
 export type SegId = 'locals' | 'genz' | 'urban' | 'community' | 'premium';
@@ -65,18 +72,63 @@ export const DATA = {
     maxSecurity: 8, maxBartenders: 6, crowdPermitThreshold: 150,
     fine: 5000, liquorFine: 15000, // GDD 9.2 #2: liquor violations cost more
     inspectionBase: 0.15, inspectionExpired: 0.45, // 60% when the liquor license is dead
-    barPatience: 3, ceoServesPerTick: 3, ceoTip: 1.15, drinksPerGuest: 4,
+    barPatience: 3, ceoServesPerTick: 3, ceoTip: 1.15, drinksPerGuest: 5.5, // v1.0: measured 5.5 drinks per guest in bot weeks (was 4: stock ran out every night)
     fightChance: 0.008, fightTimer: 4, // Devlog 02 tuning: 3 -> 4 ticks, guards now have to walk there
   },
   /** Security FSM tuning (Devlog 02). Distances in floor tiles, speed in tiles per 5-minute tick. */
   ai: { guardSpeed: 2.6, detectRadius: 3.2, rowdyDrunk: 65, fightDrunk: 80, calmDrunk: 30, reach: 0.7 },
   /** Crowd Pulse tuning (Devlog 02): energy 0..100, heart BPM = 70 + energy * 0.9. */
-  pulse: { follow: 0.15, base: 25, match: 45, noDj: 15, chill: 40, hot: 72, cooldown: 4, perfect: 16, good: 9, miss: -6, hotFights: 2.5, grooveSat: 0.25, chillSat: -0.4, hotSat: -0.2 },
-  supplier: { expressMult: 1.4, emergencyMult: 2.0, emergencyQty: 40, emergencyDelay: 2 },
+  pulse: { follow: 0.15, base: 25, match: 45, noDj: 15, chill: 40, hot: 72, cooldown: 4, fanSat: 1.0, offSat: -0.5, noDjSat: -0.8, perfect: 16, good: 9, miss: -6, hotFights: 2.5, grooveSat: 0.25, chillSat: -0.4, hotSat: -0.2 },
+  supplier: { safety: 1.15, expressMult: 1.4, emergencyMult: 2.0, emergencyQty: 40, emergencyDelay: 2 },
   energyPerDay: 5,
-  start: { coin: 30000, rep: 45, hype: 25, safety: 80 },
+  start: { coin: 30000, rep: 40, hype: 25, safety: 80 },
   goal: { rep: 65, violations: 0 },
+  /** Night rep gain when avg satisfaction >= 70: round((sat - pivot) / per), capped. v0.5 was pivot 52, per 6. */
+  repGain: { pivot: 60, per: 4, max: 8 },
+  /** v1.0 CEO presence: where the player stands at night. One zone at a time; walking between zones takes ticks. */
+  ceo: {
+    speed: 5, start: 'door' as ZoneId,  // floor tiles per 5-min tick; the night starts at the door
+    barAuto: 4,                          // Bar: the CEO pours 4 orders per tick by itself (+15% tip each)
+    doorAdmit: 6, doorPatience: 3,       // Door: +6 guests through per tick, the line waits 3 ticks longer, every ID checked
+    danceDecay: 0.5, danceDrop: 1.5, danceSat: 0.3, // Dance floor: pulse falls at half speed, DROP x1.5, fans +0.3 sat/tick
+    loungeSat: 1.5, loungeSpend: 1.3,    // Lounge: seated guests +1.5 sat/tick and order 30% more
+    vipSat: 1.5, vipBottle: 2.5,         // VIP: premium guests +1.5 sat/tick, bottle service x2.5
+  },
+  /** Door guard rushes when the line is long: some fake IDs slip through unless the CEO stands at the door. */
+  door: { rushQueue: 15, rushCatch: 0.75 },
+  /** v1.0 club upgrades: bought in the day (Coin + 1 energy), kept all week. best = the day the brief suggests it. */
+  upgrades: {
+    lounge: { name: 'Lounge', cost: 12000, best: 3, capacity: 30, sat: 2.0, blurb: 'Sofas and low tables along the wall.' },
+    lights: { name: 'Light Rig', cost: 9000, best: 4, pulse: 6, drop: 1.25, hype: 4, blurb: 'Moving heads and lasers over the floor.' },
+    vip: { name: 'VIP Room', cost: 15000, best: 5, weight: 15, bottleChance: 0.004, bottlePrice: 450, bottleCost: 110, blurb: 'Roped booth with bottle service.' },
+  },
+  difficulty: {
+    relaxed: { name: 'Relaxed', coin: 40000, fightMult: 0.6, fightTimerAdd: 2, inspectWarn: 6, announce: true, missCooldown: 1, wideBeat: true, blurb: 'More coin, slower fights, inspectors announced in the morning.' },
+    standard: { name: 'Standard', coin: 30000, fightMult: 1, fightTimerAdd: 0, inspectWarn: 3, announce: false, missCooldown: 2, wideBeat: false, blurb: 'The intended challenge. Surprise inspections.' },
+  },
 };
+export const UPGRADE_IDS: UpgradeId[] = ['lounge', 'lights', 'vip'];
+/** Zone anchors on the sim floor grid (tiles, same grid as PATROL). */
+export const ZONES: Record<ZoneId, { name: string; key: string; x: number; y: number; needs?: UpgradeId }> = {
+  door: { name: 'Door', key: 'Z', x: 9.1, y: 12.9 },
+  bar: { name: 'Bar', key: 'X', x: 2, y: 10.5 },
+  dance: { name: 'Dance floor', key: 'C', x: 9, y: 6 },
+  lounge: { name: 'Lounge', key: 'V', x: 15.9, y: 6, needs: 'lounge' },
+  vip: { name: 'VIP', key: 'B', x: 15.9, y: 11.2, needs: 'vip' },
+};
+export const ZONE_IDS = Object.keys(ZONES) as ZoneId[];
+/** One short line per zone for the HUD, built from the numbers above so tuning and text never disagree. */
+export function zoneFx(z: ZoneId): string {
+  const C = DATA.ceo;
+  return {
+    door: `+${C.doorAdmit} entry per 5 min, every ID checked`,
+    bar: `You pour ${C.barAuto} drinks per 5 min (+tip)`,
+    dance: `Pulse holds, DROP ×${C.danceDrop}`,
+    lounge: `Seated guests happier, order +${Math.round((C.loungeSpend - 1) * 100)}%`,
+    vip: `Premium guests happier, bottles ×${C.vipBottle}`,
+  }[z];
+}
+export const travelTicks = (a: ZoneId, b: ZoneId) => a === b ? 0 : Math.max(1, Math.round(Math.hypot(ZONES[a].x - ZONES[b].x, ZONES[a].y - ZONES[b].y) / DATA.ceo.speed));
 
 // GDD 6.4 challenge flow: introduce -> practice -> escalate -> climax.
 export interface DayPlan {
@@ -85,12 +137,12 @@ export interface DayPlan {
 }
 export const WEEK: DayPlan[] = [
   { weekday: 'Monday', bonus: .85, stage: 'Introduce', title: 'Opening Night', brief: 'Book your first DJ and match the crowd. No inspectors tonight.', noInspection: true },
-  { weekday: 'Tuesday', bonus: .9, stage: 'Introduce', title: 'Rowdy Tuesday', brief: 'A fight WILL break out tonight. Keep security on the floor and react fast.', forceFight: true },
-  { weekday: 'Wednesday', bonus: 1.15, stage: 'Practice', title: 'Midweek Rush', brief: '+15% guests. Express supplier is sold out today: plan stock ahead.', noExpress: true },
-  { weekday: 'Thursday', bonus: 1.0, stage: 'Practice', title: 'Paperwork Day', brief: 'Your liquor license expires tomorrow. Energy is limited, choose wisely.' },
-  { weekday: 'Friday', bonus: 1.3, stage: 'Escalate', title: 'Friday Heat', brief: '+30% guests. Liquor license expires TODAY. Inspectors are likely.' },
-  { weekday: 'Saturday', bonus: 1.3, stage: 'Escalate', title: 'Rival Move', brief: 'Rival club Obsidian ran a huge promo (Hype −15). Win the crowd back.', rivalHype: 15 },
-  { weekday: 'Sunday', bonus: 1.6, stage: 'Climax', title: 'Finale: Closing Party', brief: '180+ guests: a crowd permit is required. Finish the week with Rep 60+ and zero violations.', extraInspection: 0.3 },
+  { weekday: 'Tuesday', bonus: .9, stage: 'Introduce', title: 'Rowdy Tuesday', brief: 'A fight WILL break out tonight. Keep guards on the floor. Tomorrow Express is sold out: order Standard today.', forceFight: true },
+  { weekday: 'Wednesday', bonus: 1.15, stage: 'Practice', title: 'Midweek Rush', brief: '+15% guests and Express is sold out. A Lounge adds 30 spots for the rush.', noExpress: true },
+  { weekday: 'Thursday', bonus: 1.0, stage: 'Practice', title: 'Paperwork Day', brief: 'Tonight is the liquor license’s last valid night. Renew it today or tomorrow before doors open.' },
+  { weekday: 'Friday', bonus: 1.3, stage: 'Escalate', title: 'Friday Heat', brief: '+30% guests and inspectors are likely. Check the liquor license before you open.' },
+  { weekday: 'Saturday', bonus: 1.3, stage: 'Escalate', title: 'Rival Move', brief: 'Rival club Obsidian ran a huge promo (Hype −15). A Light Rig or VIP Room wins the crowd back.', rivalHype: 15 },
+  { weekday: 'Sunday', bonus: 1.6, stage: 'Climax', title: 'Finale: Closing Party', brief: '180+ guests: a crowd permit is required. Finish with Rep 65+ and zero strikes.', extraInspection: 0.3 },
 ];
 
 export interface Guest {
@@ -117,6 +169,9 @@ export interface Night {
   inspection: { tick: number; state: 'pending' | 'warning' | 'done'; checkAt?: number; issues?: string[] } | null;
   ceoServesThisTick: number; satSum: number; satN: number;
   guards: Guard[]; energy: number; lastDrop: number; pulseSum: number; grooveTicks: number; hotTicks: number;
+  /** CEO avatar: zone = where the CEO stands (null while walking to `to`, arriving at tick `arrive`). */
+  ceo: { zone: ZoneId | null; to: ZoneId; arrive: number };
+  vip: number; bottles: number; idSweep: number;
 }
 export interface Objective { id: string; text: string; done: boolean }
 export interface Report {
@@ -127,17 +182,24 @@ export interface Report {
   fightsUnresolved: number; ordersServed: number; barWalkouts: number; ceoServed: number;
   objectives: Objective[]; objectivesDone: number; dj: TalentId | null; promos: ChannelId[]; explain: string[];
   avgPulse: number; groovePct: number; calms: number; avgResponse: number;
+  vip: number; bottles: number; ceoAuto: number; zoneTicks: Record<ZoneId, number>; walkTicks: number;
+  drops: { perfect: number; good: number; miss: number }; upgrades: UpgradeId[]; built: UpgradeId[];
 }
-export interface Spend { stock: number; premium: number; talent: number; promo: number; permits: number }
+export interface Spend { stock: number; premium: number; talent: number; promo: number; permits: number; upgrades: number }
 export interface Metrics {
   invalidActions: number; alertsTotal: number; alertsResolved: number; alertsMissed: number;
   stockouts: number; lostSales: number; fights: number; fightsUnresolved: number;
   ceoCallUsed: string | null; ceoServed: number; helpOpens: number;
   calms: number; autoResponses: number; responses: number; responseTicks: number; drops: number; perfectDrops: number;
+  goodDrops: number; missDrops: number; ceoAuto: number; zoneTicks: Record<ZoneId, number>; walkTicks: number; zoneMoves: number;
+  stockUnits: number; built: UpgradeId[];
 }
 export interface Outcome { type: 'victory' | 'survived' | 'defeat'; title: string; reason: string }
 export interface State {
-  version: 3; seed: number; club: { id: ClubId; name: string; neon: string }; rs: number; day: number; tick: number;
+  version: 4; seed: number; club: { id: ClubId; name: string; neon: string }; rs: number; day: number; tick: number;
+  difficulty: Difficulty; look: CharLook; upgrades: Upgrades;
+  /** Relaxed only: rolled each morning so inspections never come unannounced. */
+  inspectTonight: boolean;
   phase: 'day' | 'night' | 'report';
   coin: number; rep: number; hype: number; safety: number; energy: number; violations: number; negDays: number;
   stock: Record<DrinkId, number>; incoming: { drink: DrinkId; qty: number; day: number }[];
@@ -167,17 +229,24 @@ function pickWeighted<K extends string>(s: State, w: Partial<Record<K, number>>)
   for (const k of ks) { x -= w[k] || 0; if (x <= 0) return k; }
   return ks[0];
 }
-const zeroSpend = (): Spend => ({ stock: 0, premium: 0, talent: 0, promo: 0, permits: 0 });
-const freshMetrics = (): Metrics => ({ invalidActions: 0, alertsTotal: 0, alertsResolved: 0, alertsMissed: 0, stockouts: 0, lostSales: 0, fights: 0, fightsUnresolved: 0, ceoCallUsed: null, ceoServed: 0, helpOpens: 0, calms: 0, autoResponses: 0, responses: 0, responseTicks: 0, drops: 0, perfectDrops: 0 });
+const zeroSpend = (): Spend => ({ stock: 0, premium: 0, talent: 0, promo: 0, permits: 0, upgrades: 0 });
+const zeroZones = (): Record<ZoneId, number> => ({ door: 0, bar: 0, dance: 0, lounge: 0, vip: 0 });
+const freshMetrics = (): Metrics => ({ invalidActions: 0, alertsTotal: 0, alertsResolved: 0, alertsMissed: 0, stockouts: 0, lostSales: 0, fights: 0, fightsUnresolved: 0, ceoCallUsed: null, ceoServed: 0, helpOpens: 0, calms: 0, autoResponses: 0, responses: 0, responseTicks: 0, drops: 0, perfectDrops: 0,
+  goodDrops: 0, missDrops: 0, ceoAuto: 0, zoneTicks: zeroZones(), walkTicks: 0, zoneMoves: 0, stockUnits: 0, built: [] });
+export const diffOf = (s: State) => DATA.difficulty[s.difficulty];
+/** Club capacity including the Lounge upgrade. */
+export const capacity = (s: State) => DATA.venue.capacity + (s.upgrades.lounge ? DATA.upgrades.lounge.capacity : 0);
+export const fightTimer = (s: State) => DATA.venue.fightTimer + diffOf(s).fightTimerAdd;
+/** Where the CEO stands right now (null = walking). */
+export const ceoZone = (s: State): ZoneId | null => s.night ? s.night.ceo.zone : null;
 
 export const plan = (s: State) => WEEK[s.day - 1];
 export const permitValid = (s: State, id: PermitId) => s.permits[id].expires > s.day;
 export function permitNote(s: State, id: PermitId): string {
   const e = s.permits[id].expires;
   if (e === 0) return 'Not owned';
-  if (e < s.day) return 'Expired';
-  if (e === s.day) return 'Expires today';
-  if (e === s.day + 1) return 'Expires tomorrow';
+  if (e <= s.day) return 'Expired'; // valid while expires > day (v1.0 fix: v0.5 said "Expires today" for a dead license)
+  if (e === s.day + 1) return 'Last night: expires tomorrow';
   return `Valid until Day ${e}`;
 }
 export const securityWages = (n: number) => Math.max(0, n - 1) * DATA.venue.securityWage; // GDD 9.2 #5: first guard free
@@ -190,13 +259,15 @@ export const guestTarget = (s: State) => Math.round(100 * plan(s).bonus);
 export function useClub(s: State) {
   const c = CLUBS[s.club.id];
   Object.assign(DATA.venue, { name: s.club.name, capacity: c.capacity, baseDemand: c.baseDemand, cover: c.cover, rent: c.rent });
+  loungeOpen = s.upgrades.lounge;
 }
-export function newGame(seed: number = Math.floor(Math.random() * 1e9), club: ClubId = 'basement', name?: string, neon?: string): State {
+export function newGame(seed: number = Math.floor(Math.random() * 1e9), club: ClubId = 'basement', name?: string, neon?: string, difficulty: Difficulty = 'standard', look: CharLook = DEFAULT_LOOK): State {
   const st = DATA.start;
   const s: State = {
-    version: 3, seed, club: { id: club, name: (name || '').trim().slice(0, 18) || CLUBS[club].name, neon: neon || CLUBS[club].neon },
+    version: 4, seed, club: { id: club, name: (name || '').trim().slice(0, 18) || CLUBS[club].name, neon: neon || CLUBS[club].neon },
     rs: seed | 0, day: 1, tick: 0, phase: 'day',
-    coin: st.coin, rep: st.rep, hype: st.hype, safety: st.safety, energy: DATA.energyPerDay, violations: 0, negDays: 0,
+    difficulty, look: { ...look, acc: [...look.acc] }, upgrades: { lounge: false, vip: false, lights: false }, inspectTonight: false,
+    coin: DATA.difficulty[difficulty].coin, rep: st.rep, hype: st.hype, safety: st.safety, energy: DATA.energyPerDay, violations: 0, negDays: 0,
     stock: { beer: 220, vodka: 100, whisky: 50, cocktail: 90, soft: 90 }, incoming: [],
     permits: { business: { expires: 40 }, liquorOnPremise: { expires: 5 }, crowd: { expires: 0 } },
     security: 2, bartenders: 3, booked: null, promos: [],
@@ -224,7 +295,7 @@ export function orderStock(s: State, qty: Partial<Record<DrinkId, number>>, expr
   if (units === 0) return fail(s, 'Choose at least one drink to order.');
   if (s.energy < 1) return fail(s, 'Not enough CEO Energy.');
   if (s.coin < cost) return fail(s, `Not enough Coin: ${cost - s.coin} short.`);
-  pay(s, cost, 1, null); s.spend.stock += base; s.spend.premium += cost - base;
+  pay(s, cost, 1, null); s.spend.stock += base; s.spend.premium += cost - base; s.metrics.stockUnits += units;
   for (const d of keys(drinks)) {
     const q = Math.max(0, qty[d] || 0); if (!q) continue;
     if (express) s.stock[d] += q; else s.incoming.push({ drink: d, qty: q, day: s.day + 1 });
@@ -279,10 +350,58 @@ export function setStaff(s: State, kind: 'security' | 'bartenders', n: number): 
   return { ok: true, msg: `${kind === 'security' ? 'Security' : 'Bartenders'} set to ${s[kind]}.` };
 }
 
+/** v1.0 progression: build a club upgrade. Persists all week, shows up in the 3D venue. */
+export function buildUpgrade(s: State, id: UpgradeId): Result {
+  const u = DATA.upgrades[id];
+  if (s.phase !== 'day') return fail(s, 'Builders work during the day.');
+  if (s.upgrades[id]) return fail(s, `${u.name} is already built.`);
+  if (s.energy < 1) return fail(s, 'Not enough CEO Energy.');
+  if (s.coin < u.cost) return fail(s, `Not enough Coin: ${u.cost - s.coin} short.`);
+  pay(s, u.cost, 1, 'upgrades'); s.upgrades[id] = true; s.metrics.built.push(id);
+  if (id === 'lounge') loungeOpen = true;
+  if (id === 'lights') s.hype = clamp(s.hype + DATA.upgrades.lights.hype, 0, 100);
+  s.log.push(`${u.name} built.`);
+  return { ok: true, msg: `${u.name} built. It stays all week.` };
+}
+/** Stock the forecast asks for tonight plus a safety margin, rounded up to tens.
+    The "Recommended order" button and the bots use it. v1.0: margin 10% -> 30% (playtester AI-P5 still ran dry every night). */
+export function recommendedOrder(s: State, forTomorrow = false): Record<DrinkId, number> {
+  const f = forecastDrinks(s), out = { beer: 0, vodka: 0, whisky: 0, cocktail: 0, soft: 0 }, k = DATA.supplier.safety;
+  // Standard arrives tomorrow: cover tomorrow's night (scaled by its guest bonus) with what is left after tonight
+  const next = WEEK[s.day], scale = next ? next.bonus / plan(s).bonus : 1;
+  const incoming = (d: DrinkId) => s.incoming.filter(i => i.drink === d).reduce((a, i) => a + i.qty, 0);
+  for (const d of keys(f)) {
+    const need = forTomorrow ? f[d] * scale * k - Math.max(0, s.stock[d] - f[d]) - incoming(d) : f[d] * k - s.stock[d];
+    out[d] = Math.max(0, Math.ceil(need / 10) * 10);
+  }
+  return out;
+}
+/** Units each drink is expected to be short tonight (forecast vs shelf + what is in the cart if it arrives tonight). */
+export function shortfall(s: State, cart: Partial<Record<DrinkId, number>> = {}): Record<DrinkId, number> {
+  const f = forecastDrinks(s), out = { beer: 0, vodka: 0, whisky: 0, cocktail: 0, soft: 0 };
+  for (const d of keys(f)) out[d] = Math.max(0, f[d] - s.stock[d] - (cart[d] || 0));
+  return out;
+}
+/** Relaxed: roll tonight's inspection in the morning so the day HUD can announce it. */
+function rollInspection(s: State) {
+  const p = plan(s), v = DATA.venue;
+  s.inspectTonight = !!diffOf(s).announce && !p.noInspection && rand(s) < v.inspectionBase + (s.permits.liquorOnPremise.expires <= s.day ? v.inspectionExpired : 0) + (p.extraInspection || 0);
+}
+
 // ---------- forecasts ----------
+/** Simple staffing rule shown next to the steppers (AI-P1: "how many guards is enough?").
+    Guards: the free door guard + 1 patrol per 40 guests inside. Bartenders: peak orders per 5 min / 8. */
+export function recommendedStaff(s: State) {
+  const peak = Math.min(capacity(s), expectedGuests(s) * 0.7);
+  return {
+    security: clamp(1 + Math.ceil(peak / 40), 2, DATA.venue.maxSecurity),
+    bartenders: clamp(Math.ceil(peak * 0.14 / DATA.venue.barPerBartender), 2, DATA.venue.maxBartenders),
+  };
+}
 export function segmentWeights(s: State): Partial<Record<SegId, number>> {
   const w: Partial<Record<SegId, number>> = { [CLUBS[s.club.id].local]: 25 };
   for (const c of s.promos) { const ch = channels[c]; w[ch.seg] = (w[ch.seg] || 0) + ch.weight; }
+  if (s.upgrades.vip) w.premium = (w.premium || 0) + DATA.upgrades.vip.weight;
   return w;
 }
 export function expectedGuests(s: State) {
@@ -291,7 +410,7 @@ export function expectedGuests(s: State) {
 /** GDD 9.2 #4: show drink demand per type from the crowd mix so stock planning is learnable. */
 export function forecastDrinks(s: State): Record<DrinkId, number> {
   const w = segmentWeights(s); let tot = 0; for (const k of keys(w as Record<SegId, number>)) tot += w[k] || 0;
-  const g = Math.min(expectedGuests(s), DATA.venue.capacity + 40) * DATA.venue.drinksPerGuest;
+  const g = Math.min(expectedGuests(s), capacity(s) * 1.6) * DATA.venue.drinksPerGuest; // guests turn over, so a night can see more than capacity
   const out = { beer: 0, vodka: 0, whisky: 0, cocktail: 0, soft: 0 };
   for (const k of keys(w as Record<SegId, number>)) for (const d of keys(drinks)) out[d] += g * ((w[k] || 0) / tot) * segments[k].pref[d];
   for (const d of keys(out)) out[d] = Math.round(out[d]);
@@ -327,10 +446,12 @@ export function openClub(s: State): Result {
       ? { id: 0, state: 'door', ...DOOR, wp: 0, target: null, since: 0 }
       : { id: i, state: 'patrol', x: PATROL[(i * 3) % PATROL.length][0], y: PATROL[(i * 3) % PATROL.length][1], wp: (i * 3 + 1) % PATROL.length, target: null, since: 0 }),
     energy: 20, lastDrop: -99, pulseSum: 0, grooveTicks: 0, hotTicks: 0,
+    ceo: { zone: DATA.ceo.start, to: DATA.ceo.start, arrive: 0 }, vip: 0, bottles: 0, idSweep: 0,
   };
-  // R6: inspection roll
+  loungeOpen = s.upgrades.lounge;
+  // R6: inspection roll (Relaxed: decided in the morning and announced)
   const pIns = p.noInspection ? 0 : v.inspectionBase + (permitValid(s, 'liquorOnPremise') ? 0 : v.inspectionExpired) + (p.extraInspection || 0);
-  if (rand(s) < pIns) s.night.inspection = { tick: 24 + Math.floor(rand(s) * 30), state: 'pending' };
+  if (diffOf(s).announce ? s.inspectTonight : rand(s) < pIns) s.night.inspection = { tick: 24 + Math.floor(rand(s) * 30), state: 'pending' };
   event(s, `Doors open at ${s.club.name}. Expected guests: ~${s.night.demand}.`);
   return { ok: true, msg: 'Club is open!' };
 }
@@ -359,38 +480,44 @@ function stockout(s: State, g: Guest, d: DrinkId) {
 
 export function tick(s: State) {
   if (s.phase !== 'night' || !s.night) return;
-  const v = DATA.venue, N = s.night;
-  N.ceoServesThisTick = 0;
+  const v = DATA.venue, N = s.night, C = DATA.ceo, U = DATA.upgrades, cap0 = capacity(s);
+  N.ceoServesThisTick = 0; loungeOpen = s.upgrades.lounge;
+  const Z = N.ceo.zone;
   N.sales = N.sales.filter(x => x.tick >= s.tick - 1);
-  for (const inc of N.deliveries) if (inc.tick === s.tick) { s.stock[inc.drink] += inc.qty; event(s, `Emergency delivery: +${inc.qty} ${drinks[inc.drink].name}.`, 'good'); }
+  for (const inc of N.deliveries) if (inc.tick === s.tick) {
+    s.stock[inc.drink] += inc.qty; N.outFlag[inc.drink] = false; N.lowStockFlag[inc.drink] = false;
+    event(s, `Emergency delivery: +${inc.qty} ${drinks[inc.drink].name}.`, 'good');
+  }
 
   // arrivals + door (R8, R10)
   const exp = N.demand * N.arrivalCurve[s.tick];
   const n = Math.floor(exp) + (rand(s) < exp % 1 ? 1 : 0);
   for (let i = 0; i < n; i++) N.queue.push(newGuest(s));
-  const doorOpen = s.tick >= N.closedDoorUntil, throughput = 8 + (s.security > 0 ? 4 : 0);
+  const atDoor = Z === 'door', doorOpen = s.tick >= N.closedDoorUntil, throughput = 8 + (s.security > 0 ? 4 : 0) + (atDoor ? C.doorAdmit : 0);
   let admitted = 0;
-  while (doorOpen && N.queue.length && N.guests.length < v.capacity && admitted < throughput) {
+  while (doorOpen && N.queue.length && N.guests.length < cap0 && admitted < throughput) {
     const g = N.queue.shift()!; admitted++;
-    if (g.underage && s.security > 0) { N.rejectedUnderage++; continue; }
+    // the door guard checks every ID unless the line is long; the CEO at the door never misses one
+    if (g.underage && (atDoor || (s.security > 0 && (N.queue.length < DATA.door.rushQueue || rand(s) < DATA.door.rushCatch)))) { N.rejectedUnderage++; continue; }
     N.guests.push(g); N.admitted++; N.cover += v.cover;
   }
   for (const g of N.queue) g.waited++;
   const before = N.queue.length;
-  N.queue = N.queue.filter(g => g.waited < 6);
+  N.queue = N.queue.filter(g => g.waited < 6 + (atDoor ? C.doorPatience : 0));
   N.leftUnhappy += before - N.queue.length;
   if (N.queue.length > 20 && !N.alerts.some(a => a.type === 'queue' && !a.done))
-    addAlert(s, { type: 'queue', title: 'Long queue at the door', detail: `${N.queue.length} people waiting. Capacity ${v.capacity}.`, timed: false });
+    addAlert(s, { type: 'queue', title: 'Long queue at the door', detail: `${N.queue.length} waiting. Walk to the Door (Z) to let them in faster.`, timed: false });
   N.peakInside = Math.max(N.peakInside, N.guests.length);
 
   // bar (R2). Guests decide to buy, join the bar queue, bartenders serve FIFO; the CEO can serve by hand.
   // Orders placed this tick are served from the next tick on, so the player can see (and click) every order.
   const byId = new Map(N.guests.map(g => [g.id, g]));
-  let cap = s.bartenders * v.barPerBartender;
+  let cap = s.bartenders * v.barPerBartender, ceoCap = Z === 'bar' ? C.barAuto : 0;
   const rest: BarOrder[] = [];
   for (const o of N.barQueue) {
     const g = byId.get(o.guestId); if (!g) continue;
     if (cap > 0) { cap--; if (s.stock[o.drink] > 0) sell(s, g, o.drink, 'bar'); else stockout(s, g, o.drink); continue; }
+    if (ceoCap > 0) { ceoCap--; if (s.stock[o.drink] > 0) { sell(s, g, o.drink, 'ceo'); s.metrics.ceoAuto++; g.sat = clamp(g.sat + 3, 0, 100); } else stockout(s, g, o.drink); continue; }
     o.waited++; g.sat -= 1.5;
     if (o.waited > v.barPatience) { g.sat -= 8; N.barWalkouts++; s.metrics.lostSales++; } else rest.push(o);
   }
@@ -399,10 +526,17 @@ export function tick(s: State) {
   const waiting = new Set(rest.map(o => o.guestId));
   for (const g of N.guests) {
     if (waiting.has(g.id) || g.fighting) continue;
-    const p = 0.13 * g.drinkMult * (happy ? 1.3 : 1) * (0.7 + 0.6 * g.sat / 100) * PULSE_DRINKS[pulseZone(N.energy)]; // GDD 9.2 #3 + pulse
+    const p = 0.13 * g.drinkMult * (happy ? 1.3 : 1) * (0.7 + 0.6 * g.sat / 100) * PULSE_DRINKS[pulseZone(N.energy)] // GDD 9.2 #3 + pulse
+      * (Z === 'lounge' && g.state === 'lounge' ? C.loungeSpend : 1);
     if (rand(s) >= p) continue;
     const d = pickWeighted(s, segments[g.seg].pref);
     if (s.stock[d] > 0) N.barQueue.push({ guestId: g.id, drink: d, waited: 0 }); else stockout(s, g, d);
+  }
+  // VIP Room: premium guests order bottle service (high margin, no shelf stock used)
+  if (s.upgrades.vip) for (const g of N.guests) {
+    if (g.seg !== 'premium' || g.fighting || rand(s) >= U.vip.bottleChance * (Z === 'vip' ? C.vipBottle : 1)) continue;
+    N.vip += U.vip.bottlePrice; N.cogs += U.vip.bottleCost; N.bottles++; g.sat = clamp(g.sat + 6, 0, 100);
+    if (N.bottles === 1) event(s, `First VIP bottle sold: +${U.vip.bottlePrice} Coin.`, 'good');
   }
   if (rest.length > 12 && s.tick % 6 === 0) event(s, `Bar is backed up (${rest.length} waiting). Serve by hand or hire bartenders.`, 'warn');
   for (const d of keys(drinks)) {
@@ -414,16 +548,20 @@ export function tick(s: State) {
   }
 
   // DJ / satisfaction (R4) + Crowd Pulse: the floor's heart rate follows how many guests love the music
-  const dj = s.booked ? talent[s.booked] : null, crowded = N.guests.length > v.capacity * 0.9, P = DATA.pulse;
+  const dj = s.booked ? talent[s.booked] : null, crowded = N.guests.length > cap0 * 0.9, P = DATA.pulse;
   const matched = dj && N.guests.length ? N.guests.filter(g => segments[g.seg].genre === dj.genre).length / N.guests.length : 0;
-  const pTarget = dj ? P.base + P.match * matched + (BPM[dj.genre] - 120) * 0.4 : P.noDj;
-  N.energy = clamp(N.energy + (pTarget - N.energy) * P.follow, 0, 100);
+  const pTarget = dj ? P.base + P.match * matched + (BPM[dj.genre] - 120) * 0.4 + (s.upgrades.lights ? U.lights.pulse : 0) : P.noDj;
+  // the CEO on the dance floor keeps the crowd up: the pulse falls at half speed
+  N.energy = clamp(N.energy + (pTarget - N.energy) * P.follow * (Z === 'dance' && pTarget < N.energy ? C.danceDecay : 1), 0, 100);
   const zone = pulseZone(N.energy), zoneSat = zone === 'groove' ? P.grooveSat : zone === 'hot' ? P.hotSat : P.chillSat;
   N.pulseSum += heartBpm(N.energy); if (zone === 'groove') N.grooveTicks++; if (zone === 'hot') N.hotTicks++;
   for (const g of N.guests) {
     g.inside++; g.drunk = Math.max(0, g.drunk - 0.5);
     const fan = !!dj && segments[g.seg].genre === dj.genre; // only fans ride the groove; chill/hot hits everyone
-    g.sat += (dj ? (fan ? 1.2 : -0.5) : -0.8) + (zone === 'groove' && !fan ? 0 : zoneSat);
+    g.sat += (dj ? (fan ? P.fanSat : P.offSat) : P.noDjSat) + (zone === 'groove' && !fan ? 0 : zoneSat);
+    if (g.state === 'lounge') g.sat += U.lounge.sat + (Z === 'lounge' ? C.loungeSat : 0); // only exists once the Lounge is built
+    if (Z === 'vip' && g.seg === 'premium') g.sat += C.vipSat;
+    if (Z === 'dance' && fan) g.sat += C.danceSat;
     if (crowded) g.sat -= 0.5;
     g.sat = clamp(g.sat, 0, 100);
   }
@@ -431,15 +569,10 @@ export function tick(s: State) {
   // fights (R9); Tuesday guarantees one (GDD 6.4 Day 2)
   const patrol = Math.max(0, s.security - 1);
   const ratioLow = N.guests.length > 0 && (patrol === 0 || N.guests.length / patrol > 40);
-  const startFight = (g: Guest) => {
-    g.fighting = true; s.metrics.fights++;
-    N.barQueue = N.barQueue.filter(o => o.guestId !== g.id);
-    event(s, 'Fight broke out on the dance floor!', 'bad');
-    addAlert(s, { type: 'fight', guestId: g.id, title: 'Fight on the dance floor', detail: `A guard must reach it within ${v.fightTimer * 5} min or Safety and Reputation drop.`, timed: true, expires: s.tick + v.fightTimer });
-  };
+  const startFight = (g: Guest) => fightStarts(s, g);
   let fought = false;
   const hotMult = pulseZone(N.energy) === 'hot' ? DATA.pulse.hotFights : 1;
-  for (const g of N.guests) if (g.drunk >= DATA.ai.fightDrunk && !g.fighting && rand(s) < v.fightChance * (ratioLow ? 3 : 1) * hotMult) { startFight(g); fought = true; break; }
+  for (const g of N.guests) if (g.drunk >= DATA.ai.fightDrunk && !g.fighting && rand(s) < v.fightChance * (ratioLow ? 3 : 1) * hotMult * diffOf(s).fightMult) { startFight(g); fought = true; break; }
   if (!fought && plan(s).forceFight && s.tick === 34 && s.metrics.fights === 0 && N.guests.length) {
     startFight(N.guests.reduce((a, b) => (b.drunk > a.drunk ? b : a)));
   }
@@ -460,9 +593,14 @@ export function tick(s: State) {
   // inspection (R6, R7, R8, R16)
   const I = N.inspection;
   if (I && I.state === 'pending' && s.tick === I.tick) {
-    I.state = 'warning'; I.checkAt = s.tick + 3;
-    event(s, 'Inspector has arrived! Check in 15 minutes.', 'warn');
-    addAlert(s, { type: 'inspection', title: 'Inspector has arrived', detail: 'Compliance check in 15 min: liquor license, crowd permit, ID checks.', timed: false });
+    const w = diffOf(s).inspectWarn; I.state = 'warning'; I.checkAt = s.tick + w;
+    event(s, `Inspector has arrived! Check in ${w * 5} minutes.`, 'warn');
+    addAlert(s, { type: 'inspection', title: 'Inspector has arrived', detail: `Check in ${w * 5} min: liquor license, crowd permit, IDs. Walk to the Door (Z) to sweep IDs.`, timed: false });
+  }
+  // CEO at the door while the inspector waits: walk the floor and escort out anyone underage
+  if (I && I.state === 'warning' && atDoor) {
+    const kids = N.guests.filter(g => g.underage && !g.fighting);
+    if (kids.length) { const ids = new Set(kids.map(g => g.id)); N.guests = N.guests.filter(g => !ids.has(g.id)); N.barQueue = N.barQueue.filter(o => !ids.has(o.guestId)); N.idSweep += kids.length; N.rejectedUnderage += kids.length; event(s, `ID sweep: ${kids.length} underage guest${kids.length > 1 ? 's' : ''} escorted out.`, 'good'); }
   }
   if (I && I.state === 'warning' && s.tick === I.checkAt) {
     const issues: string[] = []; let fine = 0;
@@ -484,9 +622,26 @@ export function tick(s: State) {
   N.guests = stay;
   const atBar = new Set(N.barQueue.map(o => o.guestId));
   for (const g of N.guests) g.state = guestState(g, atBar.has(g.id));
+  if (Z) s.metrics.zoneTicks[Z]++; else s.metrics.walkTicks++;
 
   s.tick++;
+  if (N.ceo.zone === null && s.tick >= N.ceo.arrive) { N.ceo.zone = N.ceo.to; event(s, `You reached the ${ZONES[N.ceo.to].name}.`); }
   if (s.tick >= v.ticks) finishNight(s);
+}
+
+function fightStarts(s: State, g: Guest) {
+  const N = s.night!;
+  g.fighting = true; s.metrics.fights++;
+  N.barQueue = N.barQueue.filter(o => o.guestId !== g.id);
+  event(s, 'Fight broke out on the dance floor!', 'bad');
+  addAlert(s, { type: 'fight', guestId: g.id, title: 'Fight on the dance floor', detail: `A guard must reach it within ${fightTimer(s) * 5} min or Safety and Reputation drop.`, timed: true, expires: s.tick + fightTimer(s) });
+}
+/** Tutorial: start a fight now (on the drunkest guest) so the first night teaches Send security. */
+export function provokeFight(s: State): Result {
+  const N = s.night; if (!N || !N.guests.length) return { ok: false, msg: 'Nobody inside yet.' };
+  if (N.alerts.some(a => a.type === 'fight' && !a.done)) return { ok: false, msg: 'A fight is already on.' };
+  fightStarts(s, N.guests.filter(g => !g.fighting).reduce((a, b) => (b.drunk > a.drunk ? b : a)));
+  return { ok: true, msg: 'Fight!' };
 }
 
 // ---------- player night actions ----------
@@ -514,7 +669,9 @@ export function emergencyRestock(s: State, drink: DrinkId, alertId?: number): Re
   if (s.coin < cost) return fail(s, `Not enough Coin: ${cost - s.coin} short.`);
   s.coin -= cost; N.emergency += cost - Math.round(cost / DATA.supplier.emergencyMult);
   N.deliveries.push({ drink, qty: q, tick: s.tick + DATA.supplier.emergencyDelay });
-  N.outFlag[drink] = false; N.lowStockFlag[drink] = false;
+  // flags stay set until the delivery lands, so no second "out of stock" alert pops up while the van is on its way
+  N.outFlag[drink] = true; N.lowStockFlag[drink] = true;
+  for (const a of N.alerts) if (!a.done && a.type === 'stock' && a.drink === drink) { a.done = true; s.metrics.alertsResolved++; }
   if (alertId) resolveAlert(s, alertId);
   event(s, `Emergency restock ordered: ${q} ${drinks[drink].name} (${cost} Coin).`, 'warn');
   return { ok: true, msg: `Restock arriving in ${DATA.supplier.emergencyDelay * 5} min.` };
@@ -528,19 +685,31 @@ export function ceoCall(s: State, kind: 'happyhour' | 'closedoor'): Result {
   return { ok: true, msg: 'CEO Call used.' };
 }
 
+/** v1.0 CEO presence: walk the avatar to a zone. Travel takes ticks by distance; no zone bonus while walking. */
+export function moveCeo(s: State, z: ZoneId): Result {
+  const N = s.night; if (s.phase !== 'night' || !N) return fail(s, 'You walk the floor at night.');
+  const Zn = ZONES[z];
+  if (Zn.needs && !s.upgrades[Zn.needs]) return fail(s, `${Zn.name} is locked. Build it in the Club tab during the day.`);
+  if (N.ceo.to === z) return { ok: true, msg: N.ceo.zone ? `You are at the ${Zn.name}.` : `Already walking to the ${Zn.name}.` };
+  const t = travelTicks(N.ceo.zone ?? N.ceo.to, z);
+  N.ceo = { zone: null, to: z, arrive: s.tick + t }; s.metrics.zoneMoves++;
+  return { ok: true, msg: `Walking to the ${Zn.name} · ${t * 5} min` };
+}
+
 // ---------- Night Report (R11, R12, R13, R14-week, R15) ----------
 export function finishNight(s: State): Report {
   const v = DATA.venue, N = s.night!;
   for (const g of N.guests) { N.satSum += g.sat; N.satN++; }
   const avgSat = N.satN ? N.satSum / N.satN : 0;
   for (const a of N.alerts) if (!a.done && a.timed) { a.done = true; a.missed = true; s.metrics.alertsMissed++; }
-  const gross = N.cover + N.bar, tax = Math.round(gross * v.taxRate), wages = wagesFor(s);
+  const gross = N.cover + N.bar + N.vip, tax = Math.round(gross * v.taxRate), wages = wagesFor(s);
   const permitShare = Math.round(s.spend.permits / v.permitDays);
   const dayCosts = s.spend.premium + s.spend.talent + s.spend.promo + permitShare;
   const profit = gross - dayCosts - (tax + wages + v.rent + N.fines + N.emergency + N.cogs);
   s.coin += gross - tax - wages - v.rent - N.fines; // purchases were already paid in cash
   s.negDays = s.coin < 0 ? s.negDays + 1 : 0;
-  let repDelta = avgSat >= 70 ? Math.min(8, 3 + Math.round((avgSat - 70) / 6)) : avgSat >= 55 ? 1 : avgSat >= 40 ? 0 : -5;
+  const RP = DATA.repGain; // v1.0: steeper above 70 so a well-run club (zones, upgrades) clearly outgrows an average one
+  let repDelta = avgSat >= 70 ? Math.min(RP.max, Math.round((avgSat - RP.pivot) / RP.per)) : avgSat >= 55 ? 1 : avgSat >= 40 ? 0 : -5;
   repDelta -= 5 * s.metrics.fightsUnresolved;
   repDelta -= 3 * (N.inspection?.issues?.length || 0);
   s.rep = clamp(s.rep + repDelta, 0, 100);
@@ -562,6 +731,9 @@ export function finishNight(s: State): Report {
     explain: explain(s, avgSat, profit),
     avgPulse: Math.round(N.pulseSum / v.ticks), groovePct: Math.round(N.grooveTicks / v.ticks * 100), calms: s.metrics.calms,
     avgResponse: s.metrics.responses ? Math.round(s.metrics.responseTicks / s.metrics.responses * 50) / 10 : 0,
+    vip: N.vip, bottles: N.bottles, ceoAuto: s.metrics.ceoAuto, zoneTicks: { ...s.metrics.zoneTicks }, walkTicks: s.metrics.walkTicks,
+    drops: { perfect: s.metrics.perfectDrops, good: s.metrics.goodDrops, miss: s.metrics.missDrops },
+    upgrades: UPGRADE_IDS.filter(u => s.upgrades[u]), built: s.metrics.built.slice(),
   };
   s.history.push({ day: s.day, profit, rep: s.rep, guests: N.admitted, sat: Math.round(avgSat) });
   s.phase = 'report';
@@ -577,13 +749,14 @@ export function judge(s: State): Outcome | null {
   if (s.day < WEEK.length) return null;
   const g = DATA.goal;
   if (s.rep >= g.rep && s.violations <= g.violations) return { type: 'victory', title: 'Veltra Night Awards', reason: `Week one done with Rep ${s.rep} and a clean record. Level 5 is within reach.` };
+  // ponytail: same thresholds on both difficulties; Relaxed only softens the night, never the goal
   return { type: 'survived', title: 'Survived the Week', reason: s.rep < g.rep ? `Rep ${s.rep}/${g.rep}. The club lives on, but the city is not talking about you yet.` : `${s.violations} violation(s) on record. The award needs a clean week.` };
 }
 
 export function nextDay(s: State): Result {
   if (s.phase !== 'report' || s.outcome) return { ok: false, msg: 'The week is over.' };
   s.day++; s.phase = 'day'; s.tick = 0; s.energy = DATA.energyPerDay;
-  s.hype = clamp(s.hype - 10, 0, 100);
+  s.hype = clamp(s.hype - 10 + (s.upgrades.lights ? DATA.upgrades.lights.hype : 0), 0, 100);
   s.booked = null; s.promos = []; s.spend = zeroSpend(); s.metrics = freshMetrics(); s.night = null; s.report = null; s.log = [];
   const arrived = s.incoming.filter(i => i.day <= s.day);
   for (const i of arrived) s.stock[i.drink] += i.qty;
@@ -591,6 +764,7 @@ export function nextDay(s: State): Result {
   if (arrived.length) s.log.push(`Standard delivery arrived: ${arrived.reduce((a, b) => a + b.qty, 0)} units.`);
   const rival = plan(s).rivalHype;
   if (rival) { s.hype = clamp(s.hype - rival, 0, 100); s.log.push(`Obsidian's promo stole the spotlight. Hype −${rival}.`); }
+  rollInspection(s);
   return { ok: true, msg: `${plan(s).weekday}, day ${s.day}` };
 }
 
@@ -599,7 +773,10 @@ function explain(s: State, avgSat: number, profit: number): string[] {
   out.push(dj ? `${dj.name} played ${dj.genre}. Guests whose taste matched gained satisfaction; others lost it.` : 'No DJ was booked, so satisfaction slowly dropped all night.');
   if (s.metrics.stockouts) out.push(`Stock ran out ${s.metrics.stockouts} time(s), causing ${s.metrics.lostSales} lost sales.`);
   if (N.barWalkouts > 15) out.push(`${N.barWalkouts} guests gave up waiting at the bar. More bartenders or serving by hand would help.`);
-  if (s.metrics.ceoServed) out.push(`You served ${s.metrics.ceoServed} drinks yourself (+15% tip each).`);
+  if (s.metrics.ceoServed) out.push(`You served ${s.metrics.ceoServed} drinks by hand (+15% tip each).`);
+  const zt = s.metrics.zoneTicks, top = ZONE_IDS.reduce((a, b) => (zt[b] > zt[a] ? b : a));
+  if (zt[top] > 0) out.push(`You spent most of the night at the ${ZONES[top].name} (${zt[top] * 5} min)${top === 'bar' && s.metrics.ceoAuto ? `, pouring ${s.metrics.ceoAuto} drinks` : ''}${N.idSweep ? `. ID sweep removed ${N.idSweep} underage guest(s)` : ''}.`);
+  if (N.bottles) out.push(`VIP bottle service: ${N.bottles} bottle(s), +${N.vip} Coin.`);
   if (s.metrics.fightsUnresolved) out.push(`${s.metrics.fightsUnresolved} fight(s) were not reached in time (−5 Reputation each). More guards = shorter walks.`);
   if (s.metrics.calms) out.push(`Security calmed ${s.metrics.calms} rowdy guest(s) before they started a fight.`);
   const gp = Math.round(N.grooveTicks / DATA.venue.ticks * 100), hp = Math.round(N.hotTicks / DATA.venue.ticks * 100);
@@ -618,9 +795,11 @@ const ZONE = { dance: [5.4, 3.4, 7.2, 5.2], seat: [14.3, 3.4, 3.2, 5.2] };
 /** Patrol loop around the dance floor and lounge, walked in order. */
 export const PATROL: [number, number][] = [[4.6, 3.2], [9, 2.9], [13.4, 3.2], [13.8, 6], [13.4, 9.2], [9, 9.8], [4.6, 9.2], [4.3, 6]];
 function hash(n: number) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; }
-/** Where a guest stands right now. Changes every 5 ticks (a song), 1 in 6 songs they sit in the lounge. */
+/** Where a guest stands right now. Changes every 5 ticks (a song), 1 in 6 songs they sit in the lounge (once it is built). */
+/** ponytail: one global flag like DATA.venue (one club simulates at a time); set from s.upgrades.lounge by useClub/openClub/tick. */
+let loungeOpen = false;
 export function guestSpot(g: Guest) {
-  const phase = Math.floor((g.inside + g.id) / 5) % 6, seat = phase === 4, z = seat ? ZONE.seat : ZONE.dance;
+  const phase = Math.floor((g.inside + g.id) / 5) % 6, seat = loungeOpen && phase === 4, z = seat ? ZONE.seat : ZONE.dance;
   return { x: z[0] + hash(g.id * 7 + phase) * z[2], y: z[1] + hash(g.id * 13 + phase * 3) * z[3], seat };
 }
 /** Guest FSM. Priority order = transition rules: fight > bar > rowdy > lounge/dance. */
@@ -706,8 +885,10 @@ export function drop(s: State, q: DropQuality): Result {
   if (!s.booked) return fail(s, 'No DJ tonight. Nobody to drop the beat.');
   const P = DATA.pulse, left = N.lastDrop + P.cooldown - s.tick;
   if (left > 0) return fail(s, `DJ is building up: next drop in ${left * 5} min.`);
-  N.lastDrop = s.tick; s.metrics.drops++; if (q === 'perfect') s.metrics.perfectDrops++;
-  N.energy = clamp(N.energy + P[q], 0, 100);
+  // a miss only costs a short build-up (playtest AI-P1: first press missed and locked DROP for 20 min)
+  N.lastDrop = q === 'miss' ? s.tick - P.cooldown + diffOf(s).missCooldown : s.tick; s.metrics.drops++; if (q === 'perfect') s.metrics.perfectDrops++; else if (q === 'good') s.metrics.goodDrops++; else s.metrics.missDrops++;
+  const boost = q === 'miss' ? 1 : (N.ceo.zone === 'dance' ? DATA.ceo.danceDrop : 1) * (s.upgrades.lights ? DATA.upgrades.lights.drop : 1);
+  N.energy = clamp(N.energy + P[q] * boost, 0, 100);
   if (q !== 'miss') for (const g of N.guests) if (segments[g.seg].genre === talent[s.booked].genre) g.sat = clamp(g.sat + (q === 'perfect' ? 3 : 1.5), 0, 100);
   event(s, q === 'perfect' ? 'PERFECT DROP! The floor goes wild.' : q === 'good' ? 'Good drop. Hands up.' : 'Missed the beat. The crowd lost the groove.', q === 'miss' ? 'bad' : 'good');
   return { ok: q !== 'miss', msg: q === 'perfect' ? 'PERFECT DROP!' : q === 'good' ? 'Good drop' : 'Off beat!' };

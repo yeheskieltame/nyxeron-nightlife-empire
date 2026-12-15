@@ -141,9 +141,9 @@ export const music = {
     return { on: true, bpm, pos: Math.max(0, (ctx.currentTime - lat - origin) / (60 / bpm)), bar };
   },
   /** How far (ms) a tap is from the nearest kick, judged on the audio clock. */
-  judge(): { ms: number; q: 'perfect' | 'good' | 'miss' } {
-    const b = this.beat(), f = b.pos % 1, off = (f > 0.5 ? f - 1 : f) * 60000 / b.bpm, a = Math.abs(off);
-    return { ms: Math.round(off), q: a <= 90 ? 'perfect' : a <= 170 ? 'good' : 'miss' };
+  judge(wide = false): { ms: number; q: 'perfect' | 'good' | 'miss' } {
+    const b = this.beat(), f = b.pos % 1, off = (f > 0.5 ? f - 1 : f) * 60000 / b.bpm, a = Math.abs(off), k = wide ? 1.4 : 1; // Relaxed: wider window
+    return { ms: Math.round(off), q: a <= 90 * k ? 'perfect' : a <= 170 * k ? 'good' : 'miss' };
   },
   toggleMute() {
     muted = !muted; try { localStorage.setItem('nyx-muted', muted ? '1' : '0'); } catch { /* storage blocked in some iframes */ }

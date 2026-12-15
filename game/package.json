@@ -1,8 +1,8 @@
 {
   "name": "nyxeron-game",
   "private": true,
-  "version": "0.5.0",
-  "description": "NYXERON: Nightlife Empire. Prototype v0.5 (Tugas 06: publishing strategy, real-time 3D club), Vite + TypeScript, exported as HTML5 for itch.io.",
+  "version": "1.0.0",
+  "description": "NYXERON: Nightlife Empire v1.0 (UAS Desain Game): a 7-day nightclub management game in a real-time 3D club. CEO avatar with zone effects, club upgrades, Relaxed/Standard difficulty, Day 1 tutorial, local playtest logger. Vite + TypeScript + three.js, HTML5 for itch.io.",
   "type": "module",
   "scripts": {
     "dev": "vite",
