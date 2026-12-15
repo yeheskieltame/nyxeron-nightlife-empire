@@ -63,6 +63,7 @@ There are no scenes as in Unity: the entry point is `game/index.html`, which loa
 |---|---|
 | Final GDD | `dist/GDD_Final_NYXERON_v1.0.pdf` (builder `gdd/build_gdd_final.py`) |
 | One-slide pitch | `dist/UAS_Slide_NYXERON_v1.0.pdf` (builder `gdd/build_slide.py`) |
+| Demo video (56 s) | https://youtu.be/2_Nu0dJ0-Sg (also attached to the v1.0-uas release; tools in `tools/video/`) |
 | Playtests | `docs/playtest/` (protocol, v0.5 and v1.0 results, raw JSON) |
 | Devlogs | `docs/devlog/` |
 | Balance data | `docs/devlog/data/` |
